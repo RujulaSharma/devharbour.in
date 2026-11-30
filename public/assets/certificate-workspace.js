@@ -119,7 +119,7 @@
       });
       $('name-form').hidden = $('download').hidden = true;
       try {
-        const response = await fetch('/assets/certificates/layouts.json?v=orcathon-calligraphy-20261130');
+        const response = await fetch('/assets/certificates/layouts.json?v=orcathon-signature-20261130');
         if (!response.ok) throw Error('The certificate template could not load. Please refresh.');
         layout = (await response.json())[options.event];
         if (document.fonts) {
@@ -129,6 +129,11 @@
         }
         $('certificate-preview').setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);
         element('image', { href: layout.template, x: 0, y: 0, width: layout.width, height: layout.height });
+        if (layout.signature) {
+          for (const [index, layer] of [layout.signature.cover, layout.signature].filter(Boolean).entries()) {
+            element('image', { id: (options.prefix || '') + (index ? 'signature' : 'signature-cover'), href: layer.image, x: layer.x, y: layer.y, width: layer.width, height: layer.height });
+          }
+        }
         recipient = field('recipient', layout.name);
         credential = field('credential', layout.credential);
         if (requestedId) {

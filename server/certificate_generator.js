@@ -12,10 +12,23 @@ const FALLBACK_PATH = path.join(__dirname, '..', 'assets/fonts/NotoSansDevanagar
 const TEMPLATE_PATH = path.join(PUBLIC, layouts['innovative-india'].template);
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const templates = new Map();
+const overlays = new Map();
 let fallbackBytes, calligraphyBytes, tatvaFontBytes;
 
 function color(hex) {
   return rgb(...[1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255));
+}
+
+async function drawSignature(document, page, layout) {
+  if (!layout.signature) return;
+  for (const layer of [layout.signature.cover, layout.signature].filter(Boolean)) {
+    if (!overlays.has(layer.image)) {
+      const bytes = fs.readFileSync(path.join(PUBLIC, layer.image));
+      overlays.set(layer.image, layer.image.endsWith('.svg') ? await require('sharp')(bytes).png().toBuffer() : bytes);
+    }
+    const image = await document.embedPng(overlays.get(layer.image));
+    page.drawImage(image, { x: layer.x, y: layout.height - layer.y - layer.height, width: layer.width, height: layer.height });
+  }
 }
 
 async function drawName(document, page, name, layout, primary) {
@@ -64,6 +77,7 @@ async function renderCertificate(event, { recipientName, credentialId }) {
   const page = document.addPage([layout.width, layout.height]);
   const image = await document.embedPng(templates.get(event));
   page.drawImage(image, { x: 0, y: 0, width: layout.width, height: layout.height });
+  await drawSignature(document, page, layout);
   const serif = await document.embedFont(StandardFonts.TimesRomanBold);
   let primary = serif;
   if (event === 'tatva') primary = await document.embedFont(tatvaFontBytes ??= fs.readFileSync(TATVA_FONT_PATH), { subset: true });

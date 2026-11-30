@@ -20,6 +20,20 @@
       "maxWidth": 174,
       "color": "#260c44",
       "font": "serif"
+    },
+    "signature": {
+      "image": "/assets/certificates/rujula-signature.png",
+      "x": 719,
+      "y": 535,
+      "width": 165,
+      "height": 73,
+      "cover": {
+        "image": "/assets/certificates/orcathon-signature-cover.svg",
+        "x": 710,
+        "y": 537,
+        "width": 205,
+        "height": 71
+      }
     }
   },
   "innovative-india": {

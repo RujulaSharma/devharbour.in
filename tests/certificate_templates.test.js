@@ -64,7 +64,8 @@ test('both approved certificate templates regenerate only the owner display name
       assert.equal(pdf.getPageCount(), 1);
       assert.deepEqual(pdf.getPage(0).getSize(), dimensions);
       assert.equal(pdf.getTitle(), (event.startsWith('orca') ? 'Orcathon' : 'Innovative India') + ' Certificate — ' + renamed);
-      assert.equal(pdf.getPage(0).node.Resources().lookup(PDFName.of('XObject'), PDFDict).entries().length, 1);
+      const images = pdf.getPage(0).node.Resources().lookup(PDFName.of('XObject'), PDFDict).entries();
+      assert.equal(images.length, event.startsWith('orca') ? 3 : 1);
       const resources = pdf.getPage(0).node.Resources();
       const fonts = resources.lookup(PDFName.of('Font'), PDFDict).entries().map(([, ref]) => pdf.context.lookup(ref, PDFDict).get(PDFName.of('BaseFont')).toString());
       assert.ok(fonts.some(name => /GreatVibes/.test(name)), 'PDF embeds the same calligraphy font as the preview');
@@ -74,7 +75,13 @@ test('both approved certificate templates regenerate only the owner display name
         assert.equal(image.dict.get(PDFName.of('Width')).asNumber(), 1536);
         assert.equal(image.dict.get(PDFName.of('Height')).asNumber(), 1024);
         assert.ok(fonts.some(name => /Helvetica-Bold/.test(name)), 'Credential IDs retain a readable separate font');
-      } else assert.ok(fonts.some(name => /Times-Bold/.test(name)), 'Orcathon credential IDs retain their original readable font');
+      } else {
+        assert.ok(fonts.some(name => /Times-Bold/.test(name)), 'Orcathon credential IDs retain their original readable font');
+        const signature = images.map(([, ref]) => pdf.context.lookup(ref)).find(image => image.dict.get(PDFName.of('Width')).asNumber() === 771);
+        assert.ok(signature, 'PDF includes the original uploaded signature image');
+        assert.equal(signature.dict.get(PDFName.of('Height')).asNumber(), 341);
+        assert.ok(signature.dict.has(PDFName.of('SMask')), 'Signature keeps its transparent background');
+      }
       const account = await db.getUserById(user.id);
       assert.equal(account.full_name, user.full_name);
       assert.equal(account.certificate_name, user.certificate_name);
