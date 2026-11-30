@@ -12,6 +12,10 @@ Read README.md first.
 ## Current registry state (27 November 2026)
 Orcathon: 693 approved emails; Innovative India: 1303 approved emails. Lists are isolated by event_slug. Imports preserved prior certificate IDs. Private snapshots are ignored by Git. No participant identities belong here.
 
+30 November 2026 ID reservation: at the user's explicit request, all 1303 approved Innovative emails now have fixed, unique IN-26 credential IDs in the production registry. The 711 previously assigned IDs were preserved; 592 missing IDs were reserved above the highest existing number. At verification, 257 approved-email certificates were issued and 1046 IDs were reserved, with none unassigned. Issued certificate records, ineligible registrations, account data and eligibility were unchanged.
+
+The operation used the existing issuance advisory lock and a single guarded update transaction, with private before/after snapshots and verification after commit. Six isolated allocation checks passed, including preservation, collision rejection, concurrent issuance and idempotence. A fresh read confirmed that rerunning would allocate zero IDs. The user's uploaded workbook was matched against the original approved list and previous assignments; the updated Excel file contains all 1303 mappings, with all 711 earlier IDs checked unchanged and no blanks or duplicates. Native XLSX data and frozen panes were verified; private data and workbooks remain ignored by Git. This was a database reservation operation; no application deployment is needed.
+
 ## Rules
 Verified session email controls eligibility and ownership. Name editing affects certificate display only, never eligibility or account identity. Preserve Innovative Google verification and existing PDF template. Profile public visibility remains opt-in. Coordinate shared profile UI with Website and authorization with Technical.
 
