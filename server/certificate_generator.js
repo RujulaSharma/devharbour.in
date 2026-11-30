@@ -82,6 +82,11 @@ async function renderCertificate(event, { recipientName, credentialId }) {
     y: layout.height - idLayout.baseline,
     size: idSize, font: idFont, color: color(idLayout.color),
   });
+  if (event === 'tatva') {
+    // Keep logical artwork coordinates while fitting a landscape A4 sheet.
+    const scale = 841.89 / layout.width;
+    page.scale(scale, scale);
+  }
   document.setTitle(({ 'innovative-india': 'Innovative India', orcathon: 'Orcathon', tatva: 'TATVA' }[event]) + ' Certificate — ' + recipientName);
   document.setAuthor('Dev Harbour');
   document.setSubject('Certificate of Participation — ' + credentialId);

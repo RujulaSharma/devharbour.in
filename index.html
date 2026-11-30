@@ -4319,6 +4319,11 @@ html[data-theme="dark"] .dh-submit-btn{color:#0b0b0b}
 @font-face{font-family:"Mrs Saint Delafield";src:url('/assets/mrs-saint-delafield.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:"Certificate Devanagari";src:url('/assets/noto-sans-devanagari.ttf') format('truetype');font-display:swap}
 #tatva-certificate-preview{display:block;width:100%;height:auto}
+#tatva-zoom{border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);color:var(--ink);padding:clamp(12px,2vw,24px);width:min(95vw,1100px);max-height:94vh;margin:auto}
+#tatva-zoom::backdrop{background:#171128b8}
+#tatva-zoom-art svg{display:block;width:100%;height:auto}
+#tatva-zoom-art .dh-ii-art [hidden]{display:none!important}
+
 #tatva-claim .dh-ii-field,#tatva-name-form .dh-ii-field{font-weight:700;font-size:.92rem}
 #tatva-email,#tatva-claim .dh-cert-submit-btn{min-height:48px}
 
@@ -7728,6 +7733,7 @@ requestAnimationFrame(loop);
         </div>
         <div class="dh-ii-actions">
           <a href="/contact" data-go="contact">Contact support</a>
+          <a href="tel:+918591250390">Call 8591250390</a>
           <a href="/my-certificate?event=innovative-india">Innovative India certificates</a>
         </div>
         <div class="dh-ii-actions" id="tatva-participation-request">
@@ -7738,6 +7744,7 @@ requestAnimationFrame(loop);
       <figure class="dh-ii-preview" aria-labelledby="tatva-preview-title">
         <div class="dh-ii-preview-head">
           <strong id="tatva-preview-title">Certificate preview</strong>
+          <button type="button" id="tatva-full-size" class="dh-action-btn">View full size</button>
           <span class="dh-ii-registrations"><span class="dh-ii-registration-dot" aria-hidden="true"></span>106 eligible participants</span>
         </div>
         <div class="dh-ii-art">
@@ -7754,6 +7761,13 @@ requestAnimationFrame(loop);
       </figure>
     </div>
   </div>
+  <dialog id="tatva-zoom" aria-labelledby="tatva-zoom-title">
+    <div class="dh-ii-preview-head">
+      <strong id="tatva-zoom-title">Certificate preview</strong>
+      <form method="dialog"><button type="submit" class="dh-action-btn">Close</button></form>
+    </div>
+    <div id="tatva-zoom-art"></div>
+  </dialog>
 </section>
 
 <section class="view" id="v-verify-certificate">
@@ -13522,6 +13536,16 @@ async function loadTatvaCertificateWindow() {
   if (!tatvaWindow) {
     tatvaAccount = account;
     const form = document.getElementById('tatva-claim');
+    const zoom = document.getElementById('tatva-zoom');
+    const zoomArt = document.getElementById('tatva-zoom-art');
+    document.getElementById('tatva-full-size').addEventListener('click', () => {
+      const art = document.getElementById('tatva-certificate-preview').closest('.dh-ii-art').cloneNode(true);
+      art.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      zoomArt.replaceChildren(art);
+      zoom.showModal();
+    });
+    zoom.addEventListener('close', () => zoomArt.replaceChildren());
+
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const email = document.getElementById('tatva-email').value.trim();
@@ -13714,7 +13738,7 @@ async function copyCertificateLinkedInCaption() {
 }
 
 async function drawMyCertificate(cert, blank, canvas, signal) {
-  const response = await fetch('/assets/certificates/layouts.json?v=hd-calligraphy-20261130', { signal });
+  const response = await fetch('/assets/certificates/layouts.json?v=tatva-hd-1', { signal });
   if (!response.ok) throw Error('The certificate template could not load. Please refresh.');
   const layout = (await response.json())['innovative-india'];
   await blank.decode();
@@ -17231,7 +17255,7 @@ window.addEventListener('popstate', function() {
   }
 })();
 </script>
-<script src="/assets/certificate-workspace.js?v=hd-calligraphy-20261130" defer></script>
+<script src="/assets/certificate-workspace.js?v=tatva-hd-1" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('v-my-certificate').classList.contains('on')) loadMyCertificateView();

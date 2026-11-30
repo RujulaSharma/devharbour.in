@@ -119,7 +119,7 @@
       });
       $('name-form').hidden = $('download').hidden = true;
       try {
-        const response = await fetch('/assets/certificates/layouts.json?v=hd-calligraphy-20261130');
+        const response = await fetch('/assets/certificates/layouts.json?v=tatva-hd-1');
         if (!response.ok) throw Error('The certificate template could not load. Please refresh.');
         layout = (await response.json())[options.event];
         if (document.fonts) {

@@ -44,7 +44,7 @@
     }
   },
   "tatva": {
-    "template": "/assets/certificates/tatva.png",
+    "template": "/assets/certificates/tatva-hd.png",
     "width": 1536,
     "height": 1087,
     "uppercase": false,
