@@ -1,9 +1,9 @@
 (() => {
   const svgNS = 'http://www.w3.org/2000/svg';
-  const $ = id => document.getElementById(id);
   window.DevHarbourCertificateWorkspace = {
     async mount(options) {
-      const requestedId = new URLSearchParams(location.search).get('id');
+      const $ = id => document.getElementById((options.prefix || '') + id);
+      const requestedId = !options.prefix && new URLSearchParams(location.search).get('id');
       let certificate, layout, recipient, credential;
       const tatva = options.event === 'tatva';
       const status = message => { $('status').textContent = message; };
@@ -35,7 +35,7 @@
       }
       function field(id, definition) {
         return element('text', {
-          id, x: definition.x, y: definition.baseline, fill: definition.color,
+          id: (options.prefix || '') + id, x: definition.x, y: definition.baseline, fill: definition.color,
           'font-family': definition.font === 'script' ? '"Mrs Saint Delafield", "Segoe Script", "Certificate Devanagari", cursive' : definition.font === 'sans' ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, "Certificate Devanagari", serif',
           'font-weight': definition.font === 'script' ? 400 : 700, 'font-size': definition.size, 'text-anchor': 'middle', 'xml:space': 'preserve',
         });
@@ -66,11 +66,15 @@
         $('download').disabled = !canDownload;
         $('save').disabled = !canEdit;
         $('share').disabled = !value.id;
+        options.onDisplay?.(value, owner);
       }
+      let ownerRequest = 0;
       async function loadOwner() {
+        const request = ++ownerRequest;
         const own = await (await call()).json();
         if (!requestedId || own.id === requestedId) {
           await document.fonts?.load('700 40px "Certificate Devanagari"', own.name);
+          if (request !== ownerRequest) return;
           display(own, true);
           status(tatva
             ? own.nameLocked ? 'Your name is locked. Your certificate is ready to download.' : 'Check the spelling. Saving your name locks it permanently.'
@@ -132,8 +136,17 @@
           display({ id: value.credential_id, name: value.recipient_name || '' });
           status('Verified participation certificate.');
         }
-        try { await loadOwner(); }
-        catch (error) { if (!requestedId) throw error; }
+        async function refresh() {
+          if (options.prefix) {
+            display({ name: '', id: '' });
+            status('Checking your registration…');
+          }
+          const expected = ownerRequest + 1;
+          try { await loadOwner(); }
+          catch (error) { if (!requestedId && expected === ownerRequest) status(error.message); }
+        }
+        await refresh();
+        return { refresh };
       } catch (error) { status(error.message); }
     },
   };
