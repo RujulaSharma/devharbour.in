@@ -1,0 +1,13 @@
+# TATVA certificate profile handoff — 30 November 2026
+
+The user's supplied CSV was compared privately against the configured PostgreSQL registry. It contains 106 unique emails. All 106 are eligible for `tatva-2026`, with no missing, disabled or additional eligible emails. Four certificates are already issued, all within that list. No database changes were needed. The CSV, comparison scripts and snapshots remain in ignored private storage; participant identities must not be copied into this guide or Git.
+
+Profile certificates and their overview count now apply the TATVA eligibility check as well as valid status, recipient email and explicit ownership checks. TATVA cards have the correct title, public verification link and `/my-certificate` owner link. The existing privacy settings still control visitors' access.
+
+TATVA is intentionally excluded from automatic profile issuance and maintenance backfills. Opening a profile or an eligible preview does not issue anything. The existing My Certificate final-name save generates the account's stable `TA-26-` credential, creates the issued record and locks the chosen name. Only then can the profile display it. Derived account IDs in the supplied export do not count as issued certificates. Existing credentials and final names are preserved; no bulk issuance or ID reservation was performed.
+
+All 32 targeted checks passed across the new TATVA API flow, Orcathon workspace, Innovative issuance, profile eligibility, provisioning and isolated PostgreSQL backfill suites. The new test exercises the real TATVA routes against an in-memory database, rejecting unexpected database queries. It covers unclaimed profile reads, verified list membership, other-event isolation, forged parameters, first issuance, correct profile links/count, PDF download, duplicate/name-change rejection, eligibility withdrawal, revocation and conflicting ownership. The production build pipeline passed in an isolated snapshot to preserve concurrent frontend edits. A fresh read of production confirmed the exact 106-email whitelist and all four previous issued records unchanged. Publication verification is pending.
+
+Shared checkout: only `server/profile/progress.js`, the new TATVA regression test and this handoff belong to this change. The pending safe-JSON/proxy/frontend edits and the edits to `certificates.md` belong to separate ongoing work and are preserved.
+
+The preceding Orcathon signature release `d9fc9c6` is verified deployed: Cloudflare succeeded, public signature PNG and cover SVG match the release, and Render lists the signature deployment as succeeded with descendant `5273781` currently Live. No production records changed for that signature update.
