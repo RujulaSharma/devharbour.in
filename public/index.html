@@ -4306,7 +4306,8 @@ html[data-theme="dark"] .dh-submit-btn{color:#0b0b0b}
 </style>
 <style>
 @font-face{font-family:Certificate Garamond;src:url('/assets/eb-garamond-bold.ttf') format('truetype');font-weight:700;font-display:swap}
-@font-face{font-family:Certificate Devanagari;src:url('/assets/noto-sans-devanagari.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:Certificate Calligraphy;src:url('/assets/great-vibes-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Certificate Devanagari;src:url('/assets/noto-sans-devanagari.ttf') format('truetype');font-weight:100 900;font-display:swap}
 .dh-ii{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,52px) clamp(12px,3vw,30px);color:var(--ink)}
 .dh-ii [hidden]{display:none!important}
 .dh-ii-header{margin-bottom:26px}
@@ -7683,7 +7684,7 @@ requestAnimationFrame(loop);
           <span class="dh-ii-registrations"><span class="dh-ii-registration-dot" aria-hidden="true"></span>2,600 registrations</span>
         </div>
         <div class="dh-ii-art">
-          <img id="mycert-blank" src="/assets/innovative_india_certificate.webp?v=reference-2026" width="1080" height="720" alt="Blank Innovative India participation certificate in light lavender">
+          <img id="mycert-blank" src="/assets/innovative_india_certificate.webp?v=hd-calligraphy-20261130" width="1080" height="720" alt="Blank Innovative India participation certificate in light lavender">
           <canvas id="mycert-preview" width="1620" height="1080" aria-label="Your personalized Innovative India certificate" role="img" hidden></canvas>
           <div id="mycert-shimmer" class="dh-ii-certificate-shimmer" aria-hidden="true"></div>
           <div id="mycert-envelope" class="dh-ii-envelope">
@@ -13709,29 +13710,33 @@ async function copyCertificateLinkedInCaption() {
 }
 
 async function drawMyCertificate(cert, blank, canvas, signal) {
+  const response = await fetch('/assets/certificates/layouts.json?v=hd-calligraphy-20261130', { signal });
+  if (!response.ok) throw Error('The certificate template could not load. Please refresh.');
+  const layout = (await response.json())['innovative-india'];
   await blank.decode();
   if (document.fonts) {
-    await Promise.allSettled([
-      document.fonts.load('700 42px "Certificate Garamond"', cert.recipient_name),
-      document.fonts.load('700 42px "Certificate Devanagari"', cert.recipient_name)
+    await Promise.all([
+      document.fonts.load('400 54px "Certificate Calligraphy"'),
+      document.fonts.load('400 54px "Certificate Devanagari"')
     ]);
   }
   if (signal.aborted) return;
   const { width, height } = canvas;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(blank, 0, 0, width, height);
-  const font = size => '700 ' + size + 'px "Times New Roman", Times, "Certificate Devanagari", serif';
-  const normalSize = width * 0.04;
+  const scale = width / layout.width;
+  const font = size => '400 ' + size + 'px "Certificate Calligraphy", "Certificate Devanagari", cursive';
+  const normalSize = layout.name.size * scale;
   ctx.font = font(normalSize);
   const textWidth = ctx.measureText(cert.recipient_name).width;
-  ctx.font = font(Math.min(normalSize, width * 0.55 * normalSize / textWidth));
+  ctx.font = font(Math.min(normalSize, layout.name.maxWidth * scale * normalSize / textWidth));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#000';
-  ctx.fillText(cert.recipient_name, width * 0.5, height * 0.58125);
-  ctx.font = '700 ' + width * (14.4 / 1080) + 'px Arial, sans-serif';
-  ctx.fillStyle = '#101f3d';
-  ctx.fillText(cert.credential_id, width * 0.73, height * 0.816);
+  ctx.fillStyle = layout.name.color;
+  ctx.fillText(cert.recipient_name, layout.name.x * scale, layout.name.baseline * scale);
+  ctx.font = '700 ' + layout.credential.size * scale + 'px Arial, sans-serif';
+  ctx.fillStyle = layout.credential.color;
+  ctx.fillText(cert.credential_id, layout.credential.x * scale, layout.credential.baseline * scale);
   const envelope = document.getElementById('mycert-envelope');
   const flap = envelope.querySelector('.dh-ii-envelope-flap');
   const seal = envelope.querySelector('.dh-ii-envelope-seal');
@@ -17222,7 +17227,7 @@ window.addEventListener('popstate', function() {
   }
 })();
 </script>
-<script src="/assets/certificate-workspace.js?v=certificate-window-1" defer></script>
+<script src="/assets/certificate-workspace.js?v=hd-calligraphy-20261130" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('v-my-certificate').classList.contains('on')) loadMyCertificateView();

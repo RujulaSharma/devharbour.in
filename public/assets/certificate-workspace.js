@@ -36,8 +36,8 @@
       function field(id, definition) {
         return element('text', {
           id: (options.prefix || '') + id, x: definition.x, y: definition.baseline, fill: definition.color,
-          'font-family': definition.font === 'script' ? '"Mrs Saint Delafield", "Segoe Script", "Certificate Devanagari", cursive' : definition.font === 'sans' ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, "Certificate Devanagari", serif',
-          'font-weight': definition.font === 'script' ? 400 : 700, 'font-size': definition.size, 'text-anchor': 'middle', 'xml:space': 'preserve',
+          'font-family': definition.font === 'calligraphy' ? '"Certificate Calligraphy", "Certificate Devanagari", cursive' : definition.font === 'script' ? '"Mrs Saint Delafield", "Segoe Script", "Certificate Devanagari", cursive' : definition.font === 'sans' ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, "Certificate Devanagari", serif',
+          'font-weight': definition.weight || (definition.font === 'script' ? 400 : 700), 'font-size': definition.size, 'text-anchor': 'middle', 'xml:space': 'preserve',
         });
       }
       function fit(node, text, definition) {
@@ -73,7 +73,6 @@
         const request = ++ownerRequest;
         const own = await (await call()).json();
         if (!requestedId || own.id === requestedId) {
-          await document.fonts?.load('700 40px "Certificate Devanagari"', own.name);
           if (request !== ownerRequest) return;
           display(own, true);
           status(tatva
@@ -120,9 +119,14 @@
       });
       $('name-form').hidden = $('download').hidden = true;
       try {
-        const response = await fetch('/assets/certificates/layouts.json?v=tatva-2026');
+        const response = await fetch('/assets/certificates/layouts.json?v=hd-calligraphy-20261130');
         if (!response.ok) throw Error('The certificate template could not load. Please refresh.');
         layout = (await response.json())[options.event];
+        if (document.fonts) {
+          await document.fonts.load((layout.name.weight || (layout.name.font === 'script' ? 400 : 700)) + ' 54px "Certificate Devanagari"');
+          if (layout.name.font === 'calligraphy') await document.fonts.load('400 54px "Certificate Calligraphy"');
+          if (layout.name.font === 'script') await document.fonts.load('400 54px "Mrs Saint Delafield"');
+        }
         $('certificate-preview').setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);
         element('image', { href: layout.template, x: 0, y: 0, width: layout.width, height: layout.height });
         recipient = field('recipient', layout.name);

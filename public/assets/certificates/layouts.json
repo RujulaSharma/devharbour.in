@@ -21,16 +21,18 @@
     }
   },
   "innovative-india": {
-    "template": "/assets/certificates/innovative-india.png",
+    "template": "/assets/certificates/innovative-india-hd.png",
     "width": 1080,
     "height": 720,
     "uppercase": false,
     "name": {
       "x": 540,
-      "baseline": 418.5,
-      "size": 43.2,
+      "baseline": 416,
+      "size": 44,
       "maxWidth": 594,
-      "color": "#000000"
+      "color": "#35104f",
+      "font": "calligraphy",
+      "weight": 400
     },
     "credential": {
       "x": 788.4,
