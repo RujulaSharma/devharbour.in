@@ -4326,6 +4326,9 @@ html[data-theme="dark"] .dh-submit-btn{color:#0b0b0b}
 
 #tatva-claim .dh-ii-field,#tatva-name-form .dh-ii-field{font-weight:700;font-size:.92rem}
 #tatva-email,#tatva-claim .dh-cert-submit-btn{min-height:48px}
+#tatva-participation-request a{color:#b42318;font-weight:700;text-underline-offset:3px}
+#tatva-participation-request a:hover,#tatva-participation-request a:focus-visible{text-decoration:underline}
+html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
 
 #v-my-certificate .dh-ii-header{margin-bottom:clamp(20px,3vw,36px)}
 #v-my-certificate .dh-ii-card{padding:clamp(18px,3vw,30px);background:color-mix(in srgb,var(--surface,var(--card,#fff)) 93%,#b496e4);border-color:color-mix(in srgb,var(--line) 66%,#b496e4)}
@@ -7712,7 +7715,7 @@ requestAnimationFrame(loop);
     <div class="dh-ii-grid">
       <div class="dh-ii-card" aria-labelledby="tatva-heading">
         <h3 id="tatva-heading">Claim your certificate</h3>
-        <p id="tatva-status" role="status" aria-live="polite">Sign in with your TATVA registration email.</p>
+        <p id="tatva-status" role="status" aria-live="polite">Enter your registration email to access your TATVA certificate.</p>
         <form id="tatva-claim">
           <label class="dh-ii-field" for="tatva-email">Registration email
             <input id="tatva-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
@@ -8366,7 +8369,7 @@ function show(id, fromUserAction, updateHistory = fromUserAction){
   scrollToNavSection(id);
   if(typeof gtag==='function'){try{gtag('event','page_view',{page_title:id.charAt(0).toUpperCase()+id.slice(1)+' — DevHarbour',page_path:'/'+id})}catch(e){}}
   if (id === 'my-certificate' && typeof loadMyCertificateView === 'function') {
-    loadMyCertificateView();
+    loadMyCertificateView(false, true);
   }
   if (id === 'settings' && fromUserAction && updateHistory && typeof window.renderSettingsSubRoute === 'function') {
     window.renderSettingsSubRoute(location.pathname === '/theme' ? 'appearance' : 'account');
@@ -13527,7 +13530,18 @@ async function shareMyCertificate(nativeShare) {
 
 let tatvaWindow;
 let tatvaAccount;
-async function loadTatvaCertificateWindow() {
+let tatvaClaimEmail = '';
+let tatvaClaimPending = false;
+async function checkTatvaRegistration() {
+  const form = document.getElementById('tatva-claim');
+  const submit = form.querySelector('button[type="submit"]');
+  tatvaClaimPending = false;
+  form.setAttribute('aria-busy', 'true');
+  submit.disabled = true;
+  try { await (await tatvaWindow)?.refresh(); }
+  finally { form.removeAttribute('aria-busy'); submit.disabled = false; }
+}
+async function loadTatvaCertificateWindow(resetEntry = false) {
   if (!window.DevHarbourCertificateWorkspace) return;
   const account = currentUser ? String(currentUser.id || currentUser.email) : '';
   if (!tatvaWindow) {
@@ -13545,22 +13559,30 @@ async function loadTatvaCertificateWindow() {
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      const email = document.getElementById('tatva-email').value.trim();
+      const email = document.getElementById('tatva-email').value.trim().toLowerCase();
+      tatvaClaimEmail = email;
+      tatvaClaimPending = true;
       if (!currentUser) {
+        document.getElementById('tatva-status').textContent = 'Sign in with the registration email you entered to access your certificate.';
         openAuthModal('login');
         const login = document.querySelector('#dh-auth-modal input[autocomplete="username"]');
         if (login) login.value = email;
         return;
       }
-      if (currentUser.email?.trim().toLowerCase() !== email.toLowerCase()) {
+      if (currentUser.email?.trim().toLowerCase() !== email) {
         document.getElementById('tatva-status').textContent = 'Use the Dev Harbour account that matches this registration email.';
         return;
       }
-      await (await tatvaWindow)?.refresh();
+      await checkTatvaRegistration();
     });
     tatvaWindow = window.DevHarbourCertificateWorkspace.mount({
       event: 'tatva', prefix: 'tatva-', endpoint: '/api/tatva-certificate',
       page: '/verify-certificate', filename: 'TATVA-2026-Participation.pdf',
+      autoLoad: false,
+      initialMessage: 'Enter your registration email to access your TATVA certificate.',
+      messages: {
+        'Your verified email is not on the TATVA participant list.': 'We couldn’t find an eligible TATVA registration for this email. Apply below to join the event.',
+      },
       onDisplay(value, owner) {
         form.hidden = owner;
         const issued = owner && Boolean(value.id);
@@ -13573,19 +13595,29 @@ async function loadTatvaCertificateWindow() {
         else verify.removeAttribute('href');
       },
     });
+  }
+  if (resetEntry) {
+    tatvaAccount = account;
+    tatvaClaimEmail = '';
+    tatvaClaimPending = false;
+    document.getElementById('tatva-email').value = '';
+    (await tatvaWindow)?.reset();
   } else if (tatvaAccount !== account) {
     tatvaAccount = account;
-    await (await tatvaWindow)?.refresh();
+    (await tatvaWindow)?.reset();
+    if (tatvaClaimPending && tatvaClaimEmail === currentUser?.email?.trim().toLowerCase()) {
+      await checkTatvaRegistration();
+    }
   }
 }
 
-async function loadMyCertificateView(openSignIn = false) {
+async function loadMyCertificateView(openSignIn = false, resetTatva = false) {
   const legacy = new URLSearchParams(location.search).get('event') === 'innovative-india';
   document.getElementById('tatva-certificate-window').hidden = legacy;
   document.getElementById('innovative-certificate-window').hidden = !legacy;
   if (!legacy) {
     myCertificateRequest?.abort();
-    return loadTatvaCertificateWindow();
+    return loadTatvaCertificateWindow(resetTatva);
   }
   const $cert = id => document.getElementById(id);
   const claimForm = $cert('mycert-claim');
@@ -17255,7 +17287,7 @@ window.addEventListener('popstate', function() {
   }
 })();
 </script>
-<script src="/assets/certificate-workspace.js?v=tatva-safe-json-1" defer></script>
+<script src="/assets/certificate-workspace.js?v=tatva-email-first-1" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('v-my-certificate').classList.contains('on')) loadMyCertificateView();

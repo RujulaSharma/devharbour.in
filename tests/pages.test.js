@@ -4,6 +4,62 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('node:vm');
 
+test('TATVA claim page requires an explicit matching email and resumes a submitted claim after sign-in', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const start = html.indexOf('let tatvaWindow;');
+  const end = html.indexOf('async function loadMyCertificateView(', start);
+  const elements = new Map();
+  const button = { disabled: false };
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, { value: '', listeners: {}, attributes: {},
+      addEventListener(name, callback) { this.listeners[name] = callback; },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      removeAttribute(name) { delete this.attributes[name]; },
+      querySelector() { return button; } });
+    return elements.get(id);
+  };
+  let checks = 0, signIns = 0, options;
+  const context = vm.createContext({
+    currentUser: { id: 'owner', email: 'owner@example.com' },
+    openAuthModal() { signIns++; },
+    document: { getElementById: element, querySelector: () => element('login-email') },
+    window: { DevHarbourCertificateWorkspace: { async mount(config) {
+      options = config;
+      return { async refresh() { checks++; }, reset() { element('tatva-status').textContent = config.initialMessage; } };
+    } } },
+  });
+  vm.runInContext(html.slice(start, end), context);
+  await context.loadTatvaCertificateWindow(true);
+  assert.equal(options.autoLoad, false);
+  assert.match(options.initialMessage, /Enter your registration email/);
+  assert.equal(checks, 0);
+  const submit = () => element('tatva-claim').listeners.submit({ preventDefault() {} });
+  element('tatva-email').value = 'other@example.com';
+  await submit();
+  assert.equal(checks, 0, 'A different signed-in email cannot be used for a claim');
+  element('tatva-email').value = ' OWNER@example.com ';
+  await submit();
+  assert.equal(checks, 1);
+  assert.equal(button.disabled, false);
+  await context.loadTatvaCertificateWindow();
+  assert.equal(checks, 1, 'Session UI refreshes must not repeat the check');
+  await context.loadTatvaCertificateWindow(true);
+  assert.equal(element('tatva-email').value, '');
+  assert.equal(element('tatva-status').textContent, options.initialMessage);
+  context.currentUser = null;
+  await context.loadTatvaCertificateWindow();
+  element('tatva-email').value = 'guest@example.com';
+  await submit();
+  assert.equal(signIns, 1);
+  assert.equal(checks, 1);
+  context.currentUser = { id: 'guest', email: 'guest@example.com' };
+  await context.loadTatvaCertificateWindow();
+  assert.equal(checks, 2, 'Explicitly submitted email can resume after sign-in');
+  await context.loadTatvaCertificateWindow();
+  assert.equal(checks, 2);
+  assert.match(html, /#tatva-participation-request a\{color:#b42318;font-weight:700/);
+});
+
 test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
   const publicHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   const rootHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');

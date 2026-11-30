@@ -13,7 +13,7 @@
       const requestedId = !options.prefix && new URLSearchParams(location.search).get('id');
       let certificate, layout, recipient, credential;
       const tatva = options.event === 'tatva';
-      const status = message => { $('status').textContent = message; };
+      const status = message => { $('status').textContent = options.messages?.[message] || message; };
       const headers = () => {
         const token = localStorage.getItem('dh_token') || localStorage.getItem('dh-auth-token');
         return { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
@@ -114,6 +114,11 @@
         options.onDisplay?.(value, owner);
       }
       let ownerRequest = 0;
+      function reset() {
+        ownerRequest++;
+        display({ name: '', id: '' });
+        status(options.initialMessage || 'Enter your registration email to access your certificate.');
+      }
       async function loadOwner() {
         const request = ++ownerRequest;
         const own = await call('', {}, true);
@@ -213,9 +218,10 @@
           display({ id: value.credential_id, name: value.recipient_name || '' });
           status('Verified participation certificate.');
         }
-        await refresh();
+        if (options.autoLoad === false) reset();
+        else await refresh();
       } catch (error) { status(error.message); }
-      return { refresh };
+      return { refresh, reset };
     },
   };
 })();

@@ -399,3 +399,47 @@ test('Certificate download rejects a successful HTML response instead of saving 
   assert.match(elements['tatva-status'].textContent, /unexpected response/);
   assert.doesNotMatch(elements['tatva-status'].textContent, /Unexpected token|<!DOCTYPE|not valid JSON/i);
 });
+
+test('Email-first workspace does not check eligibility until refresh and resets an issued preview', async () => {
+  let calls = 0;
+  const prompt = 'Enter your registration email to access your TATVA certificate.';
+  const friendly = 'We couldn’t find an eligible TATVA registration for this email. Apply below to join the event.';
+  const { elements, workspace } = createWorkspaceSandbox(async url => {
+    if (String(url).includes('layouts.json')) return layoutResponse();
+    if (++calls === 1) return Response.json({ error: 'Your verified email is not on the TATVA participant list.' }, { status: 403 });
+    return Response.json({ id: 'TATVA-26-0006', name: 'Test User', nameLocked: true });
+  });
+  const handle = await workspace.mount({ ...mountOptions, autoLoad: false, initialMessage: prompt,
+    messages: { 'Your verified email is not on the TATVA participant list.': friendly } });
+  assert.equal(calls, 0);
+  assert.equal(elements['tatva-status'].textContent, prompt);
+  await handle.refresh();
+  assert.equal(calls, 1);
+  assert.equal(elements['tatva-status'].textContent, friendly);
+  await handle.refresh();
+  assert.equal(elements['tatva-download'].hidden, false);
+  handle.reset();
+  assert.equal(calls, 2);
+  assert.equal(elements['tatva-status'].textContent, prompt);
+  assert.equal(elements['tatva-name'].value, '');
+  assert.equal(elements['tatva-download'].hidden, true);
+  assert.equal(elements['tatva-share'].disabled, true);
+});
+
+test('Resetting the email step prevents an older account request from restoring certificate details', async () => {
+  const arrived = Promise.withResolvers(), response = Promise.withResolvers();
+  const { elements, workspace } = createWorkspaceSandbox(async url => {
+    if (String(url).includes('layouts.json')) return layoutResponse();
+    arrived.resolve();
+    return response.promise;
+  });
+  const handle = await workspace.mount({ ...mountOptions, autoLoad: false, initialMessage: 'Enter your email first.' });
+  const pending = handle.refresh();
+  await arrived.promise;
+  handle.reset();
+  response.resolve(Response.json({ id: 'TATVA-26-0007', name: 'Previous Account', nameLocked: true }));
+  await pending;
+  assert.equal(elements['tatva-name'].value, '');
+  assert.equal(elements['tatva-download'].hidden, true);
+  assert.equal(elements['tatva-status'].textContent, 'Enter your email first.');
+});
