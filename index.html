@@ -13738,7 +13738,7 @@ async function copyCertificateLinkedInCaption() {
 }
 
 async function drawMyCertificate(cert, blank, canvas, signal) {
-  const response = await fetch('/assets/certificates/layouts.json?v=tatva-hd-1', { signal });
+  const response = await fetch('/assets/certificates/layouts.json?v=tatva-4k-1', { signal });
   if (!response.ok) throw Error('The certificate template could not load. Please refresh.');
   const layout = (await response.json())['innovative-india'];
   await blank.decode();
@@ -17255,7 +17255,7 @@ window.addEventListener('popstate', function() {
   }
 })();
 </script>
-<script src="/assets/certificate-workspace.js?v=tatva-hd-1" defer></script>
+<script src="/assets/certificate-workspace.js?v=tatva-4k-1" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('v-my-certificate').classList.contains('on')) loadMyCertificateView();
