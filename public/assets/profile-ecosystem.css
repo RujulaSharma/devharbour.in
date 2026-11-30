@@ -1966,3 +1966,6 @@ html[data-theme="dark"] .dp-stat-icon.rank {
 .dp-settings-shell [hidden] { display: none !important; }
 .dp-dev-id-link { color: inherit; text-decoration: none; }
 .dp-dev-id-link:focus-visible { outline: 3px solid var(--dp-lavender-deep); outline-offset: 3px; }
+
+.dp-avatar-upload-preview { width: 88px; height: 88px; margin-top: 12px; }
+.dp-avatar-upload-preview[hidden] { display: none; }

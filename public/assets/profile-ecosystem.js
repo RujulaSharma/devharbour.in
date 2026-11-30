@@ -45,13 +45,15 @@
     const token = getToken();
     const headers = { ...(options.headers || {}) };
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (options.body && !(options.body instanceof FormData) && !headers["Content-Type"]) {
+    const bodyIsFile = options.body instanceof Blob;
+    if (bodyIsFile && !headers["Content-Type"]) headers["Content-Type"] = options.body.type;
+    if (options.body && !bodyIsFile && !(options.body instanceof FormData) && !headers["Content-Type"]) {
       headers["Content-Type"] = "application/json";
     }
     const res = await fetch(`/api/profile${path}`, {
       ...options,
       headers,
-      body: options.body && typeof options.body === "object" && !(options.body instanceof FormData)
+      body: options.body && typeof options.body === "object" && !bodyIsFile && !(options.body instanceof FormData)
         ? JSON.stringify(options.body)
         : options.body,
       credentials: "same-origin",
@@ -1660,40 +1662,88 @@
     );
   }
 
-  async function openAvatarModal() {
-    const me = state.meData || (await api("/me"));
-    const p = me.profile;
+  function openAvatarModal() {
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
     openModal(
       "Update Profile Photo",
       `<form id="dp-form-avatar">
         <div class="dp-field">
-          <label>HTTPS Image URL</label>
-          <input type="url" name="avatarUrl" placeholder="https://..." value="${esc(me.user.avatarUrl || "")}">
-          <small class="dp-muted">Enter a public HTTPS portrait URL, or leave blank to use your initials avatar.</small>
+          <label for="dp-avatar-file">Upload a photo</label>
+          <input id="dp-avatar-file" type="file" name="photo" accept="image/png,image/jpeg,image/webp" aria-describedby="dp-avatar-help" required>
+          <small id="dp-avatar-help" class="dp-muted">JPG, PNG or WebP, up to 4 MB. Photos are cropped to a square.</small>
         </div>
+        <div class="dp-avatar dp-avatar-upload-preview" hidden><img alt="Selected profile photo preview"></div>
         <div class="dp-modal-foot">
-          <span class="dp-status-text" id="dp-modal-status"></span>
-          <button type="submit" class="dp-btn dp-btn-primary">Save Photo</button>
+          <span class="dp-status-text" id="dp-modal-status" role="status"></span>
+          <button type="submit" class="dp-btn dp-btn-primary" disabled>Save Photo</button>
         </div>
       </form>`,
       (el) => {
-        el.querySelector("#dp-form-avatar").onsubmit = async (e) => {
-          e.preventDefault();
-          const st = el.querySelector("#dp-modal-status");
+        const form = el.querySelector("#dp-form-avatar");
+        const input = form.elements.photo;
+        const save = form.querySelector('button[type="submit"]');
+        const status = el.querySelector("#dp-modal-status");
+        const preview = form.querySelector(".dp-avatar-upload-preview");
+        const image = preview.querySelector("img");
+        let selected;
+
+        input.addEventListener("change", () => {
+          const file = input.files[0];
+          selected = null;
+          preview.hidden = true;
+          image.removeAttribute("src");
+          save.disabled = true;
+          status.className = "dp-status-text";
+          status.textContent = "";
+          if (!file) return;
+          if (!allowedTypes.includes(file.type) || !file.size || file.size > 4 * 1024 * 1024) {
+            status.classList.add("error");
+            status.textContent = "Choose a JPG, PNG or WebP image up to 4 MB.";
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (input.files[0] !== file) return;
+            image.onload = () => {
+              if (input.files[0] !== file) return;
+              selected = file;
+              preview.hidden = false;
+              save.disabled = false;
+            };
+            image.onerror = () => {
+              if (input.files[0] !== file) return;
+              status.classList.add("error");
+              status.textContent = "This image could not be opened. Try another photo.";
+            };
+            image.src = reader.result;
+          };
+          reader.onerror = () => {
+            if (input.files[0] !== file) return;
+            status.classList.add("error");
+            status.textContent = "This file could not be read. Try another photo.";
+          };
+          reader.readAsDataURL(file);
+        });
+
+        form.onsubmit = async (event) => {
+          event.preventDefault();
+          if (!selected || save.disabled) return;
+          save.disabled = input.disabled = true;
+          status.className = "dp-status-text";
+          status.textContent = "Uploading photo…";
           try {
-            const urlVal = e.target.avatarUrl.value.trim();
-            await api("/me", {
-              method: "PATCH",
-              body: { version: p.version, account: { avatarUrl: urlVal } },
-            });
-            closeModal();
+            await api("/me/media/avatar", { method: "POST", body: selected });
+            if (el.isConnected) closeModal();
             notify("Profile photo updated.");
             renderDeveloperProfile(true);
-          } catch (err) {
-            st.className = "dp-status-text error";
-            st.textContent = err.message;
+          } catch (error) {
+            status.classList.add("error");
+            status.textContent = error.message;
+          } finally {
+            save.disabled = input.disabled = false;
           }
         };
+        input.focus();
       },
     );
   }
