@@ -5,6 +5,7 @@
     async mount(options) {
       const requestedId = new URLSearchParams(location.search).get('id');
       let certificate, layout, recipient, credential;
+      const tatva = options.event === 'tatva';
       const status = message => { $('status').textContent = message; };
       const headers = () => {
         const token = localStorage.getItem('dh_token') || localStorage.getItem('dh-auth-token');
@@ -21,6 +22,11 @@
         return response;
       }
       const optionsEndpoint = options.endpoint;
+      if (options.event === 'tatva') {
+        document.fonts?.ready.then(() => {
+          if (certificate) render({ ...certificate, name: $('name').value });
+        });
+      }
       function element(tag, attributes) {
         const node = document.createElementNS(svgNS, tag);
         for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
@@ -30,8 +36,8 @@
       function field(id, definition) {
         return element('text', {
           id, x: definition.x, y: definition.baseline, fill: definition.color,
-          'font-family': definition.font === 'sans' ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, "Certificate Devanagari", serif',
-          'font-weight': 700, 'font-size': definition.size, 'text-anchor': 'middle', 'xml:space': 'preserve',
+          'font-family': definition.font === 'script' ? '"Mrs Saint Delafield", "Segoe Script", "Certificate Devanagari", cursive' : definition.font === 'sans' ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, "Certificate Devanagari", serif',
+          'font-weight': definition.font === 'script' ? 400 : 700, 'font-size': definition.size, 'text-anchor': 'middle', 'xml:space': 'preserve',
         });
       }
       function fit(node, text, definition) {
@@ -42,43 +48,52 @@
       }
       function render(value) {
         const name = value.name || '';
-        fit(recipient, layout.uppercase ? name.toUpperCase() : name, layout.name);
+        let displayName = layout.uppercase ? name.toUpperCase() : name;
+        if (options.event === 'tatva') displayName = name === name.toUpperCase()
+          ? name.toLowerCase().replace(/(^|[\s'’\-])(\p{L})/gu, (_, separator, letter) => separator + letter.toUpperCase())
+          : name;
+        fit(recipient, displayName, layout.name);
         fit(credential, value.id, layout.credential);
       }
       function display(value, owner = false) {
         certificate = value;
         render(value);
         $('name').value = value.name || '';
-        $('name-form').hidden = !owner;
-        $('download').hidden = !owner;
-        $('download').disabled = !owner;
-        $('save').disabled = !owner;
-        $('share').disabled = false;
+        const canEdit = owner && (!tatva || !value.nameLocked);
+        const canDownload = owner && (!tatva || value.nameLocked);
+        $('name-form').hidden = !canEdit;
+        $('download').hidden = !canDownload;
+        $('download').disabled = !canDownload;
+        $('save').disabled = !canEdit;
+        $('share').disabled = !value.id;
       }
       async function loadOwner() {
         const own = await (await call()).json();
         if (!requestedId || own.id === requestedId) {
           await document.fonts?.load('700 40px "Certificate Devanagari"', own.name);
           display(own, true);
-          status('Your certificate is ready. Edit the name below and save to regenerate it.');
+          status(tatva
+            ? own.nameLocked ? 'Your name is locked. Your certificate is ready to download.' : 'Check the spelling. Saving your name locks it permanently.'
+            : 'Your certificate is ready. Edit the name below and save to regenerate it.');
         }
       }
       $('name').addEventListener('input', () => {
         if (!certificate || !layout) return;
         render({ ...certificate, name: $('name').value });
         const changed = $('name').value !== certificate.name;
-        $('download').disabled = changed;
+        $('download').disabled = changed || (tatva && !certificate.nameLocked);
         status(changed ? 'Name preview updated. Save the name before downloading.' : 'Your saved certificate is ready to download.');
       });
       $('name-form').addEventListener('submit', async event => {
         event.preventDefault();
+        if (tatva && !window.confirm('Save this as the permanent name on your TATVA certificate?')) return;
         $('save').disabled = true;
         try {
           await call('/name', { method: 'PATCH', body: JSON.stringify({ name: $('name').value }) });
           await loadOwner();
-          status('Name saved. Your certificate and PDF have been updated.');
+          if (!tatva) status('Name saved. Your certificate and PDF have been updated.');
         } catch (error) { status(error.message); }
-        finally { $('save').disabled = false; }
+        finally { $('save').disabled = tatva && Boolean(certificate?.nameLocked); }
       });
       $('download').addEventListener('click', async () => {
         $('download').disabled = true;
@@ -101,7 +116,7 @@
       });
       $('name-form').hidden = $('download').hidden = true;
       try {
-        const response = await fetch('/assets/certificates/layouts.json?v=reference-2026');
+        const response = await fetch('/assets/certificates/layouts.json?v=tatva-2026');
         if (!response.ok) throw Error('The certificate template could not load. Please refresh.');
         layout = (await response.json())[options.event];
         $('certificate-preview').setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);

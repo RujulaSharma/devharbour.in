@@ -7697,7 +7697,7 @@ requestAnimationFrame(loop);
 <section class="view" id="v-verify-certificate">
   <div class="dh-ii dh-ii-verify">
     <header class="dh-ii-header">
-      <p class="dh-ii-event">Innovative India</p>
+      <p class="dh-ii-event">Dev Harbour Credential Registry</p>
       <h2>Verify a certificate</h2>
     </header>
     <div class="dh-ii-card">
@@ -8266,6 +8266,11 @@ sidebar.addEventListener('focusout', () => queueMicrotask(updateSidebarTagline))
 
 function show(id, fromUserAction, updateHistory = fromUserAction){
   if (id === "certificate") id = "my-certificate";
+  if (id === 'my-certificate' && location.protocol !== 'file:' && new URLSearchParams(location.search).get('event') !== 'innovative-india') {
+    if (updateHistory && !/^\/(my-certificate|mycertificate|certificate)\/?$/.test(location.pathname)) location.assign('/tatva-certificate/');
+    else location.replace('/tatva-certificate/');
+    return;
+  }
   if(updateHistory && document.getElementById("v-"+id)){
     const targetPath = location.protocol === 'file:' ? '#v-' + id : '/' + id;
     const currentPath = location.protocol === 'file:' ? location.hash : location.pathname;
@@ -13699,13 +13704,13 @@ async function showVerificationResult(credentialId) {
   const details = document.getElementById('verify-result-box');
   const id = credentialId.trim().toUpperCase();
   details.hidden = true;
-  if (!/^IN-26-\d{7}$/.test(id)) {
+  if (!/^(?:IN-26-\d{7}|TA-26-[A-F0-9]{24}|DH-ORCA-[A-Z0-9-]+)$/.test(id)) {
     message.textContent = 'This verification link has an invalid credential ID.';
     return;
   }
   message.textContent = 'Checking the registry…';
   try {
-    const response = await fetch('/api/certificates/innovative-india/verify/' + encodeURIComponent(id), { cache: 'no-store' });
+    const response = await fetch('/api/certificates/verify/' + encodeURIComponent(id), { cache: 'no-store' });
     const result = await response.json();
     if (!response.ok) { message.textContent = result.error || 'Verification is unavailable.'; return; }
     message.textContent = result.verified ? 'Verified. This certificate is valid.' : 'This certificate is no longer valid.';

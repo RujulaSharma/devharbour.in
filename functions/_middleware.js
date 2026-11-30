@@ -3,7 +3,7 @@ export async function onRequest({request,next}) {
  const url=new URL(request.url),path=url.pathname.replace(/\/+$/,'')||'/';
  if(path.startsWith('/api/')) return next();
  const missing=path==='/guides/choose-a-course'||path==='/certificate/verify';
- const privatePage=/^\/(dashboard|workspace|work|home|profile|settings|theme|my-certificate|orcathon-certificate|innovative-certificate)(\/|$)/.test(path);
+ const privatePage=/^\/(dashboard|workspace|work|home|profile|settings|theme|my-certificate|orcathon-certificate|innovative-certificate|tatva-certificate)(\/|$)/.test(path);
  const projects=path==='/projects';
  if(!missing&&!privatePage&&!projects)return next();
  const response=await next();

@@ -104,6 +104,7 @@ app.get('/api/config/public', (req, res) => {
 
 app.use('/api/innovative-certificate', require('./routes/innovative-certificate'));
 app.use('/api/orcathon-certificate', require('./routes/orcathon-certificate'));
+app.use('/api/tatva-certificate', require('./routes/tatva-certificate'));
 
 // SPA Fallback
 app.get('/id/:developerId', (_req, res) => {

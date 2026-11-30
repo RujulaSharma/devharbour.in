@@ -7,11 +7,13 @@ const layouts = require('../public/assets/certificates/layouts.json');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const FONT_PATH = path.join(__dirname, '..', 'assets/fonts/EBGaramond-Bold-Static.ttf');
+const TATVA_FONT_PATH = path.join(PUBLIC, 'assets', 'mrs-saint-delafield.ttf');
 const FALLBACK_PATH = path.join(__dirname, '..', 'assets/fonts/NotoSansDevanagari.ttf');
 const TEMPLATE_PATH = path.join(PUBLIC, layouts['innovative-india'].template);
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const templates = new Map();
 let fallbackBytes;
+let tatvaFontBytes;
 
 function color(hex) {
   return rgb(...[1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255));
@@ -63,8 +65,16 @@ async function renderCertificate(event, { recipientName, credentialId }) {
   const page = document.addPage([layout.width, layout.height]);
   const image = await document.embedPng(templates.get(event));
   page.drawImage(image, { x: 0, y: 0, width: layout.width, height: layout.height });
-  const primary = await document.embedFont(StandardFonts.TimesRomanBold);
-  await drawName(document, page, layout.uppercase ? recipientName.toUpperCase() : recipientName, layout, primary);
+  if (event === 'tatva') tatvaFontBytes ??= fs.readFileSync(TATVA_FONT_PATH);
+  const primary = event === 'tatva'
+    ? await document.embedFont(tatvaFontBytes, { subset: true })
+    : await document.embedFont(StandardFonts.TimesRomanBold);
+  const name = recipientName.trim();
+  let displayName = layout.uppercase ? name.toUpperCase() : recipientName;
+  if (event === 'tatva') displayName = name === name.toUpperCase()
+          ? name.toLowerCase().replace(/(^|[\s'’\-])(\p{L})/gu, (_, separator, letter) => separator + letter.toUpperCase())
+          : name;
+  await drawName(document, page, displayName, layout, primary);
   const idFont = layout.credential.font === 'serif' ? primary : await document.embedFont(StandardFonts.HelveticaBold);
   const idLayout = layout.credential;
   const idSize = Math.min(idLayout.size, idLayout.maxWidth * idLayout.size / idFont.widthOfTextAtSize(credentialId, idLayout.size));
@@ -73,7 +83,7 @@ async function renderCertificate(event, { recipientName, credentialId }) {
     y: layout.height - idLayout.baseline,
     size: idSize, font: idFont, color: color(idLayout.color),
   });
-  document.setTitle((innovative ? 'Innovative India' : 'Orcathon') + ' Certificate — ' + recipientName);
+  document.setTitle(({ 'innovative-india': 'Innovative India', orcathon: 'Orcathon', tatva: 'TATVA' }[event]) + ' Certificate — ' + recipientName);
   document.setAuthor('Dev Harbour');
   document.setSubject('Certificate of Participation — ' + credentialId);
   return document.save();
@@ -81,4 +91,5 @@ async function renderCertificate(event, { recipientName, credentialId }) {
 
 const generateCertificatePdf = details => renderCertificate('innovative-india', details);
 const generateOrcathonCertificatePdf = details => renderCertificate('orcathon', details);
-module.exports = { generateCertificatePdf, generateOrcathonCertificatePdf, TEMPLATE_PATH, FONT_PATH };
+const generateTatvaCertificatePdf = details => renderCertificate('tatva', details);
+module.exports = { generateCertificatePdf, generateOrcathonCertificatePdf, generateTatvaCertificatePdf, TEMPLATE_PATH, FONT_PATH };
