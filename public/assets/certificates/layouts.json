@@ -3,13 +3,15 @@
     "template": "/assets/certificates/orcathon.png",
     "width": 1024,
     "height": 725,
-    "uppercase": true,
+    "uppercase": false,
     "name": {
       "x": 512,
-      "baseline": 353,
-      "size": 40,
+      "baseline": 350,
+      "size": 48,
       "maxWidth": 620,
-      "color": "#240a3e"
+      "color": "#240a3e",
+      "font": "calligraphy",
+      "weight": 400
     },
     "credential": {
       "x": 512,
