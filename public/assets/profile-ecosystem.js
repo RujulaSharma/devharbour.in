@@ -2049,7 +2049,30 @@
     if (state.settingsTab === "appearance") return;
     if (state.settingsTab === "account") {
       pProf.hidden = false; pPriv.hidden = true;
-      pProf.innerHTML = '<section class="dp-card"><h1>Settings</h1><p>Manage your account and developer profile.</p><p><a href="/profile/setting" data-dp-nav-settings-profile>Profile settings →</a></p><p><a href="/profile/setting/privacy" data-dp-nav-settings-privacy>Privacy and visibility →</a></p><p><a href="/theme">Theme and appearance →</a></p></section>';
+      pProf.innerHTML = `
+        <section class="dp-settings-overview" aria-labelledby="dp-settings-title">
+          <header class="dp-settings-heading">
+            <h1 id="dp-settings-title">Settings</h1>
+            <p>Manage your account and developer profile.</p>
+          </header>
+          <div class="dp-settings-cards">
+            <a class="dp-settings-card dp-settings-card-profile" href="/profile/setting" data-dp-nav-settings-profile>
+              <span class="dp-settings-card-icon">${icon("user")}</span>
+              <span class="dp-settings-card-arrow">${icon("arrowRight")}</span>
+              <span class="dp-settings-card-copy"><strong>Profile settings</strong><span>Edit your name, bio and developer links.</span></span>
+            </a>
+            <a class="dp-settings-card dp-settings-card-privacy" href="/profile/setting/privacy" data-dp-nav-settings-privacy>
+              <span class="dp-settings-card-icon">${icon("shield")}</span>
+              <span class="dp-settings-card-arrow">${icon("arrowRight")}</span>
+              <span class="dp-settings-card-copy"><strong>Privacy &amp; visibility</strong><span>Choose what others can see on your profile.</span></span>
+            </a>
+            <a class="dp-settings-card dp-settings-card-theme" href="/theme">
+              <span class="dp-settings-card-icon">${icon("sparkles")}</span>
+              <span class="dp-settings-card-arrow">${icon("arrowRight")}</span>
+              <span class="dp-settings-card-copy"><strong>Theme &amp; appearance</strong><span>Choose how Dev Harbour looks.</span></span>
+            </a>
+          </div>
+        </section>`;
       return;
     }
 

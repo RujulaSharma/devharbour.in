@@ -1712,6 +1712,86 @@ html[data-theme="dark"] .dp-stat-icon.rank {
   width: 100%;
 }
 
+/* Account settings overview */
+.dp-settings-overview {
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.dp-settings-heading { margin-bottom: 24px; }
+.dp-settings-heading h1 {
+  color: var(--ink);
+  margin: 0 0 6px;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.dp-settings-heading p { margin: 0; color: var(--mut); }
+.dp-settings-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.dp-settings-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 20px 12px;
+  min-height: 156px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--settings-tint) 30%, var(--line));
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--settings-tint) 12%, var(--card)), var(--card) 80%);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.dp-settings-card-profile { --settings-tint: #9876ea; }
+.dp-settings-card-privacy { --settings-tint: #51aa98; }
+.dp-settings-card-theme { --settings-tint: #d99182; }
+.dp-settings-card-icon, .dp-settings-card-arrow {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--settings-tint) 42%, var(--ink));
+}
+.dp-settings-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--settings-tint) 21%, var(--card));
+}
+.dp-settings-card-icon svg { width: 20px; height: 20px; }
+.dp-settings-card-arrow { grid-column: 3; width: 30px; height: 30px; }
+.dp-settings-card-arrow svg { width: 17px; height: 17px; }
+.dp-settings-card-copy { grid-column: 1 / -1; display: grid; gap: 6px; }
+.dp-settings-card-copy strong { font-size: 1rem; letter-spacing: -.015em; }
+.dp-settings-card-copy > span { color: var(--mut); font-size: .875rem; line-height: 1.45; }
+.dp-settings-card:hover {
+  color: var(--ink);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--settings-tint) 58%, var(--line));
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--settings-tint) 15%, transparent);
+}
+.dp-settings-card:focus-visible { outline: 2px solid var(--acc, #7451ce); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .dp-settings-cards { grid-template-columns: 1fr; }
+  .dp-settings-card {
+    min-height: 0;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+  }
+  .dp-settings-card-copy { grid-column: 2; grid-row: 1; }
+  .dp-settings-card-arrow { grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-settings-card { transition: none; }
+  .dp-settings-card:hover { transform: none; }
+}
+
 .dp-settings-nav {
   display: flex;
   align-items: center;
