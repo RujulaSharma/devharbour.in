@@ -38,6 +38,16 @@ test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
   assert.ok(!publicHtml.includes('dh-cert-lock-modal'), 'No passcode modal allowed');
   assert.ok(!publicHtml.includes('verifyCertPasscode'), 'No passcode verify function allowed');
   assert.ok(!publicHtml.includes('dh_cert_unlocked'), 'No passcode storage allowed');
+
+  // 7. TATVA /my-certificate card omits removed support phone & participation fee copy while keeping request link
+  const tatvaStart = publicHtml.indexOf('id="tatva-certificate-window"');
+  const tatvaEnd = publicHtml.indexOf('</figure>', tatvaStart);
+  assert.ok(tatvaStart !== -1 && tatvaEnd > tatvaStart, 'TATVA certificate window must exist');
+  const tatvaSection = publicHtml.slice(tatvaStart, tatvaEnd);
+  assert.ok(!tatvaSection.includes('8591250390'), 'Support phone number must be removed from /my-certificate');
+  assert.ok(!tatvaSection.includes('Contact support'), 'Contact support link must be removed from TATVA /my-certificate');
+  assert.ok(!tatvaSection.includes('participation fee'), 'TATVA fee notice must be removed from /my-certificate');
+  assert.ok(tatvaSection.includes('Want a TATVA certificate? Apply as a new participant'), 'Participant request link must remain on /my-certificate');
 });
 
 test('certificate claims can be retried after a stalled or rate-limited response', { timeout: 1000 }, async () => {
@@ -63,8 +73,9 @@ test('certificate claims can be retried after a stalled or rate-limited response
   const bodyRead = Promise.withResolvers();
   const context = vm.createContext({
     AbortController,
+    URLSearchParams,
     document,
-    location: { protocol: 'https:' },
+    location: { protocol: 'https:', search: '?event=innovative-india' },
     certificateClaimEmail: 'participant@example.com',
     currentUser: { email: 'participant@example.com' },
     getAuthHeaders: () => ({ Authorization: 'Bearer test-session' }),
