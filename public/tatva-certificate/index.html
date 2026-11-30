@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TATVA ’26 Participation Certificate | Dev Harbour</title>
+  <link rel="stylesheet" href="/assets/certificate-workspace.css?v=tatva-font-1">
+</head>
+<body>
+  <header>
+    <a href="/profile">← My Profile</a>
+    <h1>TATVA ’26 Participation Certificate</h1>
+    <p>Sign in with your verified TATVA registration email to claim your participation certificate.</p>
+  </header>
+  <main>
+    <figure class="certificate" aria-label="TATVA ’26 participation certificate preview">
+      <svg id="certificate-preview" viewBox="0 0 1536 1087" role="img" aria-label="TATVA ’26 participation certificate"></svg>
+    </figure>
+    <aside>
+      <h2>Your certificate</h2>
+      <p id="status" role="status" aria-live="polite">Checking eligibility…</p>
+      <form id="name-form" hidden>
+        <label for="name">Name on your certificate</label>
+        <input id="name" name="name" autocomplete="name" maxlength="100" minlength="2" required>
+        <p class="privacy-note">Double-check your spelling. Once you save, you cannot change the certificate name.</p>
+        <button id="save" disabled>Save final name</button>
+      </form>
+      <button id="download" type="button" disabled hidden>Download PDF</button>
+      <button id="share" type="button" class="secondary" disabled>Copy verification link</button>
+      <p><a href="/profile">Sign in to Dev Harbour</a> · <a href="/my-certificate?event=innovative-india">Innovative India certificates</a></p>
+      <form action="/verify-certificate" method="get"><label for="verify-id">Verify a credential ID</label><input id="verify-id" name="id" autocomplete="off" maxlength="120" required><button type="submit" class="secondary">Verify certificate</button></form>
+      <p class="back-link"><a href="/profile">View certificates on my profile</a></p>
+    </aside>
+  </main>
+  <script src="/assets/certificate-workspace.js?v=tatva-safe-json-1" defer></script>
+  <script src="/assets/tatva-certificate.js?v=reference-2026" defer></script>
+</body>
+</html>

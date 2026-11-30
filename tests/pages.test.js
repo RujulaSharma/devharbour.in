@@ -4,6 +4,62 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('node:vm');
 
+test('TATVA claim page requires an explicit matching email and resumes a submitted claim after sign-in', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const start = html.indexOf('let tatvaWindow;');
+  const end = html.indexOf('async function loadMyCertificateView(', start);
+  const elements = new Map();
+  const button = { disabled: false };
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, { value: '', listeners: {}, attributes: {},
+      addEventListener(name, callback) { this.listeners[name] = callback; },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      removeAttribute(name) { delete this.attributes[name]; },
+      querySelector() { return button; } });
+    return elements.get(id);
+  };
+  let checks = 0, signIns = 0, options;
+  const context = vm.createContext({
+    currentUser: { id: 'owner', email: 'owner@example.com' },
+    openAuthModal() { signIns++; },
+    document: { getElementById: element, querySelector: () => element('login-email') },
+    window: { DevHarbourCertificateWorkspace: { async mount(config) {
+      options = config;
+      return { async refresh() { checks++; }, reset() { element('tatva-status').textContent = config.initialMessage; } };
+    } } },
+  });
+  vm.runInContext(html.slice(start, end), context);
+  await context.loadTatvaCertificateWindow(true);
+  assert.equal(options.autoLoad, false);
+  assert.match(options.initialMessage, /Enter your registration email/);
+  assert.equal(checks, 0);
+  const submit = () => element('tatva-claim').listeners.submit({ preventDefault() {} });
+  element('tatva-email').value = 'other@example.com';
+  await submit();
+  assert.equal(checks, 0, 'A different signed-in email cannot be used for a claim');
+  element('tatva-email').value = ' OWNER@example.com ';
+  await submit();
+  assert.equal(checks, 1);
+  assert.equal(button.disabled, false);
+  await context.loadTatvaCertificateWindow();
+  assert.equal(checks, 1, 'Session UI refreshes must not repeat the check');
+  await context.loadTatvaCertificateWindow(true);
+  assert.equal(element('tatva-email').value, '');
+  assert.equal(element('tatva-status').textContent, options.initialMessage);
+  context.currentUser = null;
+  await context.loadTatvaCertificateWindow();
+  element('tatva-email').value = 'guest@example.com';
+  await submit();
+  assert.equal(signIns, 1);
+  assert.equal(checks, 1);
+  context.currentUser = { id: 'guest', email: 'guest@example.com' };
+  await context.loadTatvaCertificateWindow();
+  assert.equal(checks, 2, 'Explicitly submitted email can resume after sign-in');
+  await context.loadTatvaCertificateWindow();
+  assert.equal(checks, 2);
+  assert.match(html, /#tatva-participation-request a\{color:#b42318;font-weight:700/);
+});
+
 test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
   const publicHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   const rootHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -38,6 +94,16 @@ test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
   assert.ok(!publicHtml.includes('dh-cert-lock-modal'), 'No passcode modal allowed');
   assert.ok(!publicHtml.includes('verifyCertPasscode'), 'No passcode verify function allowed');
   assert.ok(!publicHtml.includes('dh_cert_unlocked'), 'No passcode storage allowed');
+
+  // 7. TATVA /my-certificate card omits removed support phone & participation fee copy while keeping request link
+  const tatvaStart = publicHtml.indexOf('id="tatva-certificate-window"');
+  const tatvaEnd = publicHtml.indexOf('</figure>', tatvaStart);
+  assert.ok(tatvaStart !== -1 && tatvaEnd > tatvaStart, 'TATVA certificate window must exist');
+  const tatvaSection = publicHtml.slice(tatvaStart, tatvaEnd);
+  assert.ok(!tatvaSection.includes('8591250390'), 'Support phone number must be removed from /my-certificate');
+  assert.ok(!tatvaSection.includes('Contact support'), 'Contact support link must be removed from TATVA /my-certificate');
+  assert.ok(!tatvaSection.includes('participation fee'), 'TATVA fee notice must be removed from /my-certificate');
+  assert.ok(tatvaSection.includes('Want a TATVA certificate? Apply as a new participant'), 'Participant request link must remain on /my-certificate');
 });
 
 test('certificate claims can be retried after a stalled or rate-limited response', { timeout: 1000 }, async () => {
@@ -63,8 +129,9 @@ test('certificate claims can be retried after a stalled or rate-limited response
   const bodyRead = Promise.withResolvers();
   const context = vm.createContext({
     AbortController,
+    URLSearchParams,
     document,
-    location: { protocol: 'https:' },
+    location: { protocol: 'https:', search: '?event=innovative-india' },
     certificateClaimEmail: 'participant@example.com',
     currentUser: { email: 'participant@example.com' },
     getAuthHeaders: () => ({ Authorization: 'Bearer test-session' }),

@@ -5,6 +5,7 @@ Only the blank PNGs are published. Poppler flattens the redacted PDF so the
 original name and credential cannot be recovered from the published artwork.
 """
 import argparse
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -17,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--orcathon-image', required=True, type=Path)
-    parser.add_argument('--innovative-image', required=True, type=Path)
+    innovative = parser.add_mutually_exclusive_group(required=True)
+    innovative.add_argument('--innovative-image', type=Path)
+    innovative.add_argument('--innovative-hd-image', type=Path,
+                            help='Approved blank HD artwork, copied without redaction.')
     args = parser.parse_args()
     destination = ROOT / 'public/assets/certificates'
     destination.mkdir(parents=True, exist_ok=True)
@@ -26,6 +30,14 @@ def main():
 
     # The Orcathon source is already blank and has the approved flat artwork.
     Image.open(args.orcathon_image).convert('RGB').save(destination / 'orcathon.png')
+    if args.innovative_hd_image:
+        image = Image.open(args.innovative_hd_image)
+        if image.width < 1536 or image.width * 2 != image.height * 3:
+            raise ValueError('The blank HD Innovative artwork must be at least 1536 x 1024 at 3:2.')
+        shutil.copyfile(args.innovative_hd_image, destination / 'innovative-india-hd.png')
+        image.save(ROOT / 'public/assets/innovative_india_certificate.webp', lossless=True)
+        print('Prepared blank Orcathon artwork and preserved the HD Innovative original.')
+        return
     image = Image.open(args.innovative_image).convert('RGB')
     width, height = image.size
     if (width, height) != (800, 533):

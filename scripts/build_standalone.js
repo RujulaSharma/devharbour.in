@@ -10,6 +10,7 @@ const assets = {
   'devharbour-icon-180.png': 'image/png',
   'innovative_india_certificate.webp': 'image/webp',
   'eb-garamond-bold.ttf': 'font/ttf',
+  'great-vibes-regular.ttf': 'font/ttf',
   'noto-sans-devanagari.ttf': 'font/ttf',
   'emergency-e-card-thumbnail.svg': 'image/svg+xml',
   'lively-thumbnail.svg': 'image/svg+xml',
