@@ -56,6 +56,7 @@ app.use('/api/profile', require('./routes/profile'));
 app.use('/api/workspace', workspaceRoutes);
 app.use('/api/study', require('./routes/study'));
 app.use('/api/certificates', certificateRoutes);
+app.use('/api/tatva/poster', require('./routes/tatva-poster'));
 
 // Real-Time Server-Sent Events (SSE) Stream
 app.get('/api/events', (req, res) => {
@@ -97,12 +98,13 @@ app.use(express.static(publicDir));
 app.get('/api/config/public', (req, res) => {
   res.json({
     googleClientId: process.env.GOOGLE_CLIENT_ID || null,
-    appBaseUrl: process.env.APP_BASE_URL || null
+    appBaseUrl: require('./site-origin').applicationBaseUrl(req)
   });
 });
 
 app.use('/api/innovative-certificate', require('./routes/innovative-certificate'));
 app.use('/api/orcathon-certificate', require('./routes/orcathon-certificate'));
+app.use('/api/tatva-certificate', require('./routes/tatva-certificate'));
 
 // SPA Fallback
 app.get('/id/:developerId', (_req, res) => {

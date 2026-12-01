@@ -31,7 +31,7 @@
       lerp: 0.1,
       allowNestedScroll: true,
       stopInertiaOnNavigate: true,
-      prevent: node => node.matches?.('textarea, select, [contenteditable], [role="dialog"], dialog')
+      prevent: node => node.matches?.('textarea, select, [contenteditable], [role="dialog"], dialog, .dh-modal-wrap, .px-modal-dialog, #sr')
     });
   }
 

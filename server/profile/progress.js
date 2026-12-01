@@ -298,7 +298,9 @@ async function eventHistory(user) {
 }
 async function certificateList(user) {
   const issued = await db.getUserCertificates(user.email);
-  const registryEvents = new Set(['orca-coders-orcathon-2026', 'innovative-india-2026']);
+  // TATVA is claimed in My Certificate. Profile reads only project an existing
+  // issued record; registration or a derived account ID never issues one here.
+  const registryEvents = new Set(['orca-coders-orcathon-2026', 'innovative-india-2026', 'tatva-2026']);
   const events = [...new Set(issued.map(c => c.event_slug))].filter(event => registryEvents.has(event));
   const eligible = new Map(await Promise.all(events.map(async event => {
     const participant = await db.findParticipantByEmail(user.email, event);
@@ -312,16 +314,18 @@ async function certificateList(user) {
     (!registryEvents.has(c.event_slug) || eligible.get(c.event_slug))
   ).map((c) => ({
     id: c.credential_id,
-    title: c.event_slug === "orca-coders-orcathon-2026" ? "Orcathon 2026 — Participation" : c.event_slug === "innovative-india-2026" ? "Innovative India 2026" : c.event_slug,
+    title: c.event_slug === "orca-coders-orcathon-2026" ? "Orcathon 2026 — Participation" : c.event_slug === "innovative-india-2026" ? "Innovative India 2026" : c.event_slug === "tatva-2026" ? "TATVA ’26 — Participation" : c.event_slug,
     type: c.certificate_type,
     issueDate: c.issue_date,
     status: c.status,
     verificationUrl:
-      c.event_slug === "innovative-india-2026"
+      c.event_slug === "tatva-2026"
+        ? "/verify-certificate?id=" + encodeURIComponent(c.credential_id)
+        : c.event_slug === "innovative-india-2026"
         ? "/innovative-certificate/?id=" +
           encodeURIComponent(c.credential_id)
         : "/orcathon-certificate/?id=" + encodeURIComponent(c.credential_id),
-    downloadUrl: c.event_slug === "orca-coders-orcathon-2026" ? "/orcathon-certificate/" : "/innovative-certificate/",
+    downloadUrl: c.event_slug === "tatva-2026" ? "/my-certificate" : c.event_slug === "orca-coders-orcathon-2026" ? "/orcathon-certificate/" : "/innovative-certificate/",
   }));
 }
 async function workspace(userId) {

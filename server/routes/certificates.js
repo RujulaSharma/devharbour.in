@@ -12,6 +12,8 @@ const path = require('path');
 const db = require('../db');
 const { requireAuth } = require('../auth');
 const { rateLimit } = require('../rate-limiter');
+const TATVA_EVENT = 'tatva-2026';
+const eventName = slug => slug === TATVA_EVENT ? 'TATVA ’26 National Hackathon' : 'ORCA CODERS: ORCATHON 2026';
 const { myCertificate, verifyCertificate } = require('../innovative_certificates');
 
 /**
@@ -53,14 +55,14 @@ router.get(['/my-certificates', '/me'], requireAuth, async (req, res) => {
         recipient_name: c.recipient_name,
         recipient_email: c.recipient_email,
         recipient_organisation: c.recipient_organisation || 'Participant',
-        event_name: 'ORCA CODERS: ORCATHON 2026',
+        event_name: eventName(c.event_slug),
         event_slug: c.event_slug,
         certificate_type: c.certificate_type,
         issue_date: c.issue_date,
         status: c.status,
         team_name: c.team_name || '',
         verification_url: `/certificate/verify/${c.credential_id}`,
-        download_url: `/api/certificates/download/${c.credential_id}`
+        download_url: c.event_slug === TATVA_EVENT ? '/api/tatva-certificate/pdf' : `/api/certificates/download/${c.credential_id}`
       }))
     });
   } catch (err) {
@@ -110,7 +112,7 @@ router.get('/download/:credentialId', requireAuth, async (req, res) => {
         recipient_name: cert.recipient_name,
         recipient_email: cert.recipient_email,
         recipient_organisation: cert.recipient_organisation || 'Participant',
-        event_name: 'ORCA CODERS: ORCATHON 2026',
+        event_name: eventName(cert.event_slug),
         event_slug: cert.event_slug,
         certificate_type: cert.certificate_type,
         issue_date: cert.issue_date,
@@ -249,6 +251,23 @@ router.get('/verify/:credentialId', rateLimit({ windowMs: 60000, max: 60 }), asy
     }
 
     if (cert.event_slug === 'innovative-india-2026') return res.status(404).json({ verified: false, error: 'Credential ID not found.' });
+    if (cert.event_slug === TATVA_EVENT) {
+      res.set('Cache-Control', 'private, no-store');
+      const participant = await db.findParticipantByEmail(cert.recipient_email, TATVA_EVENT);
+      const valid = /^TA-26-[A-F0-9]{24}$/.test(cert.credential_id)
+        && [true, 1].includes(participant?.is_eligible)
+        && String(cert.status).toLowerCase() === 'valid';
+      return res.json({ verified: valid, credential: {
+        credential_id: cert.credential_id,
+        recipient_name: cert.recipient_name,
+        event_name: eventName(TATVA_EVENT),
+        event_slug: TATVA_EVENT,
+        certificate_type: cert.certificate_type,
+        issue_date: cert.issue_date,
+        status: valid ? 'Valid' : 'Invalid',
+      } });
+    }
+
 
     return res.json({
       verified: String(cert.status).toLowerCase() === 'valid',
@@ -258,7 +277,7 @@ router.get('/verify/:credentialId', rateLimit({ windowMs: 60000, max: 60 }), asy
         recipient_name: cert.recipient_name,
         recipient_email: maskEmail(cert.recipient_email),
         recipient_organisation: cert.recipient_organisation || 'Participant',
-        event_name: 'ORCA CODERS: ORCATHON 2026',
+        event_name: eventName(cert.event_slug),
         event_slug: cert.event_slug,
         certificate_type: cert.certificate_type || 'Participation',
         issue_date: cert.issue_date,

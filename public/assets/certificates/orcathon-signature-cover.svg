@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="284" viewBox="0 0 205 71">
+  <defs>
+    <linearGradient id="top"><stop stop-color="#fafcff"/><stop offset="1" stop-color="#eeebfc"/></linearGradient>
+    <linearGradient id="bottom"><stop stop-color="#f9f8ff"/><stop offset="1" stop-color="#fffdff"/></linearGradient>
+    <linearGradient id="blend" x1="0" y1="0" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+    <linearGradient id="horizontal"><stop stop-color="black"/><stop offset=".04" stop-color="white"/><stop offset=".96" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+    <linearGradient id="vertical" x1="0" y1="0" x2="0" y2="1"><stop stop-color="black"/><stop offset=".06" stop-color="white"/><stop offset=".94" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+    <mask id="h"><rect width="205" height="71" fill="url(#horizontal)"/></mask>
+    <mask id="v"><rect width="205" height="71" fill="url(#vertical)"/></mask>
+    <mask id="fade"><rect width="205" height="71" fill="url(#blend)"/></mask>
+  </defs>
+  <g mask="url(#h)"><g mask="url(#v)"><rect width="205" height="71" fill="url(#top)"/><rect width="205" height="71" fill="url(#bottom)" mask="url(#fade)"/></g></g>
+</svg>

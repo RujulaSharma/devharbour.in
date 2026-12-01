@@ -3313,7 +3313,6 @@ html[data-theme="dark"] .dh-timer-tab.on {
 /* 1. Global View Entrance & Cinematic Stagger */
 .view {
   display: none;
-  opacity: 0;
 }
 .view.on {
   display: block;
@@ -4307,7 +4306,8 @@ html[data-theme="dark"] .dh-submit-btn{color:#0b0b0b}
 </style>
 <style>
 @font-face{font-family:Certificate Garamond;src:url('/assets/eb-garamond-bold.ttf') format('truetype');font-weight:700;font-display:swap}
-@font-face{font-family:Certificate Devanagari;src:url('/assets/noto-sans-devanagari.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:Certificate Calligraphy;src:url('/assets/great-vibes-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Certificate Devanagari;src:url('/assets/noto-sans-devanagari.ttf') format('truetype');font-weight:100 900;font-display:swap}
 .dh-ii{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,52px) clamp(12px,3vw,30px);color:var(--ink)}
 .dh-ii [hidden]{display:none!important}
 .dh-ii-header{margin-bottom:26px}
@@ -4316,6 +4316,20 @@ html[data-theme="dark"] .dh-submit-btn{color:#0b0b0b}
 .dh-ii-header h2{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;letter-spacing:-.048em;margin:0 0 10px}
 .dh-ii-grid{display:grid;grid-template-columns:minmax(265px,1fr) minmax(0,1.45fr);align-items:start;gap:clamp(16px,3vw,32px)}
 #v-my-certificate .dh-ii{container-type:inline-size}
+@font-face{font-family:"Mrs Saint Delafield";src:url('/assets/mrs-saint-delafield.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:"Certificate Devanagari";src:url('/assets/noto-sans-devanagari.ttf') format('truetype');font-display:swap}
+#tatva-certificate-preview{display:block;width:100%;height:auto}
+#tatva-zoom{border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);color:var(--ink);padding:clamp(12px,2vw,24px);width:min(95vw,1100px);max-height:94vh;margin:auto}
+#tatva-zoom::backdrop{background:#171128b8}
+#tatva-zoom-art svg{display:block;width:100%;height:auto}
+#tatva-zoom-art .dh-ii-art [hidden]{display:none!important}
+
+#tatva-claim .dh-ii-field,#tatva-name-form .dh-ii-field{font-weight:700;font-size:.92rem}
+#tatva-email,#tatva-claim .dh-cert-submit-btn{min-height:48px}
+#tatva-participation-request a{color:#b42318;font-weight:700;text-underline-offset:3px}
+#tatva-participation-request a:hover,#tatva-participation-request a:focus-visible{text-decoration:underline}
+html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
+
 #v-my-certificate .dh-ii-header{margin-bottom:clamp(20px,3vw,36px)}
 #v-my-certificate .dh-ii-card{padding:clamp(18px,3vw,30px);background:color-mix(in srgb,var(--surface,var(--card,#fff)) 93%,#b496e4);border-color:color-mix(in srgb,var(--line) 66%,#b496e4)}
 #v-my-certificate .dh-ii-card h3{font-size:clamp(1.25rem,2.5vw,1.65rem);letter-spacing:-.025em}
@@ -4433,6 +4447,29 @@ html[data-theme="mercury"] #v-profile,
 html[data-theme="mercury"] .dp-settings-shell {
   --dp-bg: #F4F4F7;
   --dp-border: #E0E0E8;
+}
+
+/* Profile pages use the full page without the dashboard navigation panel. */
+.app:has(#v-profile.on) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app:has(#v-profile.on) > main {
+  grid-column: 1;
+  max-width: 1440px;
+}
+
+.app:has(#v-profile.on) #dashboard-sidebar,
+.app:has(#v-profile.on) .sidebar-greeting,
+.app:has(#v-profile.on) #mob-sb-backdrop,
+.app:has(#v-profile.on) #mob-dock-more {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .app:has(#v-profile.on) #mob-dock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 #v-profile {
@@ -6058,6 +6095,86 @@ html[data-theme="dark"] .dp-stat-icon.rank {
   width: 100%;
 }
 
+/* Account settings overview */
+.dp-settings-overview {
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.dp-settings-heading { margin-bottom: 24px; }
+.dp-settings-heading h1 {
+  color: var(--ink);
+  margin: 0 0 6px;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.dp-settings-heading p { margin: 0; color: var(--mut); }
+.dp-settings-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.dp-settings-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 20px 12px;
+  min-height: 156px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--settings-tint) 30%, var(--line));
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--settings-tint) 12%, var(--card)), var(--card) 80%);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.dp-settings-card-profile { --settings-tint: #9876ea; }
+.dp-settings-card-privacy { --settings-tint: #51aa98; }
+.dp-settings-card-theme { --settings-tint: #d99182; }
+.dp-settings-card-icon, .dp-settings-card-arrow {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--settings-tint) 42%, var(--ink));
+}
+.dp-settings-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--settings-tint) 21%, var(--card));
+}
+.dp-settings-card-icon svg { width: 20px; height: 20px; }
+.dp-settings-card-arrow { grid-column: 3; width: 30px; height: 30px; }
+.dp-settings-card-arrow svg { width: 17px; height: 17px; }
+.dp-settings-card-copy { grid-column: 1 / -1; display: grid; gap: 6px; }
+.dp-settings-card-copy strong { font-size: 1rem; letter-spacing: -.015em; }
+.dp-settings-card-copy > span { color: var(--mut); font-size: .875rem; line-height: 1.45; }
+.dp-settings-card:hover {
+  color: var(--ink);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--settings-tint) 58%, var(--line));
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--settings-tint) 15%, transparent);
+}
+.dp-settings-card:focus-visible { outline: 2px solid var(--acc, #7451ce); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .dp-settings-cards { grid-template-columns: 1fr; }
+  .dp-settings-card {
+    min-height: 0;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+  }
+  .dp-settings-card-copy { grid-column: 2; grid-row: 1; }
+  .dp-settings-card-arrow { grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-settings-card { transition: none; }
+  .dp-settings-card:hover { transform: none; }
+}
+
 .dp-settings-nav {
   display: flex;
   align-items: center;
@@ -6232,6 +6349,9 @@ html[data-theme="dark"] .dp-stat-icon.rank {
 .dp-settings-shell [hidden] { display: none !important; }
 .dp-dev-id-link { color: inherit; text-decoration: none; }
 .dp-dev-id-link:focus-visible { outline: 3px solid var(--dp-lavender-deep); outline-offset: 3px; }
+
+.dp-avatar-upload-preview { width: 88px; height: 88px; margin-top: 12px; }
+.dp-avatar-upload-preview[hidden] { display: none; }
 </style>
 <!-- profile-bundle-style:end -->
 <style>#v-timer{container-type:inline-size}
@@ -6275,6 +6395,7 @@ html[data-theme="dark"] .dp-stat-icon.rank {
 <style>#site-navbar .nav-account li[hidden]{display:none!important}</style>
 <style>.sidebar-account-settings{margin:auto 7px 8px;padding:10px 12px;flex-shrink:0;text-decoration:none}.app[data-sidebar-collapsed] .sidebar-account-settings{justify-content:center}.app[data-sidebar-collapsed] .sidebar-account-settings .sidebar-label{display:none}</style>
 <style>#site-navbar{z-index:10001}#site-navbar .nav-dropdown-links{z-index:10002;pointer-events:auto}.dh-modal-wrap.open{z-index:20000}</style>
+<style>html.lenis.lenis-smooth,.lenis.lenis-smooth{scroll-behavior:auto!important}</style>
 <script src="/assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="/assets/smooth-scroll.js" defer></script>
 </head>
@@ -6875,14 +6996,6 @@ requestAnimationFrame(loop);
 
 <!-- DASHBOARD -->
 <section class="view on" id="v-home"><div class="g">
- <div class="c s12 dh-home-cert-banner">
-  <div class="dh-home-cert-left">
-    <span class="tag" style="background:rgba(138,121,236,0.15);color:#7c5cff;border:1px solid rgba(138,121,236,0.3);font-weight:800;">ORCATHON 2026 REGISTRY</span>
-    <h3>Claim Your Official Participation Certificate</h3>
-    <p>693 participants verified. Search your registered email to generate your high-res certificate with authentic signature & QR authenticity verification.</p>
-  </div>
-  <button class="dh-cert-btn dh-cert-btn-primary" onclick="show('my-certificate', true)">Claim Credential →</button>
- </div>
  <div class="c k s5"><div class="h"><h3>Overall Information</h3><span class="tag">Platform</span></div>
   <div class="big"><div><b id="n1"></b><span>coding challenges</span></div><div><b id="n2"></b><span>hackathon featured</span></div></div><div class="bar"></div>
   <div class="tl"><div><b id="t1"></b><span>Paths</span></div><div><b id="t2"></b><span>Projects</span></div><div><b id="t3"></b><span>Challenges</span></div></div></div>
@@ -7602,7 +7715,7 @@ requestAnimationFrame(loop);
 
 <!-- CERTIFICATE CLAIM & VERIFICATION VIEW -->
 <section class="view" id="v-my-certificate">
-  <div class="dh-ii">
+  <div class="dh-ii" id="innovative-certificate-window" hidden>
     <header class="dh-ii-header">
       <p class="dh-ii-event">Innovative India</p>
       <h2>My Certificate</h2>
@@ -7618,12 +7731,12 @@ requestAnimationFrame(loop);
           <button type="submit" class="dh-cert-submit-btn">Get my certificate</button>
         </form>
         <form id="mycert-email-verification" hidden onsubmit="verifyCertificateEmail(event)">
-          <button type="button" class="dh-action-btn" onclick="sendCertificateEmailCode()">Send email code</button>
+          <button class="dh-action-btn" type="button" onclick="openCertificateSignup()">Create a Dev Harbour account</button>
+          <button type="button" class="dh-action-btn" onclick="sendCertificateEmailCode()">Send code to my existing account</button>
           <label class="dh-ii-field" for="mycert-email-code">Verification code
             <input id="mycert-email-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required>
           </label>
           <button class="dh-cert-submit-btn" type="submit">Verify email</button>
-          <button class="dh-action-btn" type="button" onclick="openCertificateSignup()">Create a Dev Harbour account</button>
         </form>
         <div id="mycert-details" hidden>
           <dl>
@@ -7655,7 +7768,7 @@ requestAnimationFrame(loop);
           <span class="dh-ii-registrations"><span class="dh-ii-registration-dot" aria-hidden="true"></span>2,600 registrations</span>
         </div>
         <div class="dh-ii-art">
-          <img id="mycert-blank" src="/assets/innovative_india_certificate.webp?v=reference-2026" width="1080" height="720" alt="Blank Innovative India participation certificate in light lavender">
+          <img id="mycert-blank" src="/assets/innovative_india_certificate.webp?v=hd-calligraphy-20261130" width="1080" height="720" alt="Blank Innovative India participation certificate in light lavender">
           <canvas id="mycert-preview" width="1620" height="1080" aria-label="Your personalized Innovative India certificate" role="img" hidden></canvas>
           <div id="mycert-shimmer" class="dh-ii-certificate-shimmer" aria-hidden="true"></div>
           <div id="mycert-envelope" class="dh-ii-envelope">
@@ -7670,12 +7783,73 @@ requestAnimationFrame(loop);
       </figure>
     </div>
   </div>
+  <div class="dh-ii" id="tatva-certificate-window">
+    <header class="dh-ii-header">
+      <p class="dh-ii-event">TATVA ’26</p>
+      <h2>My Certificate</h2>
+    </header>
+    <div class="dh-ii-grid">
+      <div class="dh-ii-card" aria-labelledby="tatva-heading">
+        <h3 id="tatva-heading">Claim your certificate</h3>
+        <p id="tatva-status" role="status" aria-live="polite">Enter your registration email to access your TATVA certificate.</p>
+        <form id="tatva-claim">
+          <label class="dh-ii-field" for="tatva-email">Registration email
+            <input id="tatva-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+          </label>
+          <button type="submit" class="dh-cert-submit-btn">Get my certificate</button>
+        </form>
+        <form id="tatva-name-form" hidden>
+          <label class="dh-ii-field" for="tatva-name">Name on your certificate
+            <input id="tatva-name" autocomplete="name" minlength="2" maxlength="100" required>
+          </label>
+          <p>Check your spelling before saving. The first save locks your name.</p>
+          <button id="tatva-save" type="submit" class="dh-cert-submit-btn">Save final name</button>
+        </form>
+        <button id="tatva-download" type="button" class="dh-cert-submit-btn" hidden disabled>Download PDF</button>
+        <div class="dh-ii-share">
+          <button id="tatva-share" type="button" hidden disabled>Copy verification link</button>
+          <a id="tatva-verify-link" hidden>Verify this certificate</a>
+        </div>
+        <div class="dh-ii-actions">
+          <a href="/my-certificate?event=innovative-india">Innovative India certificates</a>
+        </div>
+        <div class="dh-ii-actions" id="tatva-participation-request">
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSc1HMqhFTVVfLAEXm8tJ59roYt1zPYBL6ImxMmIETJHmNIaCQ/viewform?usp=header" target="_blank" rel="noopener noreferrer">Want a TATVA certificate? Apply as a new participant ↗</a>
+        </div>
+      </div>
+      <figure class="dh-ii-preview" aria-labelledby="tatva-preview-title">
+        <div class="dh-ii-preview-head">
+          <strong id="tatva-preview-title">Certificate preview</strong>
+          <button type="button" id="tatva-full-size" class="dh-action-btn">View full size</button>
+          <span class="dh-ii-registrations"><span class="dh-ii-registration-dot" aria-hidden="true"></span>106 eligible participants</span>
+        </div>
+        <div class="dh-ii-art">
+          <svg id="tatva-certificate-preview" viewBox="0 0 1536 1087" role="img" aria-label="TATVA participation certificate" width="1536" height="1087"></svg>
+          <div id="tatva-envelope" class="dh-ii-envelope">
+            <div class="dh-ii-envelope-flap" aria-hidden="true"></div>
+            <div class="dh-ii-envelope-seal">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+              <span>Certificate locked</span>
+            </div>
+          </div>
+        </div>
+        <figcaption><span>Dev Harbour · TATVA ’26</span><span id="tatva-sample">Sample template</span></figcaption>
+      </figure>
+    </div>
+  </div>
+  <dialog id="tatva-zoom" aria-labelledby="tatva-zoom-title">
+    <div class="dh-ii-preview-head">
+      <strong id="tatva-zoom-title">Certificate preview</strong>
+      <form method="dialog"><button type="submit" class="dh-action-btn">Close</button></form>
+    </div>
+    <div id="tatva-zoom-art"></div>
+  </dialog>
 </section>
 
 <section class="view" id="v-verify-certificate">
   <div class="dh-ii dh-ii-verify">
     <header class="dh-ii-header">
-      <p class="dh-ii-event">Innovative India</p>
+      <p class="dh-ii-event">Dev Harbour Credential Registry</p>
       <h2>Verify a certificate</h2>
     </header>
     <div class="dh-ii-card">
@@ -8271,7 +8445,7 @@ function show(id, fromUserAction, updateHistory = fromUserAction){
   scrollToNavSection(id);
   if(typeof gtag==='function'){try{gtag('event','page_view',{page_title:id.charAt(0).toUpperCase()+id.slice(1)+' — DevHarbour',page_path:'/'+id})}catch(e){}}
   if (id === 'my-certificate' && typeof loadMyCertificateView === 'function') {
-    loadMyCertificateView();
+    loadMyCertificateView(false, true);
   }
   if (id === 'settings' && fromUserAction && updateHistory && typeof window.renderSettingsSubRoute === 'function') {
     window.renderSettingsSubRoute(location.pathname === '/theme' ? 'appearance' : 'account');
@@ -13355,7 +13529,7 @@ function requestCertificateOwnership(showGoogle) {
     if (showGoogle) openCertificateLogin();
   } else {
     document.getElementById('mycert-email-verification').hidden = false;
-    document.getElementById('mycert-message').textContent = 'Use an email code to confirm your registration address.';
+    document.getElementById('mycert-message').textContent = 'New to Dev Harbour? Create an account with your registration email first. Already have an account with that email? Request a code below.';
   }
 }
 
@@ -13430,7 +13604,97 @@ async function shareMyCertificate(nativeShare) {
   }
 }
 
-async function loadMyCertificateView(openSignIn = false) {
+let tatvaWindow;
+let tatvaAccount;
+let tatvaClaimEmail = '';
+let tatvaClaimPending = false;
+async function checkTatvaRegistration() {
+  const form = document.getElementById('tatva-claim');
+  const submit = form.querySelector('button[type="submit"]');
+  tatvaClaimPending = false;
+  form.setAttribute('aria-busy', 'true');
+  submit.disabled = true;
+  try { await (await tatvaWindow)?.refresh(); }
+  finally { form.removeAttribute('aria-busy'); submit.disabled = false; }
+}
+async function loadTatvaCertificateWindow(resetEntry = false) {
+  if (!window.DevHarbourCertificateWorkspace) return;
+  const account = currentUser ? String(currentUser.id || currentUser.email) : '';
+  if (!tatvaWindow) {
+    tatvaAccount = account;
+    const form = document.getElementById('tatva-claim');
+    const zoom = document.getElementById('tatva-zoom');
+    const zoomArt = document.getElementById('tatva-zoom-art');
+    document.getElementById('tatva-full-size').addEventListener('click', () => {
+      const art = document.getElementById('tatva-certificate-preview').closest('.dh-ii-art').cloneNode(true);
+      art.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      zoomArt.replaceChildren(art);
+      zoom.showModal();
+    });
+    zoom.addEventListener('close', () => zoomArt.replaceChildren());
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = document.getElementById('tatva-email').value.trim().toLowerCase();
+      tatvaClaimEmail = email;
+      tatvaClaimPending = true;
+      if (!currentUser) {
+        document.getElementById('tatva-status').textContent = 'Sign in with the registration email you entered to access your certificate.';
+        openAuthModal('login');
+        const login = document.querySelector('#dh-auth-modal input[autocomplete="username"]');
+        if (login) login.value = email;
+        return;
+      }
+      if (currentUser.email?.trim().toLowerCase() !== email) {
+        document.getElementById('tatva-status').textContent = 'Use the Dev Harbour account that matches this registration email.';
+        return;
+      }
+      await checkTatvaRegistration();
+    });
+    tatvaWindow = window.DevHarbourCertificateWorkspace.mount({
+      event: 'tatva', prefix: 'tatva-', endpoint: '/api/tatva-certificate',
+      page: '/verify-certificate', filename: 'TATVA-2026-Participation.pdf',
+      autoLoad: false,
+      initialMessage: 'Enter your registration email to access your TATVA certificate.',
+      messages: {
+        'Your verified email is not on the TATVA participant list.': 'We couldn’t find an eligible TATVA registration for this email. Apply below to join the event.',
+      },
+      onDisplay(value, owner) {
+        form.hidden = owner;
+        const issued = owner && Boolean(value.id);
+        document.getElementById('tatva-envelope').hidden = owner;
+        document.getElementById('tatva-sample').textContent = issued ? 'Credential issued' : owner ? 'Name preview' : 'Sample template';
+        const verify = document.getElementById('tatva-verify-link');
+        verify.hidden = !issued;
+        document.getElementById('tatva-share').hidden = !issued;
+        if (issued) verify.href = value.verificationUrl;
+        else verify.removeAttribute('href');
+      },
+    });
+  }
+  if (resetEntry) {
+    tatvaAccount = account;
+    tatvaClaimEmail = '';
+    tatvaClaimPending = false;
+    document.getElementById('tatva-email').value = '';
+    (await tatvaWindow)?.reset();
+  } else if (tatvaAccount !== account) {
+    tatvaAccount = account;
+    (await tatvaWindow)?.reset();
+    if (tatvaClaimPending && tatvaClaimEmail === currentUser?.email?.trim().toLowerCase()) {
+      await checkTatvaRegistration();
+    }
+  }
+}
+
+async function loadMyCertificateView(openSignIn = false, resetTatva = false) {
+  const legacy = new URLSearchParams(location.search).get('event') === 'innovative-india';
+  document.getElementById('tatva-certificate-window').hidden = legacy;
+  document.getElementById('innovative-certificate-window').hidden = !legacy;
+  if (!legacy) {
+    myCertificateRequest?.abort();
+    return loadTatvaCertificateWindow(resetTatva);
+  }
   const $cert = id => document.getElementById(id);
   const claimForm = $cert('mycert-claim');
   const message = $cert('mycert-message');
@@ -13579,29 +13843,36 @@ async function copyCertificateLinkedInCaption() {
 }
 
 async function drawMyCertificate(cert, blank, canvas, signal) {
+  const response = await fetch('/assets/certificates/layouts.json?v=tatva-4k-1', { signal });
+  const parsedLayouts = response.ok && (response.headers.get('content-type') || '').toLowerCase().includes('json')
+    ? await response.json().catch(() => null)
+    : null;
+  const layout = parsedLayouts?.['innovative-india'];
+  if (!layout) throw Error('The certificate template could not load. Please refresh.');
   await blank.decode();
   if (document.fonts) {
-    await Promise.allSettled([
-      document.fonts.load('700 42px "Certificate Garamond"', cert.recipient_name),
-      document.fonts.load('700 42px "Certificate Devanagari"', cert.recipient_name)
+    await Promise.all([
+      document.fonts.load('400 54px "Certificate Calligraphy"'),
+      document.fonts.load('400 54px "Certificate Devanagari"')
     ]);
   }
   if (signal.aborted) return;
   const { width, height } = canvas;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(blank, 0, 0, width, height);
-  const font = size => '700 ' + size + 'px "Times New Roman", Times, "Certificate Devanagari", serif';
-  const normalSize = width * 0.04;
+  const scale = width / layout.width;
+  const font = size => '400 ' + size + 'px "Certificate Calligraphy", "Certificate Devanagari", cursive';
+  const normalSize = layout.name.size * scale;
   ctx.font = font(normalSize);
   const textWidth = ctx.measureText(cert.recipient_name).width;
-  ctx.font = font(Math.min(normalSize, width * 0.55 * normalSize / textWidth));
+  ctx.font = font(Math.min(normalSize, layout.name.maxWidth * scale * normalSize / textWidth));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#000';
-  ctx.fillText(cert.recipient_name, width * 0.5, height * 0.58125);
-  ctx.font = '700 ' + width * (14.4 / 1080) + 'px Arial, sans-serif';
-  ctx.fillStyle = '#101f3d';
-  ctx.fillText(cert.credential_id, width * 0.73, height * 0.816);
+  ctx.fillStyle = layout.name.color;
+  ctx.fillText(cert.recipient_name, layout.name.x * scale, layout.name.baseline * scale);
+  ctx.font = '700 ' + layout.credential.size * scale + 'px Arial, sans-serif';
+  ctx.fillStyle = layout.credential.color;
+  ctx.fillText(cert.credential_id, layout.credential.x * scale, layout.credential.baseline * scale);
   const envelope = document.getElementById('mycert-envelope');
   const flap = envelope.querySelector('.dh-ii-envelope-flap');
   const seal = envelope.querySelector('.dh-ii-envelope-seal');
@@ -13677,13 +13948,13 @@ async function showVerificationResult(credentialId) {
   const details = document.getElementById('verify-result-box');
   const id = credentialId.trim().toUpperCase();
   details.hidden = true;
-  if (!/^IN-26-\d{7}$/.test(id)) {
+  if (!/^(?:IN-26-\d{7}|TA-26-[A-F0-9]{24}|DH-ORCA-[A-Z0-9-]+)$/.test(id)) {
     message.textContent = 'This verification link has an invalid credential ID.';
     return;
   }
   message.textContent = 'Checking the registry…';
   try {
-    const response = await fetch('/api/certificates/innovative-india/verify/' + encodeURIComponent(id), { cache: 'no-store' });
+    const response = await fetch('/api/certificates/verify/' + encodeURIComponent(id), { cache: 'no-store' });
     const result = await response.json();
     if (!response.ok) { message.textContent = result.error || 'Verification is unavailable.'; return; }
     message.textContent = result.verified ? 'Verified. This certificate is valid.' : 'This certificate is no longer valid.';
@@ -14251,13 +14522,15 @@ window.addEventListener('popstate', function() {
     const token = getToken();
     const headers = { ...(options.headers || {}) };
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (options.body && !(options.body instanceof FormData) && !headers["Content-Type"]) {
+    const bodyIsFile = options.body instanceof Blob;
+    if (bodyIsFile && !headers["Content-Type"]) headers["Content-Type"] = options.body.type;
+    if (options.body && !bodyIsFile && !(options.body instanceof FormData) && !headers["Content-Type"]) {
       headers["Content-Type"] = "application/json";
     }
     const res = await fetch(`/api/profile${path}`, {
       ...options,
       headers,
-      body: options.body && typeof options.body === "object" && !(options.body instanceof FormData)
+      body: options.body && typeof options.body === "object" && !bodyIsFile && !(options.body instanceof FormData)
         ? JSON.stringify(options.body)
         : options.body,
       credentials: "same-origin",
@@ -15866,40 +16139,88 @@ window.addEventListener('popstate', function() {
     );
   }
 
-  async function openAvatarModal() {
-    const me = state.meData || (await api("/me"));
-    const p = me.profile;
+  function openAvatarModal() {
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
     openModal(
       "Update Profile Photo",
       `<form id="dp-form-avatar">
         <div class="dp-field">
-          <label>HTTPS Image URL</label>
-          <input type="url" name="avatarUrl" placeholder="https://..." value="${esc(me.user.avatarUrl || "")}">
-          <small class="dp-muted">Enter a public HTTPS portrait URL, or leave blank to use your initials avatar.</small>
+          <label for="dp-avatar-file">Upload a photo</label>
+          <input id="dp-avatar-file" type="file" name="photo" accept="image/png,image/jpeg,image/webp" aria-describedby="dp-avatar-help" required>
+          <small id="dp-avatar-help" class="dp-muted">JPG, PNG or WebP, up to 4 MB. Photos are cropped to a square.</small>
         </div>
+        <div class="dp-avatar dp-avatar-upload-preview" hidden><img alt="Selected profile photo preview"></div>
         <div class="dp-modal-foot">
-          <span class="dp-status-text" id="dp-modal-status"></span>
-          <button type="submit" class="dp-btn dp-btn-primary">Save Photo</button>
+          <span class="dp-status-text" id="dp-modal-status" role="status"></span>
+          <button type="submit" class="dp-btn dp-btn-primary" disabled>Save Photo</button>
         </div>
       </form>`,
       (el) => {
-        el.querySelector("#dp-form-avatar").onsubmit = async (e) => {
-          e.preventDefault();
-          const st = el.querySelector("#dp-modal-status");
+        const form = el.querySelector("#dp-form-avatar");
+        const input = form.elements.photo;
+        const save = form.querySelector('button[type="submit"]');
+        const status = el.querySelector("#dp-modal-status");
+        const preview = form.querySelector(".dp-avatar-upload-preview");
+        const image = preview.querySelector("img");
+        let selected;
+
+        input.addEventListener("change", () => {
+          const file = input.files[0];
+          selected = null;
+          preview.hidden = true;
+          image.removeAttribute("src");
+          save.disabled = true;
+          status.className = "dp-status-text";
+          status.textContent = "";
+          if (!file) return;
+          if (!allowedTypes.includes(file.type) || !file.size || file.size > 4 * 1024 * 1024) {
+            status.classList.add("error");
+            status.textContent = "Choose a JPG, PNG or WebP image up to 4 MB.";
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (input.files[0] !== file) return;
+            image.onload = () => {
+              if (input.files[0] !== file) return;
+              selected = file;
+              preview.hidden = false;
+              save.disabled = false;
+            };
+            image.onerror = () => {
+              if (input.files[0] !== file) return;
+              status.classList.add("error");
+              status.textContent = "This image could not be opened. Try another photo.";
+            };
+            image.src = reader.result;
+          };
+          reader.onerror = () => {
+            if (input.files[0] !== file) return;
+            status.classList.add("error");
+            status.textContent = "This file could not be read. Try another photo.";
+          };
+          reader.readAsDataURL(file);
+        });
+
+        form.onsubmit = async (event) => {
+          event.preventDefault();
+          if (!selected || save.disabled) return;
+          save.disabled = input.disabled = true;
+          status.className = "dp-status-text";
+          status.textContent = "Uploading photo…";
           try {
-            const urlVal = e.target.avatarUrl.value.trim();
-            await api("/me", {
-              method: "PATCH",
-              body: { version: p.version, account: { avatarUrl: urlVal } },
-            });
-            closeModal();
+            await api("/me/media/avatar", { method: "POST", body: selected });
+            if (el.isConnected) closeModal();
             notify("Profile photo updated.");
             renderDeveloperProfile(true);
-          } catch (err) {
-            st.className = "dp-status-text error";
-            st.textContent = err.message;
+          } catch (error) {
+            status.classList.add("error");
+            status.textContent = error.message;
+          } finally {
+            save.disabled = input.disabled = false;
           }
         };
+        input.focus();
       },
     );
   }
@@ -16255,7 +16576,30 @@ window.addEventListener('popstate', function() {
     if (state.settingsTab === "appearance") return;
     if (state.settingsTab === "account") {
       pProf.hidden = false; pPriv.hidden = true;
-      pProf.innerHTML = '<section class="dp-card"><h1>Settings</h1><p>Manage your account and developer profile.</p><p><a href="/profile/setting" data-dp-nav-settings-profile>Profile settings →</a></p><p><a href="/profile/setting/privacy" data-dp-nav-settings-privacy>Privacy and visibility →</a></p><p><a href="/theme">Theme and appearance →</a></p></section>';
+      pProf.innerHTML = `
+        <section class="dp-settings-overview" aria-labelledby="dp-settings-title">
+          <header class="dp-settings-heading">
+            <h1 id="dp-settings-title">Settings</h1>
+            <p>Manage your account and developer profile.</p>
+          </header>
+          <div class="dp-settings-cards">
+            <a class="dp-settings-card dp-settings-card-profile" href="/profile/setting" data-dp-nav-settings-profile>
+              <span class="dp-settings-card-icon">${icon("user")}</span>
+              <span class="dp-settings-card-arrow">${icon("arrowRight")}</span>
+              <span class="dp-settings-card-copy"><strong>Profile settings</strong><span>Edit your name, bio and developer links.</span></span>
+            </a>
+            <a class="dp-settings-card dp-settings-card-privacy" href="/profile/setting/privacy" data-dp-nav-settings-privacy>
+              <span class="dp-settings-card-icon">${icon("shield")}</span>
+              <span class="dp-settings-card-arrow">${icon("arrowRight")}</span>
+              <span class="dp-settings-card-copy"><strong>Privacy &amp; visibility</strong><span>Choose what others can see on your profile.</span></span>
+            </a>
+            <a class="dp-settings-card dp-settings-card-theme" href="/theme">
+              <span class="dp-settings-card-icon">${icon("sparkles")}</span>
+              <span class="dp-settings-card-arrow">${icon("arrowRight")}</span>
+              <span class="dp-settings-card-copy"><strong>Theme &amp; appearance</strong><span>Choose how Dev Harbour looks.</span></span>
+            </a>
+          </div>
+        </section>`;
       return;
     }
 
@@ -17091,6 +17435,12 @@ window.addEventListener('popstate', function() {
     });
   }
 })();
+</script>
+<script src="/assets/certificate-workspace.js?v=tatva-email-first-1" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.getElementById('v-my-certificate').classList.contains('on')) loadMyCertificateView();
+});
 </script>
 </body>
 </html>

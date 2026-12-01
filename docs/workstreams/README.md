@@ -8,6 +8,8 @@ The General chat retains the existing conversation history and coordinates chang
 ## Certificates
 Owner: certificate eligibility, imports, issuance, PDF templates, certificate pages, verification and profile credential integration. See docs/workstreams/certificates.md.
 
+Latest TATVA eligibility and issued-profile behavior: [30 November handoff](tatva-profile-20261130.md).
+
 ## Website & Profiles
 Owner: navigation, responsive design, theme, profile presentation and account settings UI. See docs/workstreams/website.md.
 
