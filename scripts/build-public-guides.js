@@ -4,8 +4,10 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..', 'public');
 const base = 'https://www.devharbour.in';
 const pages = [
-  ['study-together', 'Online study timer for friends', 'Run a solo focus timer or invite friends to a private Dev Harbour study group.', `
-<p><a class="tool-link" href="/timer">Open the focus timer →</a></p>
+  ['study-together', 'Free Online Study Timer and Study Groups', 'Use Dev Harbour’s free online Pomodoro study timer for solo focus or invite friends to a private study group.', `
+<p><a class="tool-link" href="/timer">Start the free study timer →</a></p>
+<h2>Choose a study timer</h2><ul><li><strong>25 minutes:</strong> review flashcards, read a section, or solve one practice problem.</li><li><strong>50 minutes:</strong> draft an assignment or work through a problem set.</li><li><strong>60 minutes:</strong> make progress on a project, then write down where to start next time.</li></ul>
+<p>You can use the timer without an account. Sign in to create or join a private study group with an invite link.</p>
 <h2>Start a solo session</h2><p>Open the timer, select Countdown, and choose a 25-minute focus block. Pick one task you can check at the end, such as solving a practice problem or reviewing ten flashcards. Start the countdown and take a short break after the block.</p>
 <h2>Study with a friend</h2><ol><li>Sign in on the timer page and open Study Together.</li><li>Choose Create, name your private group, and copy the invite link.</li><li>Send the invite to a friend. They can sign in and join from that link.</li><li>Start a focus session. Group members can see when you are studying or on a break.</li></ol>
 <p>You can hide your study status or mute group alerts. The optional subject field is private. Use the group to agree on a time and check in, then work on your own tasks.</p>
