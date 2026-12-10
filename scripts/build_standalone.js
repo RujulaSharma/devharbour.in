@@ -5,6 +5,7 @@ const root = path.join(__dirname, '..');
 const publicDir = path.join(root, 'public');
 const assets = {
   'devharbour-logo.png': 'image/png',
+  'devharbour-hero.webp': 'image/webp',
   'devharbour-icon-32.png': 'image/png',
   'devharbour-icon-96.png': 'image/png',
   'devharbour-icon-180.png': 'image/png',
@@ -21,9 +22,11 @@ const source = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8').repla
   '<script src="/assets/privacy-choices.js" defer></script>',
   () => '<script>' + fs.readFileSync(path.join(publicDir, 'assets', 'privacy-choices.js'), 'utf8') + '</script>'
 );
-const profileSource = source.replace('<link rel="stylesheet" href="/assets/profile-ecosystem.css?v=20261126-profile2">', () => '<style>' + fs.readFileSync(path.join(publicDir, 'assets', 'profile-ecosystem.css'), 'utf8') + '</style>').replace('<script src="/assets/profile-ecosystem.js?v=20261126-profile2" defer></script>', () => '<script>' + fs.readFileSync(path.join(publicDir, 'assets', 'profile-ecosystem.js'), 'utf8') + '</script>');
+const profileSource = source.replace(/<link rel="stylesheet" href="\/assets\/profile-ecosystem\.css[^" ]*">/, () => '<style>' + fs.readFileSync(path.join(publicDir, 'assets', 'profile-ecosystem.css'), 'utf8') + '</style>').replace(/<script src="\/assets\/profile-ecosystem\.js[^" ]*" defer><\/script>/, () => '<script>' + fs.readFileSync(path.join(publicDir, 'assets', 'profile-ecosystem.js'), 'utf8') + '</script>');
 const bundledSource = profileSource.replace(/<script src="\/assets\/study-together\.js(?:\?[^"]*)?"><\/script>/,
-  () => '<script>' + fs.readFileSync(path.join(publicDir, 'assets', 'study-together.js'), 'utf8') + '</script>');
+  () => '<script>' + fs.readFileSync(path.join(publicDir, 'assets', 'study-together.js'), 'utf8') + '</script>')
+  .replace(/<script src="\/assets\/live-events\.js[^" ]*" defer><\/script>/,
+    () => '<script>' + fs.readFileSync(path.join(publicDir, 'assets', 'live-events.js'), 'utf8') + '</script>');
 const html = bundledSource.replace(assetUrl, (reference, quote, file) => {
   if (!assets[file]) return reference;
   const bytes = fs.readFileSync(path.join(publicDir, 'assets', file));
