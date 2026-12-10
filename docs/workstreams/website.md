@@ -14,10 +14,17 @@ Read README.md first.
 Legacy aliases may exist; preserve working links while normalizing navigation.
 
 ## Rules
-Use white/lavender reference, real data and accessible responsive controls. Owner and visitor share one renderer. No profile editing controls for visitors. Theme highlights only on /theme. Settings link stays at bottom of sidebar. Profile assets are bundled atomically by build.js. Coordinate shared certificate rendering with Certificates.
+Use white/lavender reference, real data and accessible responsive controls. Owner and visitor share one renderer. No profile editing controls for visitors. Theme highlights only on /theme. Settings link stays at bottom of sidebar. Profile asset URLs are versioned by their content in build.js so HTML and cached assets match. Coordinate shared certificate rendering with Certificates.
 
 ## Known regression
 Sidebar initialization previously crashed because Settings is an anchor, not a button. Regression test: tests/sidebar_startup.test.js. Avoid assumptions that every sidebar entry is a button.
+
+## Loading and Hackathons navigation — 10 December 2026
+The app HTML previously contained its hero image and duplicate profile source, delaying the main navigation while the response downloaded. Production reads reproduced incomplete HTML/connection resets; the browser remained in the loading state with no active app view. Reusable profile CSS/JS now use content-versioned URLs and the unchanged hero image is a cacheable WebP asset. The normalized HTML shrank from 974,704 to about 654,000 bytes (33%); comparison gzip output shrank from 298,617 to about 161,000 bytes. These are payload measurements, not a claim of a measured user loading-time percentage. Remote font CSS no longer blocks initial rendering.
+
+Direct `/hack` entry displays its static event content during startup. Menu links retain native navigation when a target is unavailable or app initialization fails, and invalid view names cannot clear the current page. Winner artwork is preserved; orbit and card particle rendering is capped at 30 fps and stops when hidden, offscreen or dismissed. Card particle budgets are bounded. One shared live stream replaces two duplicate connections, pauses in hidden tabs and refreshes snapshots on return.
+
+Validation: 32 targeted navigation/performance/auth/certificate/sidebar checks, the production build, script syntax and HTML synchronization passed. The local browser loaded `/hack` and verified Dashboard → Compete → Hackathons displays the event cards. Source work is isolated from the shared checkout and release proceeds through the normal PR/Cloudflare workflow. Production network delivery must be rechecked after deployment; no account, certificate or eligibility records are changed.
 
 ## TATVA email entry — 1 December 2026
 The main `/my-certificate` view starts with “Enter your registration email to access your TATVA certificate.” It mounts only the sample template until the user submits an email. Matching verified-account ownership remains enforced; a claim submitted before sign-in can resume after that same email signs in. Reopening the page or changing accounts resets the preview, and older account responses cannot restore it.

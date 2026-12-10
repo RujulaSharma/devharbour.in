@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('node:crypto');
 
 const rootDir = path.resolve(__dirname, '..');
 const canonicalPath = path.join(rootDir, 'public', 'index.html');
@@ -21,10 +22,14 @@ if (!fs.existsSync(canonicalPath)) {
 }
 
 let canonicalHtml = fs.readFileSync(canonicalPath, 'utf8');
-// Ship profile markup and its renderer/styles atomically, avoiding stale external bundles.
+// Version reusable profile assets by content so each HTML release loads matching files.
 for (const [kind, file] of [['style','profile-ecosystem.css'], ['script','profile-ecosystem.js']]) {
   const content = fs.readFileSync(path.join(rootDir, 'public/assets', file), 'utf8');
-  const block = '<!-- profile-bundle-' + kind + ':start -->\n<' + kind + '>' + content + '</' + kind + '>\n<!-- profile-bundle-' + kind + ':end -->';
+  const version = crypto.createHash('sha256').update(content.replace(/\r\n/g, '\n')).digest('hex').slice(0, 12);
+  const tag = kind === 'style'
+    ? '<link rel="stylesheet" href="/assets/' + file + '?v=' + version + '">'
+    : '<script src="/assets/' + file + '?v=' + version + '" defer></script>';
+  const block = '<!-- profile-bundle-' + kind + ':start -->\n' + tag + '\n<!-- profile-bundle-' + kind + ':end -->';
   const existing = new RegExp('<!-- profile-bundle-' + kind + ':start -->[\\s\\S]*?<!-- profile-bundle-' + kind + ':end -->');
   const external = kind === 'style' ? /<link rel="stylesheet" href="\/assets\/profile-ecosystem\.css[^" ]*">/ : /<script src="\/assets\/profile-ecosystem\.js[^" ]*" defer><\/script>/;
   canonicalHtml = canonicalHtml.replace(existing.test(canonicalHtml) ? existing : external, () => block);
