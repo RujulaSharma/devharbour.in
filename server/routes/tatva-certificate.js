@@ -100,6 +100,19 @@ router.patch(['/name', '/ranking/name'], async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get('/ranking/preview', async (req, res, next) => {
+  try {
+    const { participant, certificate, rank } = await getOwnedCertificate(req.user, RANK_EVENT);
+    const pdf = await renderRankingPdf({
+      name: certificate?.recipient_name ?? participant.candidate_name,
+      team: participant.team_name,
+      rank,
+      id: certificate?.credential_id ?? 'Draft - issued after saving your name',
+    });
+    res.type('pdf').send(Buffer.from(pdf));
+  } catch (error) { next(error); }
+});
+
 router.get(['/pdf', '/ranking/pdf'], async (req, res, next) => {
   try {
     const { certificate: c, rank, participant } = await getOwnedCertificate(req.user, eventFor(req));

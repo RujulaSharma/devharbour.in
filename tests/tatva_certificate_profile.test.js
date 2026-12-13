@@ -65,6 +65,10 @@ test('TATVA profiles require a listed email and an actual My Certificate claim',
     const preview = await request(owner, endpoint);
     assert.equal(preview.status, 200);
     assert.equal((await preview.json()).title, '1st Runner-Up');
+    const draft = await request(owner, endpoint + '/preview');
+    assert.equal(draft.status, 200);
+    assert.match(draft.headers.get('content-type'), /pdf/);
+    assert.equal((await request(outsider, endpoint + '/preview')).status, 403);
     const claim = { method: 'PATCH', body: JSON.stringify({ name: 'Final Fixture' }) };
     const saved = await request(owner, endpoint + '/name', claim);
     assert.equal(saved.status, 200);
@@ -73,6 +77,9 @@ test('TATVA profiles require a listed email and an actual My Certificate claim',
     assert.equal((await request(owner, endpoint + '/name', claim)).status, 409);
     const document = await request(owner, endpoint + '/pdf');
     assert.equal(document.status, 200);
+    const previewPdf = await request(owner, endpoint + '/preview');
+    assert.equal(previewPdf.status, 200);
+    assert.equal(previewPdf.headers.get('cache-control'), 'private, no-store');
     assert.equal(Buffer.from(await document.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
     assert.equal((await request(outsider, endpoint + '/pdf')).status, 403);
     const verification = await fetch(base + '/api/certificates/verify/' + rankId);

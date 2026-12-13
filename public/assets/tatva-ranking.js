@@ -7,10 +7,14 @@ async function loadTatvaRankingWindow() {
   const status = get('status'), auth = get('auth'), form = get('form'), download = get('download'), verify = get('verify');
   const lock = get('lock');
   const art = lock.parentElement;
+  const frame = get('preview'), openPreview = get('open-preview'), previewId = get('preview-id');
+  frame.hidden = openPreview.hidden = previewId.hidden = true;
+  previewId.textContent = '';
   art.removeAttribute('data-unlocked');
   lock.removeAttribute('aria-hidden');
+  lock.querySelector('span:last-child').textContent = 'Certificate preview locked';
   form.hidden = download.hidden = verify.hidden = true;
-  get('caption').textContent = 'Rank certificate template';
+  get('caption').textContent = 'Rank certificate preview';
   get('caption').classList.remove('tatva-silver-title');
   auth.hidden = Boolean(currentUser);
   status.textContent = currentUser ? 'Checking your TATVA rank…' : 'Sign up or sign in with the Gmail used on your TATVA submission.';
@@ -26,8 +30,6 @@ async function loadTatvaRankingWindow() {
   try {
     const result = await (await call('')).json();
     if (request.signal.aborted) return;
-    art.setAttribute('data-unlocked', '');
-    lock.setAttribute('aria-hidden', 'true');
     get('caption').textContent = result.title + ' · Rank ' + result.rank;
     get('caption').classList.toggle('tatva-silver-title', [1, 2, 3].includes(result.rank));
     get('name').value = result.name;
@@ -57,6 +59,26 @@ async function loadTatvaRankingWindow() {
       } catch (error) { report(error); }
       finally { download.disabled = false; }
     };
+    try {
+      const pdf = await (await call('/preview')).blob();
+      if (request.signal.aborted) return;
+      const previewUrl = URL.createObjectURL(pdf);
+      request.signal.addEventListener('abort', () => {
+        frame.hidden = openPreview.hidden = previewId.hidden = true;
+        frame.removeAttribute('src');
+        openPreview.removeAttribute('href');
+        previewId.textContent = '';
+        URL.revokeObjectURL(previewUrl);
+      }, { once: true });
+      frame.src = previewUrl + '#toolbar=0&navpanes=0&view=Fit';
+      openPreview.href = previewUrl;
+      frame.hidden = openPreview.hidden = previewId.hidden = false;
+      previewId.textContent = result.nameLocked ? 'Credential ID: ' + result.id : 'Draft preview. The credential ID is issued after you save your name.';
+      art.setAttribute('data-unlocked', '');
+      lock.setAttribute('aria-hidden', 'true');
+    } catch (error) {
+      if (!request.signal.aborted) lock.querySelector('span:last-child').textContent = 'Preview unavailable. Try reopening this tab.';
+    }
   } catch (error) { report(error); }
 }
 async function loadTatvaProjects() {
