@@ -8703,7 +8703,14 @@ function rp(){
   // Sort descending by like count so the most liked project is on top!
   const sorted = filtered.filter(project => matchesSearch(project[0], project[1])).sort((a, b) => getProjectLikes(b[0]) - getProjectLikes(a[0]));
 
-  const featured = sorted.map(j => {
+  const seenTitles = new Set();
+  const uniqueTitle = title => {
+    const key = title.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (/cascad(?:e|ing)/.test(key) || seenTitles.has(key)) return false;
+    seenTitles.add(key);
+    return true;
+  };
+  const featured = sorted.filter(project => uniqueTitle(project[0])).map(j => {
     const likes = getProjectLikes(j[0]);
     const liked = isProjectLiked(j[0]);
     const hasImg = Boolean(j[5]);
@@ -8738,7 +8745,7 @@ function rp(){
       </div>
     </article>`;
   }).join('');
-  const gallery = featured + submissions.map(renderOrcathonCard).join('');
+  const gallery = featured + submissions.filter(project => uniqueTitle(project.name)).map(renderOrcathonCard).join('');
   const includesOrcathon = pc === 'All' || pc === 'ORCATHON';
   const pending = includesOrcathon && orcathonGalleryState !== 'ready';
   $('pj').innerHTML = gallery || (pending ? '' : '<p class="mut s12">No projects match your search.</p>');
