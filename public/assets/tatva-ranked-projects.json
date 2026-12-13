@@ -1,250 +1,407 @@
 [
   {
     "rank": 2,
-    "title": "The Black Hole Ledger"
+    "title": "The Black Hole Ledger",
+    "thumbnail": "/assets/tatva-project-thumbnails/2.webp",
+    "repo": "https://github.com/Pra26nav/NGO-tracker",
+    "live": "https://www.blackholeledger.cv/auth"
   },
   {
     "rank": 3,
-    "title": "TraceX"
+    "title": "TraceX",
+    "thumbnail": "/assets/tatva-project-thumbnails/3.webp",
+    "repo": "https://github.com/deekshithkumar257-cloud/Trace-X-Dk.git",
+    "live": "https://trace-x-dk.vercel.app/"
   },
   {
     "rank": 4,
-    "title": "Eklavya – Voice-First AI Study Mentor for Indian College Students"
+    "title": "Eklavya – Voice-First AI Study Mentor for Indian College Students",
+    "thumbnail": "/assets/tatva-project-thumbnails/4.webp",
+    "repo": "https://github.com/visheshpandey/Eklavya",
+    "live": "https://eklavya-lime.vercel.app/"
   },
   {
     "rank": 5,
-    "title": "SilentGuard — Evidence-Backed Silent Failure & Web Reliability Platform"
+    "title": "SilentGuard — Evidence-Backed Silent Failure & Web Reliability Platform",
+    "thumbnail": "/assets/tatva-project-thumbnails/5.webp",
+    "repo": "https://github.com/prabhunarasapur5-collab/SilentGuard",
+    "live": "https://silent-guard-two.vercel.app/"
   },
   {
     "rank": 6,
-    "title": "RoleForge – Deterministic Resume-to-Job Compiler"
+    "title": "RoleForge – Deterministic Resume-to-Job Compiler",
+    "thumbnail": "/assets/tatva-project-thumbnails/6.webp",
+    "repo": "https://github.com/Sejalsoni30/RoleForge.git",
+    "live": "https://roleforge-rust.vercel.app/"
   },
   {
     "rank": 7,
-    "title": "CyberNetX: Detect. Trace. Act | One closed loop from victim click to mule-network takedown"
+    "title": "CyberNetX: Detect. Trace. Act | One closed loop from victim click to mule-network takedown",
+    "thumbnail": "/assets/tatva-project-thumbnails/7.webp",
+    "repo": "https://github.com/learnfast12/CyberNetX",
+    "live": "https://tracenetx-ten.vercel.app/"
   },
   {
     "rank": 8,
-    "title": "Nursemate"
+    "title": "Nursemate",
+    "thumbnail": "/assets/tatva-project-thumbnails/8.webp",
+    "repo": "https://github.com/riio28/NurseMate.git",
+    "live": "https://nursemate-theta.vercel.app/"
   },
   {
     "rank": 9,
-    "title": "ChargeKaro"
+    "title": "ChargeKaro",
+    "thumbnail": "/assets/tatva-project-thumbnails/9.webp",
+    "repo": "https://github.com/Himanshu-Tyagi0/ChargeKaro.git",
+    "live": "https://charge-karo-8z6d.vercel.app/"
   },
   {
     "rank": 10,
-    "title": "SchemeLocal"
+    "title": "SchemeLocal",
+    "thumbnail": "/assets/tatva-project-thumbnails/10.webp",
+    "repo": "https://github.com/leopears2008-cell/Scheme-Local",
+    "live": "https://scheme-local-4ef2.vercel.app/"
   },
   {
     "rank": 11,
-    "title": "ResolveAI – Intelligent Campus Maintenance Resolution"
+    "title": "ResolveAI – Intelligent Campus Maintenance Resolution",
+    "thumbnail": "/assets/tatva-project-thumbnails/11.webp",
+    "repo": "https://github.com/shivamkrj65-star/ResolveAI/tree/main",
+    "live": "https://resolve-ai-ashen-theta.vercel.app/"
   },
   {
     "rank": 12,
-    "title": "Sendora – Intelligent Email Scheduling & Delivery Platform"
+    "title": "Sendora – Intelligent Email Scheduling & Delivery Platform",
+    "thumbnail": "/assets/tatva-project-thumbnails/12.webp",
+    "repo": "https://github.com/AryanShaw26/Sendora",
+    "live": "https://sendora-nu.vercel.app/"
   },
   {
     "rank": 13,
-    "title": "Ascend"
+    "title": "Ascend",
+    "thumbnail": "/assets/tatva-project-thumbnails/13.webp",
+    "repo": "https://github.com/LuckyJadhav2808/Ascend",
+    "live": "https://ascend-alpha-inky.vercel.app/"
   },
   {
     "rank": 14,
-    "title": "CodeMongUs — Multiplayer Real-Time Coding & Social Deduction Game"
+    "title": "CodeMongUs — Multiplayer Real-Time Coding & Social Deduction Game",
+    "thumbnail": "/assets/tatva-project-thumbnails/14.webp",
+    "repo": "https://github.com/roongtakhushi/CodeMongUs",
+    "live": "https://code-mong-us.vercel.app"
   },
   {
     "rank": 15,
-    "title": "PuffPress — Turn Your Devices into a Personal Cloud"
+    "title": "PuffPress — Turn Your Devices into a Personal Cloud",
+    "thumbnail": "/assets/tatva-project-thumbnails/15.webp",
+    "repo": "https://github.com/jahnvibist-bit/PuffPress/tree/feature/multi-device-storage",
+    "live": "https://puffpress.vercel.app/"
   },
   {
     "rank": 16,
-    "title": "ProofLock"
+    "title": "ProofLock",
+    "thumbnail": "/assets/tatva-project-thumbnails/16.webp",
+    "repo": "https://github.com/sarajohns25/ProofLock-tatva",
+    "live": "https://sarajohns25.github.io/ProofLock-tatva/"
   },
   {
     "rank": 17,
-    "title": "StudySync"
+    "title": "StudySync",
+    "thumbnail": "/assets/tatva-project-thumbnails/17.webp",
+    "repo": "https://github.com/Shreerang912/StudySync",
+    "live": "https://studysync-s.vercel.app/"
   },
   {
     "rank": 18,
-    "title": "MAA-PAUSE — The Silent Postpartum Support System"
+    "title": "MAA-PAUSE — The Silent Postpartum Support System",
+    "thumbnail": "/assets/tatva-project-thumbnails/18.webp",
+    "repo": "https://github.com/24thakrek-collab/MAA-PAUSE-",
+    "live": "https://maa-pause-h28.vercel.app/"
   },
   {
     "rank": 19,
-    "title": "AgriShield– AI & Blockchain Powered Smart Agriculture Marketplace"
+    "title": "AgriShield– AI & Blockchain Powered Smart Agriculture Marketplace",
+    "thumbnail": "/assets/tatva-project-thumbnails/19.webp",
+    "repo": "https://github.com/tawfiq24-git/AgriShield/tree/main",
+    "live": "https://agri-shield-six-nu.vercel.app/"
   },
   {
     "rank": 20,
-    "title": "AdLumen"
+    "title": "AdLumen",
+    "thumbnail": "/assets/tatva-project-thumbnails/20.webp",
+    "repo": "https://github.com/Ranveer1332/AdLumen",
+    "live": "https://ranveer1332.github.io/AdLumen/"
   },
   {
     "rank": 21,
-    "title": "CipherCanvas — Client-Side AES-256-GCM Image Steganography & Dual-Password Decoy Vault"
+    "title": "CipherCanvas — Client-Side AES-256-GCM Image Steganography & Dual-Password Decoy Vault",
+    "thumbnail": "/assets/tatva-project-thumbnails/21.webp",
+    "repo": "https://github.com/shagun12mehta-maker/ciphercanvas",
+    "live": "https://ciphercanvas-shagun.netlify.app"
   },
   {
     "rank": 22,
-    "title": "VAAYU: Outdoor Air Purification Tower with Live AQI Monitoring and Forecasting"
+    "title": "VAAYU: Outdoor Air Purification Tower with Live AQI Monitoring and Forecasting",
+    "thumbnail": "/assets/tatva-project-thumbnails/22.webp",
+    "repo": "https://github.com/gaurikumbhar2501-cloud/VAAYU",
+    "live": "https://vaayu-nine.vercel.app/"
   },
   {
     "rank": 23,
-    "title": "Bharosa"
+    "title": "Bharosa",
+    "thumbnail": "/assets/tatva-project-thumbnails/23.webp",
+    "repo": "https://github.com/hrittikr/Bharosa-Scam-Shield",
+    "live": "https://hrittikr.github.io/Bharosa-Scam-Shield/"
   },
   {
     "rank": 24,
-    "title": "Portfolio"
+    "title": "Portfolio",
+    "thumbnail": "/assets/tatva-project-thumbnails/24.webp",
+    "repo": "https://github.com/25211a05bd-tech/PORTFOLIO",
+    "live": "https://himavarshitha-portfolio.vercel.app"
   },
   {
     "rank": 25,
-    "title": "DocuMind AI"
+    "title": "DocuMind AI",
+    "thumbnail": "/assets/tatva-project-thumbnails/25.webp",
+    "repo": "https://github.com/Vinayak12343-spec/DocuMind-AI",
+    "live": "https://docu-mind-ai-topaz.vercel.app"
   },
   {
     "rank": 26,
-    "title": "HydroTruth: Bridging the Municipal Water Data Gap Through Regulatory Translation"
+    "title": "HydroTruth: Bridging the Municipal Water Data Gap Through Regulatory Translation",
+    "thumbnail": "/assets/tatva-project-thumbnails/26.webp",
+    "repo": "https://github.com/PranavBajaj1/HydroTruth-Bridging-the-Municipal-Water-Data-Gap-Through-Regulatory-Translation",
+    "live": "https://6b101b0492667b1d8b31e0ce--elegant-marzipan-6ffec4.netlify.app"
   },
   {
     "rank": 27,
-    "title": "Kagaz Bolta Hai – AI Paper Reader for Bharat"
+    "title": "Kagaz Bolta Hai – AI Paper Reader for Bharat",
+    "thumbnail": "/assets/tatva-project-thumbnails/27.webp",
+    "repo": "https://github.com/rajneetu1986-cmd/kagaz-bolta-hai",
+    "live": "https://kagaz-bolta-hai.vercel.app"
   },
   {
     "rank": 28,
-    "title": "DARK_PATTERN_SHIELD"
+    "title": "DARK_PATTERN_SHIELD",
+    "thumbnail": "/assets/tatva-project-thumbnails/28.webp",
+    "repo": "https://github.com/pawansingh2908a-ops/Dark_Pattern_Shield.git",
+    "live": "https://pawansingh2908a-ops.github.io/Dark_Pattern_Shield/"
   },
   {
     "rank": 29,
-    "title": "flavourforge"
+    "title": "flavourforge",
+    "thumbnail": "/assets/tatva-project-thumbnails/29.webp",
+    "repo": "https://github.com/hackathonnew23-ship-it/FLAVOUR-FORGE",
+    "live": "https://iridescent-tapioca-7531c0.netlify.app"
   },
   {
     "rank": 30,
-    "title": "AegisCode"
+    "title": "AegisCode",
+    "thumbnail": "/assets/tatva-project-thumbnails/30.webp",
+    "repo": "https://github.com/7-Krishna-77/Aegiscode.git",
+    "live": "https://aegis-code-pi.vercel.app"
   },
   {
     "rank": 31,
-    "title": "Smart Study and Revision Planner"
+    "title": "Smart Study and Revision Planner",
+    "thumbnail": "/assets/tatva-project-thumbnails/31.webp",
+    "repo": "https://github.com/shreyashrivastava26/smart-study-planner",
+    "live": "https://shreyashrivastava26.github.io/smart-study-planner/"
   },
   {
     "rank": 32,
-    "title": "AccessMap: AI-based Accessibility Platform for Public Places"
+    "title": "AccessMap: AI-based Accessibility Platform for Public Places",
+    "thumbnail": "/assets/tatva-project-thumbnails/32.webp",
+    "repo": "https://github.com/Priyaexe18/accessmap",
+    "live": "https://priyaexe18.github.io/accessmap/"
   },
   {
     "rank": 33,
-    "title": "Omnistudy AI Tutor: An Adaptive, Context-Aware Multi-Modal Learning Platform"
+    "title": "Omnistudy AI Tutor: An Adaptive, Context-Aware Multi-Modal Learning Platform",
+    "thumbnail": "/assets/tatva-project-thumbnails/33.webp",
+    "repo": "https://github.com/poorvikotian69-maker/omnistudy-learning-compassion",
+    "live": "https://poorvikotian69-maker.github.io/omnistudy-learning-compassion/"
   },
   {
     "rank": 34,
-    "title": "ContextVault — Local-First Privacy Firewall for Generative AI"
+    "title": "ContextVault — Local-First Privacy Firewall for Generative AI",
+    "thumbnail": "/assets/tatva-project-thumbnails/34.webp",
+    "repo": "https://github.com/iDhruv-Rana/ContextVault",
+    "live": "https://context-vault-ten.vercel.app/"
   },
   {
     "rank": 35,
-    "title": "jalrakshak-flood-early-warning"
+    "title": "jalrakshak-flood-early-warning",
+    "thumbnail": "/assets/tatva-project-thumbnails/35.webp",
+    "repo": "https://github.com/balaji483/jalrakshak-flood-early-warning.git",
+    "live": "https://balaji483.github.io/jalrakshak-flood-early-warning/"
   },
   {
     "rank": 36,
-    "title": "EcoSort AI – AI-Powered Waste Segregation for Bengaluru"
+    "title": "EcoSort AI – AI-Powered Waste Segregation for Bengaluru",
+    "thumbnail": "/assets/tatva-project-thumbnails/36.webp",
+    "repo": "https://github.com/Siddu-119/EcoSort-AI",
+    "live": "https://ecosort-smart.vercel.app/"
   },
   {
     "rank": 37,
-    "title": "GreenConnect"
+    "title": "GreenConnect",
+    "thumbnail": "/assets/tatva-project-thumbnails/37.webp",
+    "live": "https://tapcard-digital.hatchable.site/"
   },
   {
     "rank": 38,
-    "title": "MedmemoryAI"
+    "title": "MedmemoryAI",
+    "thumbnail": "/assets/tatva-project-thumbnails/38.webp",
+    "live": "https://medmemory-swart.vercel.app/"
   },
   {
     "rank": 39,
-    "title": "Neuroeye"
+    "title": "Neuroeye",
+    "thumbnail": "/assets/tatva-project-thumbnails/39.webp",
+    "live": "https://fascinating-valkyrie-68fc5b.netlify.app"
   },
   {
     "rank": 40,
-    "title": "SentinelAI – Intelligent Cyber Threat Detection & Incident Response Platform"
+    "title": "SentinelAI – Intelligent Cyber Threat Detection & Incident Response Platform",
+    "thumbnail": "/assets/tatva-project-thumbnails/40.webp",
+    "live": "https://frontend-tawny-two-75.vercel.app/"
   },
   {
     "rank": 41,
-    "title": "Tactical Security System"
+    "title": "Tactical Security System",
+    "thumbnail": "/assets/tatva-project-thumbnails/41.webp",
+    "repo": "https://github.com/Chauhan-saab2006/Tactical--Security-System.git",
+    "live": "https://tactical-system.netlify.app/"
   },
   {
     "rank": 42,
-    "title": "DAY PACE"
+    "title": "DAY PACE",
+    "thumbnail": "/assets/tatva-project-thumbnails/42.webp",
+    "live": "https://share.gemini.google/G3EmlFB1rQaX"
   },
   {
     "rank": 43,
-    "title": "Khet-Se-Ghar"
+    "title": "Khet-Se-Ghar",
+    "thumbnail": "/assets/tatva-project-thumbnails/43.webp",
+    "repo": "https://github.com/ansitamishra29/khet-se-ghar"
   },
   {
     "rank": 44,
-    "title": "Cloud Honeypot Monitoring Dashboard for SSH Threat Detection and Analysis"
+    "title": "Cloud Honeypot Monitoring Dashboard for SSH Threat Detection and Analysis",
+    "thumbnail": "/assets/tatva-project-thumbnails/44.webp",
+    "repo": "https://github.com/Abh1raj-18/h.git"
   },
   {
     "rank": 45,
-    "title": "ThinkNext — Stop Copying, Start Thinking"
+    "title": "ThinkNext — Stop Copying, Start Thinking",
+    "thumbnail": "/assets/tatva-project-thumbnails/45.webp",
+    "repo": "https://github.com/Anupmish1974/thinknext-tatva-2026"
   },
   {
     "rank": 46,
-    "title": "Zero-Trust API & Repo Security Auditor"
+    "title": "Zero-Trust API & Repo Security Auditor",
+    "thumbnail": "/assets/tatva-project-thumbnails/46.webp",
+    "repo": "https://github.com/sriveeraja/zero-trust-security-auditor"
   },
   {
     "rank": 47,
-    "title": "Aries"
+    "title": "Aries",
+    "thumbnail": "/assets/tatva-project-thumbnails/47.webp",
+    "repo": "https://github.com/tanmaypawar228-lang/aries-financial-intelligence"
   },
   {
     "rank": 48,
-    "title": "Smart traffic signal monitoring and controller"
+    "title": "Smart traffic signal monitoring and controller",
+    "thumbnail": "/assets/tatva-project-thumbnails/48.webp",
+    "repo": "https://github.com/akshayaneethikaeee2025-debug/NovaSenX"
   },
   {
     "rank": 49,
-    "title": "Digital learning management portal"
+    "title": "Digital learning management portal",
+    "thumbnail": "/assets/tatva-project-thumbnails/49.webp",
+    "repo": "https://github.com/ananyapamin/Ananya_P_Amin.git"
   },
   {
     "rank": 50,
-    "title": "AI uses in real world"
+    "title": "AI uses in real world",
+    "thumbnail": "/assets/tatva-project-thumbnails/50.webp"
   },
   {
     "rank": 51,
-    "title": "FactoryIQ: Explainable AI-Driven Predictive Maintenance and Autonomous Operations Platform"
+    "title": "FactoryIQ: Explainable AI-Driven Predictive Maintenance and Autonomous Operations Platform",
+    "thumbnail": "/assets/tatva-project-thumbnails/51.webp",
+    "repo": "https://github.com/Agastya-Git/factoryiq-platform"
   },
   {
     "rank": 52,
-    "title": "Foodapp"
+    "title": "Foodapp",
+    "thumbnail": "/assets/tatva-project-thumbnails/52.webp"
   },
   {
     "rank": 53,
-    "title": "Nexum"
+    "title": "Nexum",
+    "thumbnail": "/assets/tatva-project-thumbnails/53.webp",
+    "repo": "https://github.com/sruthikshailesh/Nexum-VX"
   },
   {
     "rank": 54,
-    "title": "MeritRadar – AI-Powered Career Intelligence & Opportunity Matching Platform"
+    "title": "MeritRadar – AI-Powered Career Intelligence & Opportunity Matching Platform",
+    "thumbnail": "/assets/tatva-project-thumbnails/54.webp",
+    "repo": "https://github.com/divyansh805/MeritRadar-Project"
   },
   {
     "rank": 55,
-    "title": "FatakForecast"
+    "title": "FatakForecast",
+    "thumbnail": "/assets/tatva-project-thumbnails/55.webp",
+    "repo": "https://github.com/AnmolVerse/FatakForecast-V5-Deploy"
   },
   {
     "rank": 56,
-    "title": "Project CYCLOPS"
+    "title": "Project CYCLOPS",
+    "thumbnail": "/assets/tatva-project-thumbnails/56.webp",
+    "repo": "https://github.com/yashm-0804/project-cyclops"
   },
   {
     "rank": 57,
-    "title": "PennyWise"
+    "title": "PennyWise",
+    "thumbnail": "/assets/tatva-project-thumbnails/57.webp",
+    "repo": "https://github.com/yashm-0804/PennyWise"
   },
   {
     "rank": 58,
-    "title": "Aapatkaal Saathi"
+    "title": "Aapatkaal Saathi",
+    "thumbnail": "/assets/tatva-project-thumbnails/58.webp",
+    "repo": "https://github.com/shreyaupadhyay4/hackathon_Sathi"
   },
   {
     "rank": 59,
-    "title": "Astra Bank Sentinel Swarm: Autonomous Multi-Agent Fraud Investigation & Privacy-Preserving Banking Security"
+    "title": "Astra Bank Sentinel Swarm: Autonomous Multi-Agent Fraud Investigation & Privacy-Preserving Banking Security",
+    "thumbnail": "/assets/tatva-project-thumbnails/59.webp",
+    "repo": "https://github.com/itsmerbk/astra-bank-sentinel-swarm"
   },
   {
     "rank": 60,
-    "title": "TrustChain AI: Self-Auditing AI Decision Engine"
+    "title": "TrustChain AI: Self-Auditing AI Decision Engine",
+    "thumbnail": "/assets/tatva-project-thumbnails/60.webp",
+    "repo": "https://github.com/VishweshVS/TrustChain-AI-Self-Auditing-AI-Decision-Engine"
   },
   {
     "rank": 61,
-    "title": "CircuitIQ – AI-Powered ESP32 Circuit Building, Analysis & Intelligent Hardware Diagnostics"
+    "title": "CircuitIQ – AI-Powered ESP32 Circuit Building, Analysis & Intelligent Hardware Diagnostics",
+    "thumbnail": "/assets/tatva-project-thumbnails/61.webp",
+    "repo": "https://github.com/nickglxsy01-gif/CircuitIQ.git"
   },
   {
     "rank": 62,
-    "title": "PondProof"
+    "title": "PondProof",
+    "thumbnail": "/assets/tatva-project-thumbnails/62.webp",
+    "repo": "https://github.com/PSP-YN/PondIQ-TATVA-2026"
   },
   {
     "rank": 63,
-    "title": "SANKALP AI | AI-Powered Smart Citizen Complaint Management System"
+    "title": "SANKALP AI | AI-Powered Smart Citizen Complaint Management System",
+    "thumbnail": "/assets/tatva-project-thumbnails/63.webp"
   }
 ]

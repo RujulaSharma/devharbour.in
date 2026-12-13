@@ -81,21 +81,76 @@ async function loadTatvaRankingWindow() {
     }
   } catch (error) { report(error); }
 }
+let tatvaProjectSearchBound = false;
+const tatvaProjectTitles = new Set();
+function projectTitleKey(value) {
+  return value.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+}
 async function loadTatvaProjects() {
   const list = document.getElementById('tatva-ranked-project-list');
+  const search = document.getElementById('project-search');
   if (tatvaProjectList) return;
-  tatvaProjectList = fetch('/assets/tatva-ranked-projects.json').then(response => {
+  tatvaProjectList = fetch('/assets/tatva-ranked-projects.json?v=project-gallery-1').then(response => {
     if (!response.ok) throw new Error();
     return response.json();
   }).then(projects => {
-    list.replaceChildren(...projects.map(project => {
-      const item = document.createElement('li');
-      item.value = project.rank;
-      item.textContent = project.title;
-      return item;
-    }));
+    const cards = [];
+    for (const project of projects) {
+      const key = projectTitleKey(project.title);
+      if (tatvaProjectTitles.has(key) || /cascad(?:e|ing)/.test(key)) continue;
+      tatvaProjectTitles.add(key);
+      const card = document.createElement('article');
+      card.className = 'tatva-project-card';
+      const thumbnail = document.createElement('img');
+      thumbnail.src = project.thumbnail;
+      thumbnail.alt = '';
+      thumbnail.loading = 'lazy';
+      thumbnail.decoding = 'async';
+      thumbnail.width = 512;
+      thumbnail.height = 288;
+      const body = document.createElement('div');
+      const rank = document.createElement('p');
+      rank.className = 'tatva-project-rank';
+      rank.textContent = 'Rank ' + project.rank;
+      const title = document.createElement('h3');
+      title.textContent = project.title;
+      body.append(rank, title);
+      const links = document.createElement('div');
+      links.className = 'tatva-project-links';
+      for (const [label, url] of [['Live project', project.live], ['GitHub', project.repo]]) {
+        if (!url || !url.startsWith('https://')) continue;
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label + ' ↗';
+        links.append(link);
+      }
+      if (links.childElementCount) body.append(links);
+      card.append(thumbnail, body);
+      cards.push({ key, card });
+    }
+    const empty = document.createElement('p');
+    empty.textContent = 'No TATVA projects match your search.';
+    function filterProjects() {
+      const query = projectTitleKey(search.value);
+      let matches = 0;
+      for (const { key, card } of cards) {
+        card.hidden = !key.includes(query);
+        if (!card.hidden) matches++;
+      }
+      empty.hidden = matches !== 0;
+    }
+    list.replaceChildren(...cards.map(({ card }) => card), empty);
+    filterProjects();
+    if (!tatvaProjectSearchBound) {
+      search.addEventListener('input', filterProjects);
+      tatvaProjectSearchBound = true;
+    }
+    if (typeof rp === 'function') rp();
   }).catch(() => {
-    list.textContent = 'Projects could not load. Reopen the list to retry.';
+    list.textContent = 'Projects could not load. Reopen the gallery to retry.';
+    tatvaProjectTitles.clear();
     tatvaProjectList = null;
   });
 }
