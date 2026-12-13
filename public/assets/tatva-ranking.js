@@ -7,7 +7,7 @@ async function loadTatvaRankingWindow() {
   const status = get('status'), auth = get('auth'), form = get('form'), download = get('download'), verify = get('verify');
   form.hidden = download.hidden = verify.hidden = true;
   get('caption').textContent = 'Rank certificate template';
-  get('caption').classList.remove('tatva-gold-title');
+  get('caption').classList.remove('tatva-silver-title');
   auth.hidden = Boolean(currentUser);
   status.textContent = currentUser ? 'Checking your TATVA rank…' : 'Sign up or sign in with the Gmail used on your TATVA submission.';
   if (!currentUser) return;
@@ -23,7 +23,7 @@ async function loadTatvaRankingWindow() {
     const result = await (await call('')).json();
     if (request.signal.aborted) return;
     get('caption').textContent = result.title + ' · Rank ' + result.rank;
-    get('caption').classList.toggle('tatva-gold-title', result.rank === 2 || result.rank === 3);
+    get('caption').classList.toggle('tatva-silver-title', [1, 2, 3].includes(result.rank));
     get('name').value = result.name;
     status.textContent = result.nameLocked ? 'Issued to ' + result.name + '. Your name is locked.' : 'Rank ' + result.rank + ' · ' + result.title + '. Check your name before saving. You can save it only once.';
     form.hidden = result.nameLocked;

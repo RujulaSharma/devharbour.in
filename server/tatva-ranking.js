@@ -28,8 +28,25 @@ async function renderRankingPdf({ name, team, rank, id }) {
   text(name, 70, 320, 45, 670, italic);
   text(team, 140, 414, 13, 600);
   text('#' + rank, 69, 532, 34, 175, italic);
-  if (rank === 1) text('WINNER', 69, 215, 20, 480);
-  if (rank === 2 || rank === 3) text(titleFor(rank), 69, 215, 25, 480, italic, rgb(.61, .40, .06));
+  if ([1, 2, 3].includes(rank)) {
+    const charcoal = rgb(.16, .17, .19);
+    const silver = rgb(.56, .59, .63);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const centerX = 702;
+    const centerY = 551;
+    const center = { x: centerX * scale, y: height - centerY * scale };
+    text(titleFor(rank), 69, 215, 25, 480, italic, charcoal);
+    page.drawCircle({ ...center, size: 53 * scale, color: rgb(.96, .96, .97), borderColor: charcoal, borderWidth: 1.45 * scale });
+    page.drawCircle({ ...center, size: 47 * scale, borderColor: silver, borderWidth: 1.2 * scale });
+    page.drawCircle({ ...center, size: 43 * scale, borderColor: charcoal, borderWidth: .55 * scale });
+    function sealLine(label, baseline, size, font = bold) {
+      const x = centerX - font.widthOfTextAtSize(label, size) / 2;
+      text(label, x, baseline, size, 82, font, charcoal);
+    }
+    sealLine('DEV HARBOUR', 528, 8);
+    sealLine(String(rank), 562, 34, italic);
+    sealLine('TATVA 2026', 581, 8);
+  }
   text('Credential ID: ' + id, 69, 696, 11, 330);
   return pdf.save();
 }

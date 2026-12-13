@@ -195,5 +195,5 @@ test('verification accepts a TATVA rank ID and presents its runner-up title', as
   await context.showVerificationResult(credential.toLowerCase());
   assert.equal(get('verify-result-box').hidden, false);
   assert.equal(get('verify-card-type').textContent, '1st Runner-Up');
-  assert.equal(get('verify-card-type').className, 'tatva-gold-title');
+  assert.equal(get('verify-card-type').className, 'tatva-silver-title');
 });
