@@ -5,6 +5,10 @@ async function loadTatvaRankingWindow() {
   const request = tatvaRankingRequest = new AbortController();
   const get = key => document.getElementById('tatva-rank-' + key);
   const status = get('status'), auth = get('auth'), form = get('form'), download = get('download'), verify = get('verify');
+  const lock = get('lock');
+  const art = lock.parentElement;
+  art.removeAttribute('data-unlocked');
+  lock.removeAttribute('aria-hidden');
   form.hidden = download.hidden = verify.hidden = true;
   get('caption').textContent = 'Rank certificate template';
   get('caption').classList.remove('tatva-silver-title');
@@ -22,6 +26,8 @@ async function loadTatvaRankingWindow() {
   try {
     const result = await (await call('')).json();
     if (request.signal.aborted) return;
+    art.setAttribute('data-unlocked', '');
+    lock.setAttribute('aria-hidden', 'true');
     get('caption').textContent = result.title + ' · Rank ' + result.rank;
     get('caption').classList.toggle('tatva-silver-title', [1, 2, 3].includes(result.rank));
     get('name').value = result.name;

@@ -28,7 +28,7 @@ async function renderRankingPdf({ name, team, rank, id }) {
   text(name, 70, 320, 45, 670, italic);
   text(team, 140, 414, 13, 600);
   text('#' + rank, 69, 532, 34, 175, italic);
-  if ([1, 2, 3].includes(rank)) {
+  {
     const charcoal = rgb(.16, .17, .19);
     const centerX = 702;
     const centerY = 551;
@@ -38,7 +38,7 @@ async function renderRankingPdf({ name, team, rank, id }) {
       const rad = radians(angle + tilt);
       return { x: (centerX + radius * Math.cos(rad)) * scale, y: height - (centerY - radius * Math.sin(rad)) * scale };
     }
-    text(titleFor(rank), 69, 215, 25, 480, italic, charcoal);
+    if (rank <= 3) text(titleFor(rank), 69, 215, 25, 480, italic, charcoal);
     function stampRing(radius, thickness, arcs) {
       for (const [from, to] of arcs) {
         for (let angle = from; angle < to; angle += 3) {
