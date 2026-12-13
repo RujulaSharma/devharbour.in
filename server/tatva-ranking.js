@@ -1,6 +1,6 @@
 const { readFile } = require('node:fs/promises');
 const { join } = require('node:path');
-const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
+const { PDFDocument, StandardFonts, degrees, rgb } = require('pdf-lib');
 const fontkit = require('@pdf-lib/fontkit');
 
 const EVENT = 'tatva-ranking-2026';
@@ -30,22 +30,46 @@ async function renderRankingPdf({ name, team, rank, id }) {
   text('#' + rank, 69, 532, 34, 175, italic);
   if ([1, 2, 3].includes(rank)) {
     const charcoal = rgb(.16, .17, .19);
-    const silver = rgb(.56, .59, .63);
-    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
     const centerX = 702;
     const centerY = 551;
-    const center = { x: centerX * scale, y: height - centerY * scale };
-    text(titleFor(rank), 69, 215, 25, 480, italic, charcoal);
-    page.drawCircle({ ...center, size: 53 * scale, color: rgb(.96, .96, .97), borderColor: charcoal, borderWidth: 1.45 * scale });
-    page.drawCircle({ ...center, size: 47 * scale, borderColor: silver, borderWidth: 1.2 * scale });
-    page.drawCircle({ ...center, size: 43 * scale, borderColor: charcoal, borderWidth: .55 * scale });
-    function sealLine(label, baseline, size, font = bold) {
-      const x = centerX - font.widthOfTextAtSize(label, size) / 2;
-      text(label, x, baseline, size, 82, font, charcoal);
+    const tilt = -9;
+    const radians = angle => angle * Math.PI / 180;
+    function point(radius, angle) {
+      const rad = radians(angle + tilt);
+      return { x: (centerX + radius * Math.cos(rad)) * scale, y: height - (centerY - radius * Math.sin(rad)) * scale };
     }
-    sealLine('DEV HARBOUR', 528, 8);
-    sealLine(String(rank), 562, 34, italic);
-    sealLine('TATVA 2026', 581, 8);
+    text(titleFor(rank), 69, 215, 25, 480, italic, charcoal);
+    function stampRing(radius, thickness, arcs) {
+      for (const [from, to] of arcs) {
+        for (let angle = from; angle < to; angle += 3) {
+          const next = Math.min(angle + 3, to);
+          const inkEdge = .36 * Math.sin(angle * .83);
+          page.drawLine({ start: point(radius + inkEdge, angle), end: point(radius + .36 * Math.sin(next * .83), next), color: charcoal, thickness: (thickness + inkEdge) * scale });
+        }
+      }
+    }
+    function curvedLabel(label, middle, direction, radius, size) {
+      const letters = Array.from(label, letter => ({ letter, width: italic.widthOfTextAtSize(letter, size) + .7 }));
+      let offset = -letters.reduce((sum, item) => sum + item.width, 0) / 2;
+      for (const { letter, width: letterWidth } of letters) {
+        const angle = middle + direction * (offset + letterWidth / 2) * 180 / (Math.PI * radius);
+        const position = point(radius, angle);
+        const rotation = angle + tilt + direction * 90;
+        const halfWidth = italic.widthOfTextAtSize(letter, size * scale) / 2;
+        page.drawText(letter, {
+          x: position.x - halfWidth * Math.cos(radians(rotation)),
+          y: position.y - halfWidth * Math.sin(radians(rotation)),
+          size: size * scale, font: italic, color: charcoal, rotate: degrees(rotation),
+        });
+        offset += letterWidth;
+      }
+    }
+    stampRing(55, 2.35, [[0, 43], [48, 92], [95, 167], [171, 251], [257, 302], [306, 355]]);
+    stampRing(34, 1.15, [[2, 55], [61, 115], [120, 176], [182, 232], [239, 287], [293, 349]]);
+    curvedLabel('DEV HARBOUR', 90, -1, 40, 11);
+    curvedLabel('TATVA 2026', 270, 1, 48, 10);
+    const digit = String(rank);
+    text(digit, centerX - italic.widthOfTextAtSize(digit, 34) / 2, centerY + 12, 34, 45, italic, charcoal);
   }
   text('Credential ID: ' + id, 69, 696, 11, 330);
   return pdf.save();
