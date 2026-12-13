@@ -13,7 +13,7 @@ const originalPool = pg.pool;
 pg.pool = {
   async query(sql, params) {
     const normalized = sql.trim().replace(/\s+/g, ' ');
-    assert.match(normalized, /^(SELECT id, candidate_name, candidate_organisation FROM event_participants|SELECT \* FROM issued_certificates|INSERT INTO issued_certificates)\b/);
+    assert.match(normalized, /^(SELECT id, candidate_name, candidate_organisation, team_id, team_name FROM event_participants|SELECT \* FROM issued_certificates|INSERT INTO issued_certificates)\b/);
     const bindings = [];
     const sqlite = sql.replace(/([\w.]+)::text/g, 'CAST($1 AS TEXT)')
       .replace(/\$(\d+)/g, (_, index) => { bindings.push(params[Number(index) - 1]); return '?'; });
@@ -54,6 +54,32 @@ test('TATVA profiles require a listed email and an actual My Certificate claim',
   };
   const issued = () => db.db.prepare('SELECT * FROM issued_certificates WHERE event_slug=?').all(EVENT);
   let id;
+  await t.test('rank certificate ownership, one-time issuance and verification', async () => {
+    const ranked = await db.createUser({ email: 'ranked_fixture@gmail.com', username: 'ranked_fixture', fullName: 'Account Name', passwordHash: 'fixture', salt: 'fixture' });
+    await db.markEmailVerified(ranked.id);
+    const owner = { token: (await db.createSession(ranked.id)).token };
+    const endpoint = '/api/tatva-certificate/ranking';
+    assert.equal((await request(owner, endpoint + '?email=' + listed.email)).status, 403);
+    await db.insertParticipant({ eventSlug: 'tatva-ranking-2026', candidateEmail: ranked.email, candidateName: 'Roster Name' });
+    db.db.prepare("UPDATE event_participants SET team_id='2', team_name='Fixture Team' WHERE event_slug=? AND candidate_email=?").run('tatva-ranking-2026', ranked.email);
+    const preview = await request(owner, endpoint);
+    assert.equal(preview.status, 200);
+    assert.equal((await preview.json()).title, '1st Runner-Up');
+    const claim = { method: 'PATCH', body: JSON.stringify({ name: 'Final Fixture' }) };
+    const saved = await request(owner, endpoint + '/name', claim);
+    assert.equal(saved.status, 200);
+    const { id: rankId } = await saved.json();
+    assert.ok(rankId.startsWith('DH-TATVA-2026-'));
+    assert.equal((await request(owner, endpoint + '/name', claim)).status, 409);
+    const document = await request(owner, endpoint + '/pdf');
+    assert.equal(document.status, 200);
+    assert.equal(Buffer.from(await document.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+    assert.equal((await request(outsider, endpoint + '/pdf')).status, 403);
+    const verification = await fetch(base + '/api/certificates/verify/' + rankId);
+    const verdict = await verification.json();
+    assert.equal(verdict.verified, true);
+    assert.equal(verdict.credential.certificate_type, '1st Runner-Up');
+  });
 
   await t.test('registration, profile reads and opening the preview do not issue a certificate', async () => {
     assert.deepEqual(await profile(listed), []);
@@ -95,7 +121,7 @@ test('TATVA profiles require a listed email and an actual My Certificate claim',
     assert.equal(cards[0].id, id);
     assert.equal(cards[0].title, 'TATVA ’26 — Participation');
     assert.equal(cards[0].verificationUrl, '/verify-certificate?id=' + id);
-    assert.equal(cards[0].downloadUrl, '/my-certificate');
+    assert.equal(cards[0].downloadUrl, '/my-certificate?event=participation');
     assert.equal((await progress.overview(listed)).certificates, 1);
     assert.equal((await request(listed, '/api/tatva-certificate/name', { method: 'PATCH',
       body: JSON.stringify({ name: 'Cannot Replace Final Name' }) })).status, 409);

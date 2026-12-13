@@ -13,7 +13,8 @@ const db = require('../db');
 const { requireAuth } = require('../auth');
 const { rateLimit } = require('../rate-limiter');
 const TATVA_EVENT = 'tatva-2026';
-const eventName = slug => slug === TATVA_EVENT ? 'TATVA ’26 National Hackathon' : 'ORCA CODERS: ORCATHON 2026';
+const { EVENT: TATVA_RANK_EVENT } = require('../tatva-ranking');
+const eventName = slug => [TATVA_EVENT, TATVA_RANK_EVENT].includes(slug) ? 'TATVA ’26 National Hackathon' : 'ORCA CODERS: ORCATHON 2026';
 const { myCertificate, verifyCertificate } = require('../innovative_certificates');
 
 /**
@@ -62,7 +63,7 @@ router.get(['/my-certificates', '/me'], requireAuth, async (req, res) => {
         status: c.status,
         team_name: c.team_name || '',
         verification_url: `/certificate/verify/${c.credential_id}`,
-        download_url: c.event_slug === TATVA_EVENT ? '/api/tatva-certificate/pdf' : `/api/certificates/download/${c.credential_id}`
+        download_url: c.event_slug === TATVA_RANK_EVENT ? '/api/tatva-certificate/ranking/pdf' : c.event_slug === TATVA_EVENT ? '/api/tatva-certificate/pdf' : `/api/certificates/download/${c.credential_id}`
       }))
     });
   } catch (err) {
@@ -251,10 +252,11 @@ router.get('/verify/:credentialId', rateLimit({ windowMs: 60000, max: 60 }), asy
     }
 
     if (cert.event_slug === 'innovative-india-2026') return res.status(404).json({ verified: false, error: 'Credential ID not found.' });
-    if (cert.event_slug === TATVA_EVENT) {
+    if ([TATVA_EVENT, TATVA_RANK_EVENT].includes(cert.event_slug)) {
       res.set('Cache-Control', 'private, no-store');
-      const participant = await db.findParticipantByEmail(cert.recipient_email, TATVA_EVENT);
-      const valid = /^TA-26-[A-F0-9]{24}$/.test(cert.credential_id)
+      const participant = await db.findParticipantByEmail(cert.recipient_email, cert.event_slug);
+      const pattern = cert.event_slug === TATVA_RANK_EVENT ? /^DH-TATVA-2026-[A-F0-9]{24}$/ : /^TA-26-[A-F0-9]{24}$/;
+      const valid = pattern.test(cert.credential_id)
         && [true, 1].includes(participant?.is_eligible)
         && String(cert.status).toLowerCase() === 'valid';
       return res.json({ verified: valid, credential: {
