@@ -173,3 +173,27 @@ test('certificate claims can be retried after a stalled or rate-limited response
   assert.equal(button.disabled, false);
   assert.equal(expire, undefined);
 });
+
+test('verification accepts a TATVA rank ID and presents its runner-up title', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const start = html.indexOf('async function showVerificationResult(');
+  const end = html.indexOf('</script>', start);
+  const elements = new Map();
+  const get = id => {
+    if (!elements.has(id)) elements.set(id, {});
+    return elements.get(id);
+  };
+  const credential = 'DH-TATVA-2026-0123456789ABCDEF01234567';
+  const context = vm.createContext({
+    document: { getElementById: get },
+    async fetch(url) {
+      assert.equal(url, '/api/certificates/verify/' + credential);
+      return { ok: true, async json() { return { verified: true, credential: { credential_id: credential, certificate_type: '1st Runner-Up' } }; } };
+    }
+  });
+  vm.runInContext(html.slice(start, end), context);
+  await context.showVerificationResult(credential.toLowerCase());
+  assert.equal(get('verify-result-box').hidden, false);
+  assert.equal(get('verify-card-type').textContent, '1st Runner-Up');
+  assert.equal(get('verify-card-type').className, 'tatva-gold-title');
+});

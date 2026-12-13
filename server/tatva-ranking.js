@@ -16,10 +16,10 @@ async function renderRankingPdf({ name, team, rank, id }) {
   const { width, height } = page.getSize();
   const scale = width / 1060;
   const clear = (x, y, w, h) => page.drawRectangle({ x: x * scale, y: height - (y + h) * scale, width: w * scale, height: h * scale, color: rgb(1, 1, 1) });
-  function text(value, x, y, size, max, font = regular) {
+  function text(value, x, y, size, max, font = regular, color = rgb(.04, .04, .04)) {
     let points = size * scale;
     points *= Math.min(1, max * scale / font.widthOfTextAtSize(value, points));
-    page.drawText(value, { x: x * scale, y: height - y * scale, size: points, font, color: rgb(.04, .04, .04) });
+    page.drawText(value, { x: x * scale, y: height - y * scale, size: points, font, color });
   }
   clear(68, 281, 460, 51);
   clear(137, 400, 350, 20);
@@ -28,7 +28,8 @@ async function renderRankingPdf({ name, team, rank, id }) {
   text(name, 70, 320, 45, 670, italic);
   text(team, 140, 414, 13, 600);
   text('#' + rank, 69, 532, 34, 175, italic);
-  if (rank <= 3) text(titleFor(rank).toUpperCase(), 69, 215, 20, 480);
+  if (rank === 1) text('WINNER', 69, 215, 20, 480);
+  if (rank === 2 || rank === 3) text(titleFor(rank), 69, 215, 25, 480, italic, rgb(.61, .40, .06));
   text('Credential ID: ' + id, 69, 696, 11, 330);
   return pdf.save();
 }
