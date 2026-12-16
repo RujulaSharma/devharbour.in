@@ -4136,6 +4136,17 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 .dhw-pedestal{left:42%;top:55%;width:16%;height:23%;border-radius:20%;background:var(--metal)}
 .dhw-pedestal::before{content:"";left:-125%;bottom:-45%;width:350%;height:63%;border-radius:50% 50% 15% 15% / 55% 55% 25% 25%;background:var(--metal);border-bottom:2px solid var(--trophy-dark)}
 @keyframes dhw-trophy-glint{0%,65%,100%{opacity:.18;transform:translateX(-12%)}80%{opacity:.9;transform:translateX(12%)}}
+.dhw-hint p{display:flex;align-items:center;gap:7px;letter-spacing:.07em}
+.dhw-hint p::before{content:"";width:6px;height:6px;background:#7656c6;border-radius:50%;box-shadow:0 0 8px #9e84f5}
+.dhw-hint code{position:relative;overflow:hidden;background:linear-gradient(#f8f5ff,#eee6fb);box-shadow:inset 0 0 0 1px #ded2f4}
+.dhw-hint code::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:#a181f4;box-shadow:0 0 10px 4px #a181f480;animation:dhw-hint-scan .72s linear .18s both}
+.dhw-hint code+code::after{animation-delay:.98s}
+@keyframes dhw-hint-scan{from{left:0;opacity:1}90%{opacity:1}to{left:100%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.dhw-hint code::after{display:none}}
+.dhw-cup{background:radial-gradient(ellipse at 35% 23%,#fff9,transparent 48%),linear-gradient(180deg,transparent 28%,#1d130951 62%,#fff4 80%,#23160880),var(--metal);box-shadow:inset 2px 0 3px #fff5,inset -3px -3px 5px #2e18086b}
+.dhw-cup::before{border:0;background:radial-gradient(ellipse at 50% 70%,var(--trophy-mid),var(--trophy-dark) 67%,var(--trophy-light) 73%,var(--trophy-mid) 90%);box-shadow:0 1px 1px #402a1c80}
+.dhw-handles::before,.dhw-handles::after{border-top-color:var(--trophy-light);border-bottom-color:var(--trophy-dark);box-shadow:0 2px 2px #25190e66,inset 0 1px 2px #fff8}
+.dhw-pedestal::before{background:linear-gradient(180deg,#fff8 0%,transparent 30%,#24132557 50%,transparent 57%,#2413257a),var(--metal);box-shadow:0 2px 3px #2e18086b}
 .dhw-rank{position:relative;z-index:1;margin-bottom:.43em;color:#251d38;background:#fffc;border-radius:50%;width:1.35em;line-height:1.35;text-align:center;font-size:clamp(10px,calc(var(--u)*1.25),18px);font-weight:800}
 .dhw-s .dhw-nm,.dhw-b .dhw-nm{color:#2c2754}
 .dhw-gd .dhw-card{background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(250,244,236,.74) 55%,rgba(244,232,212,.8));box-shadow:0 0 0 calc(var(--u)*.42) rgba(255,255,255,.38),0 calc(var(--u)*1.8) calc(var(--u)*3.2) calc(var(--u)*-.8) rgba(214,168,70,.5),inset 0 2px 3px #fff,inset 0 calc(var(--u)*-.7) calc(var(--u)*1.2) rgba(226,190,120,.3)}
