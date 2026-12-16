@@ -4092,7 +4092,9 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 <style id="dh-winner-cards">
 /* ===== Hero winner cards (added layer) ===== */
 .dhw{position:absolute;inset:0;pointer-events:none;--u:min(1vw,1.9vh)}
-.dhw-result{position:absolute;z-index:8;top:clamp(12px,2.4vw,32px);left:clamp(12px,3.2vw,48px);margin:0;color:#31244d;background:#f5f0ff;border:1px solid #dbd0f0;border-radius:8px;padding:.55em .85em;font-size:clamp(11px,1.05vw,15px);font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1.2}
+.dhw-hint{position:absolute;z-index:8;top:clamp(12px,2.4vw,32px);left:clamp(12px,3.2vw,48px);display:grid;gap:.25em;padding:.6em .85em;color:#31244d;background:#fff;border:1px solid #dbd0f0;border-radius:8px;font-size:clamp(11px,1.05vw,15px);line-height:1.2}
+.dhw-hint p{margin:0;font-weight:800}
+.dhw-hint code{font-family:ui-monospace,monospace;letter-spacing:.07em}
 .dhw-track{position:absolute;left:0;top:0;z-index:1;overflow:visible;filter:drop-shadow(0 0 calc(var(--u)*.7) rgba(168,148,240,.5));animation:wi 1.4s .9s var(--e) backwards}
 .dhw-g{position:absolute;left:0;top:0;width:0;height:0;--rz:0deg;--ry:0deg;--rx:9deg;animation:wi 1.4s .9s var(--e) backwards}
 .dhw-ring{position:absolute;left:calc(var(--u)*-16.875);top:calc(var(--u)*-10.625);width:calc(var(--u)*33.75);height:calc(var(--u)*21.25);overflow:visible;filter:drop-shadow(0 0 calc(var(--u)*.6) rgba(168,148,240,.45))}
@@ -4116,12 +4118,14 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 .dhw-card:before{content:"";position:absolute;left:6%;right:6%;top:5%;height:38%;border-radius:calc(var(--u)*1.2);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
 .dhw-glow{position:absolute;left:8%;right:8%;bottom:calc(var(--u)*-1.1);height:calc(var(--u)*1.6);border-radius:50%;background:radial-gradient(closest-side,rgba(190,168,255,.6),transparent);filter:blur(calc(var(--u)*.5));z-index:-1}
 .dhw-nm{position:relative;font-family:'Manrope',var(--font);font-weight:800;font-size:calc(var(--u)*1.12);letter-spacing:.005em;color:#1d1a33;line-height:1;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.7)}
-.dhw-gd{--crown-color:#ffb6bf;--crown-edge:#d86d83}
-.dhw-s{--crown-color:#addfff;--crown-edge:#5b99c8}
-.dhw-b{--crown-color:#d7fae1;--crown-edge:#78ae8b}
-.dhw-gd{--crown-position:0%}.dhw-s{--crown-position:50%}.dhw-b{--crown-position:100%}
-.dhw-tr{position:absolute;left:50%;top:calc(var(--u)*-4.2);width:calc(var(--u)*7.7);aspect-ratio:1;display:grid;place-items:end center;transform:translateX(-50%) rotate(calc(var(--rz)*-.4));background:url("/assets/innovative-india-angular-crowns.png") var(--crown-position) center / 300% auto no-repeat;filter:drop-shadow(0 0 6px var(--crown-color));pointer-events:none}
-.dhw-rank{margin-bottom:.43em;color:#251d38;background:#fffc;border-radius:50%;width:1.35em;line-height:1.35;text-align:center;font-size:clamp(10px,calc(var(--u)*1.25),18px);font-weight:800}
+.dhw-gd{--trophy-light:#ffdd8a;--trophy-dark:#a85b12}
+.dhw-s{--trophy-light:#e3edf9;--trophy-dark:#657a9c}
+.dhw-b{--trophy-light:#f5ba8f;--trophy-dark:#924b32}
+.dhw-tr{position:absolute;left:50%;top:calc(var(--u)*-3.25);width:calc(var(--u)*5);height:calc(var(--u)*4);display:grid;place-items:end center;transform:translateX(-50%) rotate(calc(var(--rz)*-.4));filter:drop-shadow(0 2px 4px #31244d40);pointer-events:none}
+.dhw-tr::before,.dhw-tr::after{content:"";position:absolute;box-sizing:border-box}
+.dhw-tr::before{top:10%;width:92%;height:42%;border:clamp(1px,calc(var(--u)*.19),4px) solid var(--trophy-dark);border-radius:15% 15% 42% 42%}
+.dhw-tr::after{top:0;width:66%;height:83%;background:linear-gradient(105deg,var(--trophy-dark),var(--trophy-light) 32%,var(--trophy-light) 57%,var(--trophy-dark));clip-path:polygon(0 0,100% 0,92% 43%,79% 57%,58% 66%,58% 83%,76% 83%,84% 100%,16% 100%,24% 83%,42% 83%,42% 66%,21% 57%,8% 43%)}
+.dhw-rank{position:relative;z-index:1;margin-bottom:.43em;color:#251d38;background:#fffc;border-radius:50%;width:1.35em;line-height:1.35;text-align:center;font-size:clamp(10px,calc(var(--u)*1.25),18px);font-weight:800}
 .dhw-s .dhw-nm,.dhw-b .dhw-nm{color:#2c2754}
 .dhw-gd .dhw-card{background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(250,244,236,.74) 55%,rgba(244,232,212,.8));box-shadow:0 0 0 calc(var(--u)*.42) rgba(255,255,255,.38),0 calc(var(--u)*1.8) calc(var(--u)*3.2) calc(var(--u)*-.8) rgba(214,168,70,.5),inset 0 2px 3px #fff,inset 0 calc(var(--u)*-.7) calc(var(--u)*1.2) rgba(226,190,120,.3)}
 .dhw-gd .dhw-glow{background:radial-gradient(closest-side,rgba(255,206,110,.7),transparent)}
@@ -4585,7 +4589,11 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
 <div id="intro"><div class="spb" id="spb"></div><div class="hz" id="hz"><div class="xf">
 
 <svg class="xc" viewBox="0 0 150 90" aria-hidden="true"><path d="M0 0Q6 40 50 45Q6 50 0 90Z" opacity=".55"/><path d="M50 0Q56 40 100 45Q56 50 50 90Z" opacity=".75"/><path d="M100 0Q106 40 150 45Q106 50 100 90Z"/></svg>
-<div class="xst"><div class="xt" id="xt"><div class="xg"><div class="xfog"></div><div class="xrg"></div><div class="xrg b"></div><img class="xk" id="xk" alt="" aria-hidden="true"><img class="xi" id="xi" src="/assets/devharbour-hero.webp" alt="Floating figure"></div><div class="xsh"></div></div></div><div class="dhw" id="dhw" role="region" aria-labelledby="dhw-result"><h2 class="dhw-result" id="dhw-result">Innovative India Result</h2><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<div class="xst"><div class="xt" id="xt"><div class="xg"><div class="xfog"></div><div class="xrg"></div><div class="xrg b"></div><img class="xk" id="xk" alt="" aria-hidden="true"><img class="xi" id="xi" src="/assets/devharbour-hero.webp" alt="Floating figure"></div><div class="xsh"></div></div></div><div class="dhw" id="dhw" role="region" aria-label="Featured projects"><aside class="dhw-hint" aria-labelledby="dhw-hint-title">
+  <p id="dhw-hint-title">Hint002</p>
+  <code>01000101</code>
+  <code>01000011</code>
+</aside><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dhGg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a6a10"/><stop offset=".26" stop-color="#f6d56a"/><stop offset=".48" stop-color="#fff4bd"/><stop offset=".74" stop-color="#e2ac2c"/><stop offset="1" stop-color="#946410"/></linearGradient>
 <linearGradient id="dhGs" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#767b8c"/><stop offset=".26" stop-color="#d9dce6"/><stop offset=".48" stop-color="#ffffff"/><stop offset=".74" stop-color="#aeb2c1"/><stop offset="1" stop-color="#6c7084"/></linearGradient>
 <linearGradient id="dhGb" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8d5845"/><stop offset=".26" stop-color="#e6b39e"/><stop offset=".48" stop-color="#fcdccb"/><stop offset=".74" stop-color="#c58a72"/><stop offset="1" stop-color="#7f4b3a"/></linearGradient>
