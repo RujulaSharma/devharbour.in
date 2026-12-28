@@ -1,0 +1,396 @@
+const express = require('express');
+const crypto = require('node:crypto');
+const QR = require('qrcode');
+const db = require('../db');
+const { requireAuth } = require('../auth');
+const { csrf } = require('../profile/policy');
+const { sendEmail } = require('../email');
+const { applicationBaseUrl } = require('../site-origin');
+const { courses, lesson } = require('../academy-reader');
+const owner = 'parthvijaygidde@gmail.com';
+const isAdmin = (user) =>
+  user.emailVerified === true && user.email?.toLowerCase() === owner;
+const schema = `CREATE TABLE IF NOT EXISTS academy_records (
+ id TEXT PRIMARY KEY, student TEXT NOT NULL, course TEXT NOT NULL, revision INTEGER NOT NULL,
+ certificate TEXT UNIQUE, record TEXT NOT NULL, UNIQUE(student,course))`;
+let ready;
+async function query(sql, ...params) {
+  const pg = db.isPostgres() || process.env.VERCEL;
+  if (pg && !db.pool) throw Error('Academy storage unavailable');
+  if (!ready)
+    ready = Promise.resolve(
+      pg
+        ? db.pool.query(
+            schema + '; ALTER TABLE academy_records ENABLE ROW LEVEL SECURITY',
+          )
+        : db.db.exec(schema),
+    ).catch((e) => {
+      ready = null;
+      throw e;
+    });
+  await ready;
+  if (!pg) return db.db.prepare(sql).all(...params);
+  let n = 0;
+  return (
+    await db.pool.query(
+      sql.replace(/\?/g, () => '$' + ++n),
+      params,
+    )
+  ).rows;
+}
+function check(ok, error = 'Invalid request', status = 400) {
+  if (!ok) throw Object.assign(Error(error), { status });
+}
+function clean(s, min = 0, max = 8000) {
+  check(
+    typeof s === 'string' && s.trim().length >= min && s.length <= max,
+    `Enter ${min}–${max} characters.`,
+  );
+  return s.trim();
+}
+function unlocked(start, now) {
+  const date = (t) => Math.floor((t + 19800000) / 86400000);
+  return Math.min(30, 1 + date(now) - date(start));
+}
+const courseFor = (id) => courses.find((c) => c.id === id);
+const publicRecord = (r) => ({
+  ...r,
+  available: unlocked(r.start, Date.now()),
+  pending: r.mail.length,
+  mail: undefined,
+});
+function testFor(c, day) {
+  const numbers = day === 30 ? [4, 9, 13, 15, 21, 23, 25, 27, 29, 30] : [day];
+  return numbers.map((n) => lesson(c, n));
+}
+function route(fn) {
+  return (req, res, next) =>
+    fn(req, res).catch((e) =>
+      e.status ? res.status(e.status).json({ error: e.message }) : next(e),
+    );
+}
+async function update(r) {
+  const revision = r.revision++;
+  const result = await query(
+    'UPDATE academy_records SET revision=?,record=?,certificate=? WHERE id=? AND revision=? RETURNING id',
+    r.revision,
+    JSON.stringify(r),
+    r.cert?.id || null,
+    r.id,
+    revision,
+  );
+  check(
+    result.length,
+    'This course changed in another tab. Reload to continue.',
+    409,
+  );
+}
+function queue(r, to, subject, text) {
+  r.mail.push({ to, subject, text, challengeId: crypto.randomUUID() });
+}
+async function deliver(r, send) {
+  for (const message of [...r.mail]) {
+    try {
+      await send(message);
+    } catch {
+      return;
+    }
+    r.mail.shift();
+    await update(r);
+  }
+}
+function createRouter(send = sendEmail) {
+  const router = express.Router();
+  router.use((req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  });
+  router.get(
+    '/verify/:id',
+    route(async (req, res) => {
+      const [row] = await query(
+        'SELECT record FROM academy_records WHERE certificate=?',
+        req.params.id,
+      );
+      check(row, 'Credential not found', 404);
+      const { cert, status, course } = JSON.parse(row.record);
+      check(status === 'issued', 'This credential has been revoked.', 410);
+      const url = applicationBaseUrl(req) + '/academy/?verify=' + cert.id;
+      res.json({
+        ...cert,
+        url,
+        course: courseFor(course).name,
+        qr: await QR.toDataURL(url, { width: 320 }),
+      });
+    }),
+  );
+  router.use(
+    requireAuth,
+    (req, res, next) => {
+      if (req.headers['sec-fetch-site'] === 'cross-site')
+        return res.sendStatus(403);
+      res.removeHeader('Access-Control-Allow-Origin');
+      next();
+    },
+    csrf,
+  );
+  router.use('/admin', (req, res, next) =>
+    isAdmin(req.user)
+      ? next()
+      : res
+          .status(403)
+          .json({
+            error:
+              'Only the verified Academy administrator can access this page.',
+          }),
+  );
+  router.get(
+    '/me',
+    route(async (req, res) => {
+      const rows = await query(
+        'SELECT record FROM academy_records WHERE student=?',
+        String(req.user.id),
+      );
+      res.json({
+        name: req.user.full_name || req.user.username,
+        admin: isAdmin(req.user),
+        records: rows.map((x) => publicRecord(JSON.parse(x.record))),
+        courses: courses.map(({ examples, ...course }) => course),
+      });
+    }),
+  );
+  router.get(
+    '/admin',
+    route(async (req, res) => {
+      const rows = await query('SELECT record FROM academy_records');
+      res.json(
+        rows
+          .map((x) => publicRecord(JSON.parse(x.record)))
+          .sort((a, b) => b.updated - a.updated),
+      );
+    }),
+  );
+  router.post(
+    '/enroll/:course',
+    route(async (req, res) => {
+      const course = req.params.course;
+      check(courseFor(course), 'Unknown course', 404);
+      const student = String(req.user.id),
+        now = Date.now();
+      const record = {
+        id: crypto.randomUUID(),
+        course,
+        student,
+        name: req.user.full_name || req.user.username,
+        email: req.user.email,
+        revision: 0,
+        start: now,
+        updated: now,
+        days: [],
+        draft: {},
+        history: [],
+        mail: [],
+        status: 'learning',
+      };
+      await query(
+        'INSERT INTO academy_records (id,student,course,revision,record) VALUES (?,?,?,0,?) ON CONFLICT(student,course) DO NOTHING',
+        record.id,
+        student,
+        course,
+        JSON.stringify(record),
+      );
+      res.json({ ok: true });
+    }),
+  );
+  async function read(req, admin = false) {
+    const [row] = await query(
+      'SELECT student,record FROM academy_records WHERE id=?',
+      req.params.id,
+    );
+    check(
+      row && (admin || row.student === String(req.user.id)),
+      'Course not found',
+      404,
+    );
+    const r = JSON.parse(row.record);
+    if (req.method === 'POST')
+      check(
+        req.body.revision === r.revision,
+        'Saved data changed. Reload the page to continue.',
+        409,
+      );
+    return r;
+  }
+  function validDay(r, day) {
+    check(
+      Number.isInteger(day) &&
+        day >= 1 &&
+        day <= Math.min(r.days.length + 1, unlocked(r.start, Date.now())),
+      'Complete the previous lesson or wait for the next day.',
+      403,
+    );
+  }
+  router.get(
+    '/lesson/:id/:day',
+    route(async (req, res) => {
+      const r = await read(req),
+        day = Number(req.params.day),
+        c = courseFor(r.course);
+      validDay(r, day);
+      const { correct, ...content } = lesson(c, day);
+      res.json({
+        ...content,
+        questions: testFor(c, day).map(({ question, options }) => ({
+          question,
+          options,
+        })),
+      });
+    }),
+  );
+  router.post(
+    '/work/:id',
+    route(async (req, res) => {
+      const r = await read(req),
+        c = courseFor(r.course);
+      const { action, day, answers, work, position } = req.body;
+      const now = Date.now();
+      if (action === 'submit' || action === 'project') {
+        check(
+          r.days.length === 30 &&
+            ['learning', 'corrections'].includes(r.status),
+          'Finish all lessons before submitting. A pending submission cannot be edited.',
+          409,
+        );
+        const submit = action === 'submit';
+        const url = clean(req.body.url, submit ? 10 : 0, 1000);
+        const summary = clean(req.body.summary, submit ? 30 : 0, 4000);
+        r.project = { url, summary };
+        if (submit) {
+          check(
+            /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org)\/[\w.-]+\/[\w.-]+\/?$/i.test(
+              url,
+            ),
+            'Use a full HTTPS GitHub, GitLab or Bitbucket repository link.',
+          );
+          r.status = 'submitted';
+          r.history.push({ status: r.status, at: now, url, summary });
+          queue(
+            r,
+            owner,
+            'Dev Harbour Academy • ' + c.name + ' project submitted',
+            r.name +
+              ' (' +
+              r.email +
+              ') completed 30 days and submitted ' +
+              c.project +
+              '. Review their work at ' +
+              applicationBaseUrl(req) +
+              '/admin/academy/',
+          );
+          queue(
+            r,
+            r.email,
+            'Your ' + c.name + ' submission was received',
+            'Your project is ready for review. Follow its status at ' +
+              applicationBaseUrl(req) +
+              '/academy/',
+          );
+        }
+      } else {
+        validDay(r, day);
+        check(
+          r.status === 'learning' &&
+            r.days.length + 1 === day &&
+            ['draft', 'complete'].includes(action),
+        );
+        const quiz = testFor(c, day);
+        check(
+          Array.isArray(answers) &&
+            answers.length === quiz.length &&
+            answers.every((a) => [-1, 0, 1, 2].includes(a)),
+        );
+        const draft = {
+          work: clean(work, action === 'complete' ? 12 : 0),
+          answers,
+          position: Math.max(0, Math.min(Number(position) || 0, 100000)),
+          attempts: r.draft.attempts || [],
+        };
+        r.draft = draft;
+        if (action === 'complete') {
+          check(!answers.includes(-1), 'Answer every question.');
+          const score =
+            (100 * answers.filter((a, i) => a === quiz[i].correct).length) /
+            quiz.length;
+          draft.attempts = [
+            ...draft.attempts,
+            { score, at: now, answers },
+          ].slice(-30);
+          if (score >= (day === 30 ? 75 : 70)) {
+            r.days.push({
+              ...draft,
+              at: now,
+              score,
+              day,
+              title: lesson(c, day).title,
+            });
+            r.draft = {};
+          }
+        }
+      }
+      r.updated = now;
+      await update(r);
+      if (action === 'submit') await deliver(r, send);
+      res.json(publicRecord(r));
+    }),
+  );
+  router.post(
+    '/admin/:id',
+    route(async (req, res) => {
+      const r = await read(req, true),
+        { action } = req.body;
+      if (action !== 'retry') {
+        const transitions = {
+          submitted: ['reviewing', 'corrections', 'rejected', 'issued'],
+          reviewing: ['corrections', 'rejected', 'issued'],
+          issued: ['revoked'],
+        };
+        check(
+          transitions[r.status]?.includes(action) && r.days.length === 30,
+          'Review status has changed.',
+          409,
+        );
+        const note = clean(
+          req.body.note || '',
+          ['corrections', 'rejected', 'revoked'].includes(action) ? 5 : 0,
+          2000,
+        );
+        r.updated = Date.now();
+        r.status = action;
+        r.history.push({ status: action, note, at: r.updated });
+        if (action === 'issued')
+          r.cert = {
+            id: 'DH-' + crypto.randomUUID(),
+            name: r.name,
+            issued: r.updated,
+          };
+        queue(
+          r,
+          r.email,
+          'Dev Harbour Academy • ' + courseFor(r.course).name + ' • ' + action,
+          'Your course status is now ' +
+            action +
+            '.\n' +
+            note +
+            '\nView details at ' +
+            applicationBaseUrl(req) +
+            '/academy/',
+        );
+        await update(r);
+      }
+      await deliver(r, send);
+      res.json(publicRecord(r));
+    }),
+  );
+  return router;
+}
+module.exports = { createRouter, unlocked };

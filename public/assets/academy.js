@@ -1,0 +1,431 @@
+const el = (id) => document.getElementById(id);
+const screenRoot = el('screen');
+const escapeText = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        ch
+      ],
+  );
+const date = (t) =>
+  new Date(t).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+const admin = location.pathname.startsWith('/admin/');
+const verify = new URLSearchParams(location.search).get('verify');
+let user,
+  records,
+  courses,
+  active,
+  timer,
+  saveTimer,
+  serial = Promise.resolve(),
+  dirty = false;
+const courseName = (c) => '30 Days ' + c.name + ' Course';
+const courseOf = (r) => courses.find((c) => c.id === r.course);
+const art =
+  '<div class="art" aria-hidden="true"><b></b><b></b><b>&lt;/&gt;</b></div>';
+const icons = {
+  python: 'Py',
+  java: 'J',
+  cpp: 'C++',
+  javascript: 'JS',
+  typescript: 'TS',
+  rust: 'Rs',
+  go: 'Go',
+  php: 'PHP',
+  kotlin: 'Kt',
+  swift: 'Sw',
+  sql: 'SQL',
+  c: 'C',
+};
+function notify(msg) {
+  clearTimeout(timer);
+  el('notice').textContent = msg;
+  timer = setTimeout(() => (el('notice').textContent = ''), 5000);
+}
+async function api(path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token =
+    localStorage.getItem('dh_token') || localStorage.getItem('dh-auth-token');
+  if (token && !verify) headers.Authorization = 'Bearer ' + token;
+  const options = { headers, cache: 'no-store' };
+  if (body)
+    Object.assign(options, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      keepalive: true,
+    });
+  let res = await fetch('/api/academy/' + path, options);
+  if (res.status === 401 && token) {
+    delete headers.Authorization;
+    res = await fetch('/api/academy/' + path, options);
+  }
+  const data = await res
+    .json()
+    .catch(() => ({ error: 'Academy is unavailable. Please retry.' }));
+  if (!res.ok)
+    throw Error(
+      res.status === 401
+        ? 'Sign in to Dev Harbour to open Academy.'
+        : data.error,
+    );
+  return data;
+}
+function button(action, text, primary = false) {
+  return (
+    '<button type="button" data-action="' +
+    action +
+    '" class="' +
+    (primary ? 'primary' : '') +
+    '">' +
+    text +
+    '</button>'
+  );
+}
+function certificateLink(r) {
+  return r.status === 'issued'
+    ? '<a class="btn primary" href="/academy/?verify=' +
+        r.cert.id +
+        '">View certificate ↗</a>'
+    : '';
+}
+function catalog() {
+  const certs = location.hash === '#certificates';
+  const current = records.find(
+    (r) => r.status === 'learning' && r.days.length < 30,
+  );
+  screenRoot.innerHTML = `<section class="hero">${art}<div class="tag">Dev Harbour / Academy</div>
+ <h1>30 days of <em>code.</em></h1>
+ <p>Read a lesson, solve a problem and build a project you can share. Earn a certificate after review.</p>
+ ${current ? button('open:' + current.course, 'Continue ' + courseOf(current).name + ' →', true) : '<a class="btn primary" href="#courses">Browse courses ↓</a>'}</section>
+ <div class="row" id="courses"><h2>${certs ? 'My certificates' : 'Language courses'}</h2><input id="search" type="search" placeholder="Search courses" aria-label="Search courses"></div><div class="grid" id="cards"></div>`;
+  function filter() {
+    el('cards').innerHTML =
+      courses
+        .map((c) => {
+          const r = records.find((item) => item.course === c.id);
+          if (
+            (certs && r?.status !== 'issued') ||
+            !c.name.toLowerCase().includes(el('search').value.toLowerCase())
+          )
+            return '';
+          return `<article class="tile"><div class="row"><span class="symbol">${icons[c.id]}</span><span class="pill">${r ? r.status : '30 lessons'}</span></div><h3>${courseName(c)}</h3><p>${c.brief}</p>
+ <small>${r ? r.days.length + ' of 30 days complete' : 'Final project · ' + c.project}</small>
+ ${r ? '<progress max="30" value="' + r.days.length + '"></progress>' : ''}
+ ${certificateLink(r || {}) || button((r ? 'open:' : 'join:') + c.id, r ? 'Open course →' : 'Enrol →', !!r)}</article>`;
+        })
+        .join('') ||
+      '<p>' +
+        (certs
+          ? 'Certificates appear here after approval.'
+          : 'No courses match your search.') +
+        '</p>';
+  }
+  el('search').oninput = filter;
+  filter();
+}
+function sidebar(r, day) {
+  const days = Array.from(
+    { length: 30 },
+    (_, i) =>
+      `<button class="${i + 1 === day ? 'primary' : i < r.days.length ? 'done' : ''}" data-action="day:${i + 1}" ${i >= r.available || i > r.days.length ? 'disabled' : ''}>${i + 1}</button>`,
+  ).join('');
+  return `<aside class="panel"><a href="/academy/" class="link">← All courses</a><h3 style="margin-top:20px">${courseName(courseOf(r))}</h3>
+ <progress value="${r.days.length}" max="30"></progress><small>${r.days.length}/30 complete</small><div class="days">${days}</div>
+ ${r.days.length === 30 ? button('project', 'Final project →', true) : '<small>One lesson opens each day at midnight IST. Finish earlier days to continue.</small>'}</aside>`;
+}
+async function reader(day) {
+  const r = active;
+  const available = Math.min(r.available, r.days.length + 1);
+  if (!day && r.days.length === 30) return project();
+  day = day || available;
+  const lesson = await api('lesson/' + r.id + '/' + day);
+  const done = r.days[day - 1],
+    draft = done || r.draft;
+  const quiz = lesson.questions
+    .map(
+      (q, i) =>
+        `<fieldset class="question"><legend>${escapeText(q.question)}</legend>${q.options.map((answer, j) => `<label><input type="radio" name="q${i}" value="${j}" ${draft.answers?.[i] === j ? 'checked' : ''} ${done ? 'disabled' : ''}> ${escapeText(answer)}</label>`).join('')}</fieldset>`,
+    )
+    .join('');
+  screenRoot.innerHTML = `<div class="reader">${sidebar(r, day)}<article class="panel read"><div class="row"><span class="tag">Day ${day} / 30 · ${courseOf(r).name}</span><small id="saved">${done ? 'Completed · ' + done.score + '%' : 'Your progress saves automatically'}</small></div>
+ <h1>${lesson.title}</h1><p>${escapeText(lesson.reading)}</p>
+ ${
+   lesson.example
+     ? `<details ${day === 1 ? 'open' : ''}><summary>How to run this snippet</summary><p>${escapeText(lesson.setup)}</p></details>
+ <div class="row"><h3>Worked example</h3>${button('copy', 'Copy code')}</div><pre id="code">${escapeText(lesson.example)}</pre>`
+     : `<h3>${lesson.project}</h3><p>${lesson.brief}</p>`
+ }
+ <h3>Walk through it</h3><p>${escapeText(lesson.walkthrough)}</p>
+ <form id="lesson" data-day="${day}"><h3>Practice task</h3><label for="work">${escapeText(lesson.task)}</label>
+ <textarea id="work" maxlength="8000" ${done ? 'readonly' : ''} placeholder="Write your solution or paste your code here…">${escapeText(draft.work)}</textarea>
+ <h3>${day === 30 ? 'Final assessment · 75% to pass' : 'Knowledge check'}</h3>${quiz}
+ ${done ? (day < available ? button('day:' + (day + 1), 'Next lesson →', true) : day < 30 ? '<p>Next lesson opens at midnight IST.</p>' : '') : button('complete', 'Complete day ' + day, true)}
+ </form></article></div>`;
+  scrollTo(0, done ? 0 : draft.position || 0);
+  if (!done) el('lesson').oninput = schedule;
+}
+function history(r) {
+  return r.history
+    .slice()
+    .reverse()
+    .map(
+      (h) =>
+        `<div class="panel"><b>${h.status} · ${date(h.at)}</b><p>${escapeText(h.note || h.summary)}</p>${h.url ? '<a class="link" target="_blank" rel="noopener noreferrer" href="' + escapeText(h.url) + '">Review repository ↗</a>' : ''}</div>`,
+    )
+    .join('');
+}
+function project() {
+  const r = active,
+    c = courseOf(r);
+  screenRoot.innerHTML = `<div class="reader">${sidebar(r, 0)}<section class="panel read"><div class="tag">${r.status}</div><h1>${c.project}</h1><p>${c.brief}</p>
+ ${certificateLink(r)}${history(r)}
+ ${
+   ['learning', 'corrections'].includes(r.status)
+     ? `<form id="project"><label>Repository URL<input id="url" type="url" maxlength="1000" placeholder="https://github.com/username/project" value="${escapeText(r.project?.url)}"></label>
+ <small>Use GitHub, GitLab or Bitbucket. Give the reviewer read access.</small>
+ <label>How to run and test your project<textarea maxlength="4000" id="summary">${escapeText(r.project?.summary)}</textarea></label>
+ ${button('submit', 'Submit for review', true)} <small id="saved"></small></form>`
+     : ''
+ }</section></div>`;
+  if (el('project')) el('project').oninput = schedule;
+  scrollTo(0, 0);
+}
+function schedule() {
+  dirty = true;
+  clearTimeout(saveTimer);
+  el('saved').textContent = 'Saving…';
+  saveTimer = setTimeout(() => save().catch((e) => notify(e.message)), 550);
+}
+function save(action) {
+  clearTimeout(saveTimer);
+  if (!dirty && !action) return serial;
+  const r = active;
+  const form = el('lesson');
+  const body = form
+    ? {
+        action: action || 'draft',
+        work: el('work').value,
+        position: scrollY,
+        day: Number(form.dataset.day),
+        answers: Array.from(form.querySelectorAll('fieldset'), (f) =>
+          Number(f.querySelector(':checked')?.value ?? -1),
+        ),
+      }
+    : {
+        action: action || 'project',
+        url: el('url').value,
+        summary: el('summary').value,
+      };
+  dirty = false;
+  const task = serial
+    .then(async () => {
+      const result = await api('work/' + r.id, {
+        ...body,
+        revision: r.revision,
+      });
+      Object.assign(r, result);
+      if (el('saved') && !dirty)
+        el('saved').textContent = 'Saved to your account';
+    })
+    .catch((e) => {
+      dirty = true;
+      if (el('saved')) el('saved').textContent = 'Unsaved · ' + e.message;
+      throw e;
+    });
+  serial = task.catch(() => {});
+  return task;
+}
+addEventListener(
+  'scroll',
+  () => {
+    if (el('work') && !el('work').readOnly && !busy) schedule();
+  },
+  { passive: true },
+);
+addEventListener('pagehide', () => {
+  if (dirty) save().catch(() => {});
+});
+addEventListener('pageshow', (e) => {
+  if (e.persisted) location.reload();
+});
+function adminList() {
+  const counts = [
+    ['Enrolments', records.length],
+    ['Students', new Set(records.map((r) => r.student)).size],
+    [
+      'Awaiting review',
+      records.filter((r) => ['submitted', 'reviewing'].includes(r.status))
+        .length,
+    ],
+    ['Issued', records.filter((r) => r.status === 'issued').length],
+  ];
+  screenRoot.innerHTML = `<div class="tag">Academy / Administration</div><h1>Student progress</h1>
+ <div class="stats">${counts.map(([title, count]) => '<div>' + title + '<strong>' + count + '</strong></div>').join('')}</div>
+ <div class="row"><input type="search" id="search" placeholder="Name, email or course" aria-label="Search students"><select id="filter" aria-label="Status"><option value="">All statuses</option>${['learning', 'submitted', 'reviewing', 'corrections', 'issued', 'rejected', 'revoked'].map((s) => '<option>' + s + '</option>').join('')}</select>${button('export', 'Export CSV')}</div><div id="list"></div>`;
+  function filter() {
+    el('list').innerHTML =
+      records
+        .filter(
+          (r) =>
+            (!el('filter').value || r.status === el('filter').value) &&
+            [r.name, r.email, courseOf(r).name]
+              .join(' ')
+              .toLowerCase()
+              .includes(el('search').value.toLowerCase()),
+        )
+        .map(
+          (r) =>
+            `<article class="panel row"><div><b>${escapeText(r.name)}</b><br><small>${escapeText(r.email)}</small></div><div>${courseOf(r).name} · ${r.days.length}/30<br><small>${date(r.updated)}</small></div><span class="pill">${r.status}${r.pending ? ' · email pending' : ''}</span>${button('detail:' + r.id, 'View work →')}</article>`,
+        )
+        .join('') || '<p>No matching enrolments.</p>';
+  }
+  el('search').oninput = el('filter').onchange = filter;
+  filter();
+}
+function detail(r) {
+  active = r;
+  const review = ['submitted', 'reviewing'].includes(r.status);
+  screenRoot.innerHTML = `<a class="link" href="/admin/academy/">← All students</a><section class="panel"><div class="tag">${courseName(courseOf(r))} · ${r.status}</div><h2>${escapeText(r.name)}</h2>
+ <p>${escapeText(r.email)} · Enrolled ${date(r.start)} · ${r.days.length}/30 complete</p>${history(r)}
+ ${review || r.status === 'issued' ? '<label>Review feedback<textarea id="note" maxlength="2000"></textarea></label>' : ''}
+ <div class="actions">${r.status === 'submitted' ? button('review:reviewing', 'Start review') : ''}
+ ${review ? button('review:corrections', 'Request corrections') + button('review:rejected', 'Reject') + button('review:issued', 'Approve & issue certificate', true) : ''}
+ ${certificateLink(r)}${r.status === 'issued' ? button('review:revoked', 'Revoke') : ''}
+ ${r.pending ? button('review:retry', 'Retry pending email') : ''}</div></section>
+ <section class="panel"><h2>Daily work</h2>${r.days.map((d) => `<details><summary>Day ${d.day} · ${d.title} · ${d.score}%</summary><small>${date(d.at)} · Scores by attempt: ${d.attempts.map((a) => a.score + '%').join(', ')}</small><pre>${escapeText(d.work)}</pre></details>`).join('')}</section>`;
+  scrollTo(0, 0);
+}
+function exportCsv() {
+  const rows = [
+    ['Name', 'Email', 'Course', 'Days', 'Status', 'Last activity'],
+    ...records.map((r) => [
+      r.name,
+      r.email,
+      courseOf(r).name,
+      r.days.length,
+      r.status,
+      date(r.updated),
+    ]),
+  ];
+  const csv = rows
+    .map((row) =>
+      row
+        .map(
+          (v) =>
+            '"' +
+            String(v)
+              .replace(/^([\s]*[=+@-])/, "'$1")
+              .replaceAll('"', '""') +
+            '"',
+        )
+        .join(','),
+    )
+    .join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'academy.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+screenRoot.addEventListener('submit', (e) => e.preventDefault());
+let busy = false;
+screenRoot.addEventListener('click', async (e) => {
+  const target = e.target.closest('[data-action]');
+  if (!target || busy) return;
+  const [action, arg] = target.dataset.action.split(':');
+  busy = true;
+  target.disabled = true;
+  try {
+    if (action === 'join') {
+      await api('enroll/' + arg, {});
+      records = (await api('me')).records;
+    }
+    if (action === 'join' || action === 'open') {
+      active = records.find((r) => r.course === arg);
+      await reader();
+    }
+    if (action === 'day' || action === 'project') {
+      await save();
+      if (action === 'day') await reader(Number(arg));
+      else project();
+    }
+    if (action === 'copy') {
+      await navigator.clipboard.writeText(el('code').textContent);
+      notify('Code copied');
+    }
+    if (action === 'complete') {
+      const day = Number(el('lesson').dataset.day);
+      await save('complete');
+      if (active.days.length < day)
+        notify(
+          'Review your answers and try again. Score ' +
+            active.draft.attempts.at(-1).score +
+            '%',
+        );
+      else if (day === 30) project();
+      else {
+        await reader();
+        notify('Day ' + day + ' complete');
+      }
+    }
+    if (action === 'submit') {
+      await save('submit');
+      project();
+      notify('Submission saved for review');
+    }
+    if (action === 'detail') detail(records.find((r) => r.id === arg));
+    if (action === 'review') {
+      if (
+        ['issued', 'revoked', 'rejected'].includes(arg) &&
+        !confirm('Confirm ' + arg + ' status for ' + active.name + '?')
+      )
+        return;
+      Object.assign(
+        active,
+        await api('admin/' + active.id, {
+          revision: active.revision,
+          action: arg,
+          note: el('note')?.value,
+        }),
+      );
+      detail(active);
+      notify(active.pending ? 'Saved. Email delivery pending.' : 'Saved');
+    }
+    if (action === 'export') exportCsv();
+    if (action === 'print') window.print();
+  } catch (e) {
+    notify(e.message);
+  } finally {
+    busy = false;
+    target.disabled = false;
+  }
+});
+async function init() {
+  if (verify) {
+    const c = await api('verify/' + encodeURIComponent(verify));
+    screenRoot.innerHTML = `<section class="cert"><div class="tag">Dev Harbour Academy · Verified</div><h1>Certificate of Completion</h1><p>Awarded to</p><h2>${escapeText(c.name)}</h2><p>for completing all lessons, assessments and the reviewed final project for</p><h2>30 Days ${c.course} Course</h2><img src="${c.qr}" alt="Verification QR code"><br><small>${date(c.issued)} · ${c.id}</small></section><div class="actions">${button('print', 'Print / Save as PDF', true)}</div>`;
+    return;
+  }
+  user = await api('me');
+  courses = user.courses;
+  el('navigation').innerHTML =
+    '<a href="/home">Dashboard</a><a href="/academy/">Academy</a><a href="/academy/#certificates">My certificates</a>' +
+    (user.admin ? '<a href="/admin/academy/">Admin portal</a>' : '');
+  records = admin ? await api('admin') : user.records;
+  if (admin) adminList();
+  else catalog();
+}
+addEventListener('hashchange', () => {
+  if (!admin && !verify && location.hash !== '#courses') location.reload();
+});
+init().catch((e) => {
+  screenRoot.innerHTML =
+    '<section class="panel"><h2>Dev Harbour Academy</h2><p>' +
+    escapeText(e.message) +
+    '</p><a class="btn primary" href="/learn">Return to Dev Harbour to sign in</a></section>';
+});

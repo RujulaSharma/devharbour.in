@@ -47,6 +47,7 @@ app.use(authMiddleware);
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
+app.use('/api/academy', require('./routes/academy').createRouter());
 app.use('/api/challenges', challengeRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
