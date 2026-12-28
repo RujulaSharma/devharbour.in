@@ -138,6 +138,10 @@ for (const issuanceEnabled of [false, true])
       stored,
       r.id,
     );
+    await api(path, submit, 409);
+    const click = await api('referral/' + r.id, { revision: r.revision });
+    assert.match(click.url, /ref=parth$/);
+    submit.revision = click.record.revision;
     r = await api(path, submit);
     await api(path, submit, 409);
     const reviewer = {
@@ -148,6 +152,17 @@ for (const issuanceEnabled of [false, true])
     if (issuanceEnabled) {
       assert.equal(r.status, 'issued');
       const verify = 'certificates/verify/' + r.cert.id;
+      const renamed = await api('credential/' + r.id + '/name', {
+        revision: r.revision,
+        name: 'Example Student',
+      });
+      assert.equal(renamed.cert.id, r.cert.id);
+      await api(
+        'credential/' + r.id + '/name',
+        { revision: renamed.revision, name: 'Second Name' },
+        409,
+      );
+      r = renamed;
       const proof = await api(verify);
       assert.equal(proof.verified, true);
       assert.equal(proof.credential.certificate_type, '30 Days Python Course');

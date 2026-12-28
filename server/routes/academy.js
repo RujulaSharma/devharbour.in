@@ -6,6 +6,9 @@ const { csrf } = require('../profile/policy');
 const { renderAcademyCertificate } = require('../academy-certificate');
 const { applicationBaseUrl } = require('../site-origin');
 const { courses, lesson } = require('../academy-reader');
+const recordedReferral = (record) => record.referral?.url === referralUrl;
+const referralUrl =
+  'https://spaces.geekroom.co.in/hackathons/graft-hacks?ref=parth';
 const owner = 'parthvijaygidde@gmail.com';
 const isAdmin = (user) =>
   user.emailVerified === true && user.email?.toLowerCase() === owner;
@@ -133,7 +136,7 @@ async function issueCertificate(r, c, req, name, now) {
   await renderAcademyCertificate(r.cert, c.name, applicationBaseUrl(req));
 }
 function createRouter({
-  issuanceEnabled = process.env.ACADEMY_AUTO_ISSUE === 'true',
+  issuanceEnabled = process.env.ACADEMY_AUTO_ISSUE !== 'false',
 } = {}) {
   const router = express.Router();
   router.use((req, res, next) => {
@@ -223,6 +226,48 @@ function createRouter({
               '/academy/?claim=' + encodeURIComponent(r.id) + '#certificates',
           })),
       );
+    }),
+  );
+  router.post(
+    '/referral/:id',
+    route(async (req, res) => {
+      const record = await read(req);
+      check(
+        eligible(record, courseFor(record.course)) &&
+          ['learning', 'corrections'].includes(record.status),
+        'Finish the course to continue.',
+        409,
+      );
+      if (record.referral?.url !== referralUrl) {
+        record.referral = { url: referralUrl, at: Date.now() };
+        await update(record);
+      }
+      res.json({ record: publicRecord(record), url: referralUrl });
+    }),
+  );
+  router.post(
+    '/credential/:id/name',
+    route(async (req, res) => {
+      const record = await read(req);
+      check(
+        record.status === 'issued' && record.cert && !record.cert.renamedAt,
+        'This certificate name can only be changed once.',
+        409,
+      );
+      const name = clean(req.body.name, 2, 100);
+      check(
+        /^\p{L}[\p{L}\p{M} .'’\-\u200c\u200d]*$/u.test(name),
+        'Enter your name without student numbers.',
+      );
+      const certificate = { ...record.cert, name, renamedAt: Date.now() };
+      await renderAcademyCertificate(
+        certificate,
+        courseFor(record.course).name,
+        applicationBaseUrl(req),
+      );
+      record.cert = certificate;
+      await update(record);
+      res.json(publicRecord(record));
     }),
   );
   router.get(
@@ -350,6 +395,11 @@ function createRouter({
         const summary = clean(req.body.summary, submit ? 30 : 0, 4000);
         r.project = { url, summary };
         if (submit) {
+          check(
+            recordedReferral(r),
+            'Open the Graft Hacks registration link before claiming your certificate.',
+            409,
+          );
           check(
             /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org)\/[\w.-]+\/[\w.-]+\/?$/i.test(
               url,

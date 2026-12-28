@@ -102,6 +102,7 @@ function certificateLink(r) {
     '<div class="actions">' +
     button('view:' + r.id, 'View certificate', true) +
     button('download:' + r.id, 'Download PDF') +
+    (r.cert.renamedAt ? '' : button('rename:' + r.id, 'Edit name once')) +
     '</div><small>' +
     escapeText(r.cert.id) +
     '</small>'
@@ -284,7 +285,7 @@ function project() {
      ? `<form id="project"><label>Repository URL<input id="url" type="url" maxlength="1000" placeholder="https://github.com/username/project" value="${escapeText(r.project?.url)}"></label>
  <small>Use GitHub, GitLab or Bitbucket. Give the reviewer read access.</small>
  <label>How to run and test your project<textarea maxlength="4000" id="summary">${escapeText(r.project?.summary)}</textarea></label>
- ${button('submit', 'Apply for certificate', true)} <small id="saved"></small></form>`
+ ${r.referral ? button('submit', 'Generate certificate', true) : button('referral', 'Register for Graft Hacks ↗', true)} <small id="saved"></small></form>`
      : ''
  }</section></div>`;
   if (el('project')) el('project').oninput = schedule;
@@ -517,6 +518,41 @@ screenRoot.addEventListener('click', async (e) => {
       else {
         await reader(day < 30 ? day + 1 : undefined);
         notify('Lesson ' + day + ' saved');
+      }
+    }
+    if (action === 'referral') {
+      const registrationTab = window.open('about:blank', '_blank');
+      if (registrationTab) registrationTab.opener = null;
+      try {
+        await save();
+        const result = await api('referral/' + active.id, {
+          revision: active.revision,
+        });
+        Object.assign(active, result.record);
+        project();
+        if (registrationTab) registrationTab.location = result.url;
+        else location.assign(result.url);
+      } catch (error) {
+        registrationTab?.close();
+        throw error;
+      }
+    }
+    if (action === 'rename') {
+      const record = records.find((item) => item.id === arg);
+      const name = prompt(
+        'Enter the name to print. You can change it once.',
+        record.cert.name.replace(/\s+\d{5,}$/u, ''),
+      );
+      if (name && confirm('Print “' + name.trim() + '” on this certificate?')) {
+        Object.assign(
+          record,
+          await api('credential/' + record.id + '/name', {
+            revision: record.revision,
+            name,
+          }),
+        );
+        catalog();
+        notify('Certificate name updated');
       }
     }
     if (action === 'submit') {

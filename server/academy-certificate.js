@@ -7,6 +7,7 @@ const fontFile = (file) =>
   fs.readFile(path.join(__dirname, '../assets/fonts', file));
 
 async function renderAcademyCertificate(cert, course, origin) {
+  cert = { ...cert, name: cert.name.replace(/\s+\d{5,}$/u, '') };
   const [template, serifBytes, sansBytes] = await Promise.all([
     fs.readFile(path.join(__dirname, 'academy-template.pdf')),
     fontFile('Academy-Cormorant.ttf'),
