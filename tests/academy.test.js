@@ -7,6 +7,9 @@ const { createRouter, unlocked } = require('../server/routes/academy');
 const { courses, lesson } = require('../server/academy-reader');
 const db = require('../server/db').db;
 test('Academy progression, isolation and review', async (t) => {
+  db.prepare(
+    "INSERT INTO users (id,email,username,full_name,password_hash,salt) VALUES ('student','student@example.test','example','Example','','')",
+  ).run();
   const inbox = [];
   const app = express();
   let user = {
@@ -52,7 +55,13 @@ test('Academy progression, isolation and review', async (t) => {
   );
   await api('admin', null, 403);
   await api('enroll/python', {});
+  await api('enroll/python', {});
+  assert.equal((await api('me')).records.length, 1);
   let r = (await api('me')).records[0];
+  await assert.rejects(
+    require('../server/profile/store').removeEntry('student', r.id),
+    { status: 404 },
+  );
   const path = 'work/' + r.id;
   await api(path, { action: 'submit', revision: 0 }, 409);
   const work = {
@@ -86,11 +95,16 @@ test('Academy progression, isolation and review', async (t) => {
     if (day === 1) {
       await api('lesson/' + r.id + '/2', null, 403);
       const stored = JSON.parse(
-        db.prepare('SELECT record FROM academy_records').get().record,
+        db
+          .prepare(
+            "SELECT data AS record FROM profile_entries WHERE kind='academy-course'",
+          )
+          .get().record,
       );
       stored.start -= 31 * 86400000;
-      db.prepare('UPDATE academy_records SET record=?').run(
+      db.prepare('UPDATE profile_entries SET data=? WHERE user_id=?').run(
         JSON.stringify(stored),
+        'student',
       );
     }
   }
@@ -122,5 +136,12 @@ test('Academy progression, isolation and review', async (t) => {
   assert.equal(r.status, 'approved');
   assert.equal(r.cert, undefined);
   await api(review, { revision: r.revision, action: 'issued' }, 409);
-  assert.equal(db.prepare('SELECT certificate FROM academy_records').get().certificate, null);
+  assert.equal(
+    db
+      .prepare(
+        "SELECT json_extract(data, '$.cert') AS certificate FROM profile_entries",
+      )
+      .get().certificate,
+    null,
+  );
 });

@@ -10,25 +10,12 @@ const { courses, lesson } = require('../academy-reader');
 const owner = 'parthvijaygidde@gmail.com';
 const isAdmin = (user) =>
   user.emailVerified === true && user.email?.toLowerCase() === owner;
-const schema = `CREATE TABLE IF NOT EXISTS academy_records (
- id TEXT PRIMARY KEY, student TEXT NOT NULL, course TEXT NOT NULL, revision INTEGER NOT NULL,
- certificate TEXT UNIQUE, record TEXT NOT NULL, UNIQUE(student,course))`;
-let ready;
+// Use the private profile store. Ordinary profile routes only manage public-facing entry kinds.
+const academyRows =
+  "SELECT user_id AS student, CAST(data AS TEXT) AS record FROM profile_entries WHERE kind='academy-course'";
 async function query(sql, ...params) {
   const pg = db.isPostgres() || process.env.VERCEL;
   if (pg && !db.pool) throw Error('Academy storage unavailable');
-  if (!ready)
-    ready = Promise.resolve(
-      pg
-        ? db.pool.query(
-            schema + '; ALTER TABLE academy_records ENABLE ROW LEVEL SECURITY',
-          )
-        : db.db.exec(schema),
-    ).catch((e) => {
-      ready = null;
-      throw e;
-    });
-  await ready;
   if (!pg) return db.db.prepare(sql).all(...params);
   let n = 0;
   return (
@@ -72,10 +59,8 @@ function route(fn) {
 async function update(r) {
   const revision = r.revision++;
   const result = await query(
-    'UPDATE academy_records SET revision=?,record=?,certificate=? WHERE id=? AND revision=? RETURNING id',
-    r.revision,
+    "UPDATE profile_entries SET data=?,updated_at=CURRENT_TIMESTAMP WHERE kind='academy-course' AND id=? AND CAST(data->>'revision' AS INTEGER)=? RETURNING id",
     JSON.stringify(r),
-    r.cert?.id || null,
     r.id,
     revision,
   );
@@ -109,7 +94,7 @@ function createRouter(send = sendEmail) {
     '/verify/:id',
     route(async (req, res) => {
       const [row] = await query(
-        'SELECT record FROM academy_records WHERE certificate=?',
+        academyRows + " AND data->'cert'->>'id'=?",
         req.params.id,
       );
       check(row, 'Credential not found', 404);
@@ -137,18 +122,16 @@ function createRouter(send = sendEmail) {
   router.use('/admin', (req, res, next) =>
     isAdmin(req.user)
       ? next()
-      : res
-          .status(403)
-          .json({
-            error:
-              'Only the verified Academy administrator can access this page.',
-          }),
+      : res.status(403).json({
+          error:
+            'Only the verified Academy administrator can access this page.',
+        }),
   );
   router.get(
     '/me',
     route(async (req, res) => {
       const rows = await query(
-        'SELECT record FROM academy_records WHERE student=?',
+        academyRows + ' AND user_id=?',
         String(req.user.id),
       );
       res.json({
@@ -162,7 +145,7 @@ function createRouter(send = sendEmail) {
   router.get(
     '/admin',
     route(async (req, res) => {
-      const rows = await query('SELECT record FROM academy_records');
+      const rows = await query(academyRows);
       res.json(
         rows
           .map((x) => publicRecord(JSON.parse(x.record)))
@@ -178,7 +161,12 @@ function createRouter(send = sendEmail) {
       const student = String(req.user.id),
         now = Date.now();
       const record = {
-        id: crypto.randomUUID(),
+        id:
+          'academy-' +
+          crypto
+            .createHash('sha256')
+            .update(JSON.stringify([student, course]))
+            .digest('hex'),
         course,
         student,
         name: req.user.full_name || req.user.username,
@@ -193,20 +181,16 @@ function createRouter(send = sendEmail) {
         status: 'learning',
       };
       await query(
-        'INSERT INTO academy_records (id,student,course,revision,record) VALUES (?,?,?,0,?) ON CONFLICT(student,course) DO NOTHING',
+        "INSERT INTO profile_entries (id,user_id,kind,data,updated_at) VALUES (?,?,'academy-course',?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING",
         record.id,
         student,
-        course,
         JSON.stringify(record),
       );
       res.json({ ok: true });
     }),
   );
   async function read(req, admin = false) {
-    const [row] = await query(
-      'SELECT student,record FROM academy_records WHERE id=?',
-      req.params.id,
-    );
+    const [row] = await query(academyRows + ' AND id=?', req.params.id);
     check(
       row && (admin || row.student === String(req.user.id)),
       'Course not found',

@@ -240,7 +240,7 @@ async function saveEntry(id, kind, input, entryId) {
 }
 async function removeEntry(id, entryId) {
   const result = await profilePrisma().profileEntry.deleteMany({
-    where: { id: entryId, userId: id },
+    where: { id: entryId, userId: id, kind: { in: ["education", "experience", "external-certificate", "resume-version"] } },
   });
   if (!result.count)
     throw Object.assign(new Error("Entry not found."), { status: 404 });
