@@ -5745,6 +5745,7 @@ document.addEventListener('visibilitychange',sync);
 
 <!-- CERTIFICATE CLAIM & VERIFICATION VIEW -->
 <section class="view" id="v-my-certificate">
+<a class="bt" href="/academy/#certificates">Academy certificates →</a>
 <nav id="tatva-certificate-switcher" class="tatva-certificate-switcher" aria-label="Certificate type"><button type="button" data-certificate-event="ranking">TATVA Rank</button><button type="button" data-certificate-event="participation">TATVA Participation</button><button type="button" data-certificate-event="innovative-india">Innovative India</button></nav>
 <div class="dh-ii" id="tatva-ranking-window" hidden>
 <header class="dh-ii-header"><p class="dh-ii-event">TATVA ’26</p><h2>My Certificate</h2></header>
@@ -8605,7 +8606,22 @@ async function syncWorkspaceAssignment(assignment) {
 
 function openSiteNotifications() {
   if (!currentUser) return openAuthModal('login');
-  document.getElementById('site-notification-dialog').showModal();
+  const dialog = document.getElementById('site-notification-dialog');
+  dialog.showModal();
+  fetch('/api/academy/notices', {headers:getAuthHeaders(),cache:'no-store'}).then(response=>response.ok?response.json():[]).then(notices=>{
+    dialog.querySelector('[data-academy-notices]')?.remove();
+    const list=document.createElement('ul');
+    list.dataset.academyNotices='';
+    for(const notice of notices){
+      const row=document.createElement('li');
+      const link=document.createElement('a');
+      link.href=notice.claim;
+      link.textContent='Congratulations! Your certificate is ready. Visit DevHarbour to claim it.';
+      row.append(notice.course+' · ',link);
+      list.append(row);
+    }
+    if(list.children.length)dialog.append(list);
+  }).catch(()=>{});
   try { localStorage.setItem('dh-notice-study-meme-' + currentUser.id, 'seen'); } catch {}
   updateNotificationBadge();
 }

@@ -87,11 +87,71 @@ function button(action, text, primary = false) {
   );
 }
 function certificateLink(r) {
-  return r.status === 'issued'
-    ? '<a class="btn primary" href="/academy/?verify=' +
-        r.cert.id +
-        '">View certificate ↗</a>'
-    : '';
+  if (r.status !== 'issued' && !(admin && r.status === 'revoked' && r.cert))
+    return '';
+  if (admin)
+    return (
+      '<a class="link" href="/certificate/verify/' +
+      encodeURIComponent(r.cert.id) +
+      '">' +
+      escapeText(r.cert.id) +
+      '</a>' +
+      (r.status === 'issued' ? button('download:' + r.id, 'Download PDF') : '')
+    );
+  return (
+    '<div class="actions">' +
+    button('view:' + r.id, 'View certificate', true) +
+    button('download:' + r.id, 'Download PDF') +
+    '</div><small>' +
+    escapeText(r.cert.id) +
+    '</small>'
+  );
+}
+async function openCredential(id, download) {
+  const token =
+    localStorage.getItem('dh_token') || localStorage.getItem('dh-auth-token');
+  const headers = token ? { Authorization: 'Bearer ' + token } : {};
+  const url =
+    '/api/academy/credential/' +
+    encodeURIComponent(id) +
+    '?download=' +
+    Number(download);
+  let response = await fetch(url, { headers });
+  if (response.status === 401 && token) response = await fetch(url);
+  if (!response.ok) throw Error('Certificate is unavailable.');
+  const objectUrl = URL.createObjectURL(await response.blob());
+  if (download) {
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download =
+      'Course Completion - ' +
+      records.find((r) => r.id === id).cert.id +
+      '.pdf';
+    link.click();
+  } else {
+    const frame = document.createElement('iframe');
+    frame.title = 'Course certificate';
+    frame.src = objectUrl;
+    frame.style.cssText = 'width:100%;height:70vh;border:0';
+    const dialog = document.createElement('dialog');
+    const close = document.createElement('button');
+    close.textContent = 'Close';
+    close.onclick = () => dialog.close();
+    dialog.append(close, frame);
+    dialog.style.width = 'min(980px,95vw)';
+    dialog.addEventListener(
+      'close',
+      () => {
+        dialog.remove();
+        URL.revokeObjectURL(objectUrl);
+      },
+      { once: true },
+    );
+    document.body.append(dialog);
+    dialog.showModal();
+    return;
+  }
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
 }
 function catalog() {
   const certs = location.hash === '#certificates';
@@ -103,6 +163,21 @@ function catalog() {
  <p>Read a lesson, solve a problem and build a project you can share. Submit your project for feedback.</p>
  ${current ? button('open:' + current.course, 'Continue ' + courseOf(current).name + ' →', true) : '<a class="btn primary" href="#courses">Browse courses ↓</a>'}</section>
  <div class="row" id="courses"><h2>${certs ? 'My certificates' : 'Language courses'}</h2><input id="search" type="search" placeholder="Search courses" aria-label="Search courses"></div><div class="grid" id="cards"></div>`;
+  const notices = records.filter(
+    (r) => r.status === 'issued' && !r.cert.noticeRead,
+  );
+  for (const record of notices) {
+    const notice = document.createElement('p');
+    notice.className = 'panel';
+    const link = document.createElement('a');
+    link.className = 'link';
+    link.href =
+      '/academy/?claim=' + encodeURIComponent(record.id) + '#certificates';
+    link.textContent =
+      'Congratulations! Your certificate is ready. Visit DevHarbour to claim it.';
+    notice.append(courseName(courseOf(record)) + ' · ', link);
+    screenRoot.prepend(notice);
+  }
   function filter() {
     el('cards').innerHTML =
       courses
@@ -121,7 +196,7 @@ function catalog() {
         .join('') ||
       '<p>' +
         (certs
-          ? 'Certificate issuance is currently paused.'
+          ? 'Your course certificates will appear here when issued.'
           : 'No courses match your search.') +
         '</p>';
   }
@@ -309,7 +384,7 @@ function adminList() {
     ],
     ['Approved', records.filter((r) => r.status === 'approved').length],
   ];
-  screenRoot.innerHTML = `<div class="tag">Academy / Administration</div><h1>Student progress</h1><p>Approval records your review. Certificate issuance is paused.</p>
+  screenRoot.innerHTML = `<div class="tag">Academy / Administration</div><h1>Student progress</h1><p>Eligible new submissions receive a certificate when automatic issuance is enabled.</p>
  <div class="stats">${counts.map(([title, count]) => '<div>' + title + '<strong>' + count + '</strong></div>').join('')}</div>
  <div class="row"><input type="search" id="search" placeholder="Name, email or course" aria-label="Search students"><select id="filter" aria-label="Status"><option value="">All statuses</option>${['learning', 'submitted', 'reviewing', 'corrections', 'approved', 'issued', 'rejected', 'revoked'].map((s) => '<option>' + s + '</option>').join('')}</select>${button('export', 'Export CSV')}</div><div id="list"></div>`;
   function filter() {
@@ -325,7 +400,7 @@ function adminList() {
         )
         .map(
           (r) =>
-            `<article class="panel row"><div><b>${escapeText(r.name)}</b><br><small>${escapeText(r.email)}</small></div><div>${courseOf(r).name} · ${r.days.length}/30<br><small>${date(r.updated)}</small></div><span class="pill">${r.status}${r.pending ? ' · email pending' : ''}</span>${button('detail:' + r.id, 'View work →')}</article>`,
+            `<article class="panel row"><div><b>${escapeText(r.name)}</b><br><small>${escapeText(r.email)}</small></div><div>${courseOf(r).name} · ${r.days.length}/30<br><small>${date(r.updated)}</small></div><span class="pill">${r.status}</span>${button('detail:' + r.id, 'View work →')}</article>`,
         )
         .join('') || '<p>No matching enrolments.</p>';
   }
@@ -347,9 +422,9 @@ function detail(r) {
  <p>${escapeText(r.email)} · Enrolled ${date(r.start)} · ${r.days.length}/30 complete</p>${history(r)}
  ${review || r.status === 'issued' ? '<label>Review feedback<textarea id="note" maxlength="2000"></textarea></label>' : ''}
  <div class="actions">${r.status === 'submitted' ? button('review:reviewing', 'Start review') : ''}
- ${review ? button('review:corrections', 'Request corrections') + button('review:rejected', 'Reject') + button('review:approved', 'Approve work', true) : ''}
+ ${review ? button('review:corrections', 'Request corrections') + button('review:rejected', 'Reject') + button('review:approved', 'Approve work') + button('review:issue', 'Issue certificate', true) : ''}
  ${certificateLink(r)}${r.status === 'issued' ? button('review:revoked', 'Revoke') : ''}
- ${r.pending ? button('review:retry', 'Retry pending email') : ''}</div></section>
+ </div></section>
  <section class="panel"><h2>Lesson work and answer history</h2>${Object.entries(
    r.drafts || { [r.days.length + 1]: r.draft },
  )
@@ -423,6 +498,8 @@ screenRoot.addEventListener('click', async (e) => {
       if (action === 'day') await reader(Number(arg));
       else project();
     }
+    if (action === 'view' || action === 'download')
+      await openCredential(arg, action === 'download');
     if (action === 'copy') {
       await navigator.clipboard.writeText(el('code').textContent);
       notify('Code copied');
@@ -445,13 +522,18 @@ screenRoot.addEventListener('click', async (e) => {
     if (action === 'submit') {
       await save('submit');
       project();
-      notify('Certificate application sent for review');
+      if (active.status === 'issued') location.href = '/academy/#certificates';
+      else notify('Certificate application saved');
     }
     if (action === 'detail') detail(records.find((r) => r.id === arg));
     if (action === 'review') {
       if (
-        ['approved', 'revoked', 'rejected'].includes(arg) &&
-        !confirm('Confirm ' + arg + ' status for ' + active.name + '?')
+        ['issue', 'approved', 'revoked', 'rejected'].includes(arg) &&
+        !confirm(
+          arg === 'issue'
+            ? 'Issue this certificate to ' + active.name + '?'
+            : 'Confirm ' + arg + ' status for ' + active.name + '?',
+        )
       )
         return;
       Object.assign(
@@ -463,10 +545,9 @@ screenRoot.addEventListener('click', async (e) => {
         }),
       );
       detail(active);
-      notify(active.pending ? 'Saved. Email delivery pending.' : 'Saved');
+      notify('Saved');
     }
     if (action === 'export') exportCsv();
-    if (action === 'print') window.print();
   } catch (e) {
     notify(e.message);
   } finally {
@@ -476,18 +557,31 @@ screenRoot.addEventListener('click', async (e) => {
 });
 async function init() {
   if (verify) {
-    const c = await api('verify/' + encodeURIComponent(verify));
-    screenRoot.innerHTML = `<section class="cert"><div class="tag">Dev Harbour Academy · Verified</div><h1>Certificate of Completion</h1><p>Awarded to</p><h2>${escapeText(c.name)}</h2><p>for completing all lessons, assessments and the reviewed final project for</p><h2>30 Days ${c.course} Course</h2><img src="${c.qr}" alt="Verification QR code"><br><small>${date(c.issued)} · ${c.id}</small></section><div class="actions">${button('print', 'Print / Save as PDF', true)}</div>`;
+    location.replace('/certificate/verify/' + encodeURIComponent(verify));
     return;
   }
   user = await api('me');
   courses = user.courses;
   el('navigation').innerHTML =
-    '<a href="/home">Dashboard</a><a href="/academy/">Student Academy</a>' +
+    '<a href="/home">Dashboard</a><a href="/academy/">Student Academy</a><a href="/academy/#certificates">My Certificates</a>' +
     (user.admin ? '<a href="/admin/academy/">Admin portal</a>' : '');
   records = admin ? await api('admin') : user.records;
   if (admin) adminList();
-  else catalog();
+  else {
+    const claim = new URLSearchParams(location.search).get('claim');
+    const record = records.find((r) => r.id === claim && r.status === 'issued');
+    if (record && !record.cert.noticeRead) {
+      try {
+        await api('notices/' + record.id + '/read', {
+          revision: record.revision,
+        });
+        record.cert.noticeRead = true;
+      } catch (e) {
+        notify(e.message);
+      }
+    }
+    catalog();
+  }
 }
 addEventListener('hashchange', () => {
   if (!admin && !verify && location.hash !== '#courses') location.reload();

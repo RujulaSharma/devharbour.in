@@ -242,6 +242,9 @@ router.get('/verify/:credentialId', rateLimit({ windowMs: 60000, max: 60 }), asy
 
     if (/^IN-26-/i.test(credentialId.trim())) return verifyCertificate(req, res, credentialId);
 
+    const { academyId, verifyAcademyCredential } = require('./academy');
+    if (academyId.test(credentialId.trim())) return await verifyAcademyCredential(req, res, credentialId.trim());
+
     const cert = await db.getIssuedCertificateById(credentialId.trim());
 
     if (!cert) {

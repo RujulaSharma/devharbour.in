@@ -30,6 +30,8 @@ module.exports = async (req, res) => {
   if (/^IN-26-/i.test(String(id).trim())) return verifyCertificate(req, res, id);
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed.' });
   try {
+    const { academyId, verifyAcademyCredential } = require('../../../server/routes/academy');
+    if (academyId.test(String(id).trim())) return await verifyAcademyCredential(req, res, String(id).trim());
     const cert = await db.getIssuedCertificateById(String(id).trim());
 
     if (!cert) {

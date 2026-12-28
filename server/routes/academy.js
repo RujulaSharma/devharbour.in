@@ -1,10 +1,9 @@
 const express = require('express');
 const crypto = require('node:crypto');
-const QR = require('qrcode');
 const db = require('../db');
 const { requireAuth } = require('../auth');
 const { csrf } = require('../profile/policy');
-const { sendEmail } = require('../email');
+const { renderAcademyCertificate } = require('../academy-certificate');
 const { applicationBaseUrl } = require('../site-origin');
 const { courses, lesson } = require('../academy-reader');
 const owner = 'parthvijaygidde@gmail.com';
@@ -38,7 +37,6 @@ function clean(s, min = 0, max = 8000) {
 const courseFor = (id) => courses.find((c) => c.id === id);
 const publicRecord = (r) => ({
   ...r,
-  pending: r.mail.length,
   mail: undefined,
 });
 function testFor(c, day) {
@@ -72,21 +70,71 @@ async function update(r) {
     409,
   );
 }
-function queue(r, to, subject, text) {
-  r.mail.push({ to, subject, text, challengeId: crypto.randomUUID() });
+const academyId = /^DH-ACA-[a-f0-9]{32}$/i;
+async function verifyAcademyCredential(req, res, id) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  const [row] = await query(
+    academyRows + " AND data->'cert'->>'id'=?",
+    id.toUpperCase(),
+  );
+  if (!row)
+    return res
+      .status(404)
+      .json({ verified: false, error: 'Credential not found' });
+  const { cert, status, course } = JSON.parse(row.record);
+  if (status !== 'issued')
+    return res
+      .status(410)
+      .json({ verified: false, error: 'This credential has been revoked.' });
+  res.json({
+    verified: true,
+    credential: {
+      credential_id: cert.id,
+      event_name: 'DevHarbour Student Academy',
+      certificate_type: '30 Days ' + courseFor(course).name + ' Course',
+      issue_date: new Date(cert.issued + 19800000).toISOString().slice(0, 10),
+    },
+  });
 }
-async function deliver(r, send) {
-  for (const message of [...r.mail]) {
-    try {
-      await send(message);
-    } catch {
-      return;
-    }
-    r.mail.shift();
-    await update(r);
-  }
+function eligible(record, course) {
+  return (
+    record.days.length === 30 &&
+    Array.from({ length: 30 }, (_, i) => i + 1).every((day) => {
+      const entry = record.days.find((item) => item.day === day);
+      if (
+        !entry ||
+        typeof entry.work !== 'string' ||
+        entry.work.trim().length < 12
+      )
+        return false;
+      const quiz = testFor(course, day);
+      if (
+        !Array.isArray(entry.answers) ||
+        entry.answers.length !== quiz.length ||
+        !entry.answers.every(
+          (answer) => Number.isInteger(answer) && answer >= 0 && answer <= 2,
+        )
+      )
+        return false;
+      const score =
+        (gradeAnswers(quiz, entry.answers).filter(Boolean).length * 100) /
+        quiz.length;
+      return score >= (day === 30 ? 75 : 70);
+    })
+  );
 }
-function createRouter(send = sendEmail) {
+async function issueCertificate(r, c, req, name, now) {
+  r.cert = {
+    id: 'DH-ACA-' + crypto.randomBytes(16).toString('hex').toUpperCase(),
+    name: clean(name, 1, 150),
+    issued: now,
+  };
+  // Check that the exact template and the recipient's name are renderable before committing.
+  await renderAcademyCertificate(r.cert, c.name, applicationBaseUrl(req));
+}
+function createRouter({
+  issuanceEnabled = process.env.ACADEMY_AUTO_ISSUE === 'true',
+} = {}) {
   const router = express.Router();
   router.use((req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
@@ -94,22 +142,7 @@ function createRouter(send = sendEmail) {
   });
   router.get(
     '/verify/:id',
-    route(async (req, res) => {
-      const [row] = await query(
-        academyRows + " AND data->'cert'->>'id'=?",
-        req.params.id,
-      );
-      check(row, 'Credential not found', 404);
-      const { cert, status, course } = JSON.parse(row.record);
-      check(status === 'issued', 'This credential has been revoked.', 410);
-      const url = applicationBaseUrl(req) + '/academy/?verify=' + cert.id;
-      res.json({
-        ...cert,
-        url,
-        course: courseFor(course).name,
-        qr: await QR.toDataURL(url, { width: 320 }),
-      });
-    }),
+    route(async (req, res) => verifyAcademyCredential(req, res, req.params.id)),
   );
   router.use(
     requireAuth,
@@ -128,6 +161,69 @@ function createRouter(send = sendEmail) {
           error:
             'Only the verified Academy administrator can access this page.',
         }),
+  );
+  router.get(
+    '/credential/:id',
+    route(async (req, res) => {
+      const record = await read(req, isAdmin(req.user));
+      check(
+        record.status === 'issued' && record.cert,
+        'Certificate unavailable',
+        404,
+      );
+      const pdf = await renderAcademyCertificate(
+        record.cert,
+        courseFor(record.course).name,
+        applicationBaseUrl(req),
+      );
+      res
+        .type('pdf')
+        .set(
+          'Content-Disposition',
+          (req.query.download === '1' ? 'attachment' : 'inline') +
+            '; filename="Course Completion - ' +
+            record.cert.id +
+            '.pdf"',
+        )
+        .send(Buffer.from(pdf));
+    }),
+  );
+  router.post(
+    '/notices/:id/read',
+    route(async (req, res) => {
+      const record = await read(req);
+      check(
+        record.status === 'issued' && record.cert,
+        'Certificate unavailable',
+        404,
+      );
+      if (!record.cert.noticeRead) {
+        record.cert.noticeRead = true;
+        await update(record);
+      }
+      res.json({ ok: true });
+    }),
+  );
+  router.get(
+    '/notices',
+    route(async (req, res) => {
+      const rows = await query(
+        academyRows + " AND user_id=? AND data->>'status'='issued'",
+        String(req.user.id),
+      );
+      res.json(
+        rows
+          .map((row) => JSON.parse(row.record))
+          .filter((r) => r.cert && !r.cert.noticeRead)
+          .map((r) => ({
+            id: r.id,
+            revision: r.revision,
+            course: courseFor(r.course).name,
+            claim:
+              '/academy/?claim=' + encodeURIComponent(r.id) + '#certificates',
+          })),
+      );
+    }),
   );
   router.get(
     '/me',
@@ -245,8 +341,7 @@ function createRouter(send = sendEmail) {
       const now = Date.now();
       if (action === 'submit' || action === 'project') {
         check(
-          r.days.length === 30 &&
-            ['learning', 'corrections'].includes(r.status),
+          eligible(r, c) && ['learning', 'corrections'].includes(r.status),
           'Finish all lessons before submitting. A pending submission cannot be edited.',
           409,
         );
@@ -261,29 +356,17 @@ function createRouter(send = sendEmail) {
             ),
             'Use a full HTTPS GitHub, GitLab or Bitbucket repository link.',
           );
-          r.status = 'submitted';
+          r.status = issuanceEnabled ? 'issued' : 'submitted';
           r.history.push({ status: r.status, at: now, url, summary });
-          queue(
-            r,
-            owner,
-            'Dev Harbour Academy • ' + c.name + ' certificate application',
-            r.name +
-              ' (' +
-              r.email +
-              ') completed all 30 lessons and applied for a certificate with ' +
-              c.project +
-              '. Review their work at ' +
-              applicationBaseUrl(req) +
-              '/admin/academy/',
-          );
-          queue(
-            r,
-            r.email,
-            'Your ' + c.name + ' certificate application was received',
-            'Your certificate application is ready for review. Follow its status at ' +
-              applicationBaseUrl(req) +
-              '/academy/',
-          );
+          if (issuanceEnabled) {
+            await issueCertificate(
+              r,
+              c,
+              req,
+              req.user.full_name || req.user.username,
+              now,
+            );
+          }
         }
       } else {
         validDay(day);
@@ -343,7 +426,6 @@ function createRouter(send = sendEmail) {
       }
       r.updated = now;
       await update(r);
-      if (action === 'submit') await deliver(r, send);
       res.json(publicRecord(r));
     }),
   );
@@ -352,43 +434,53 @@ function createRouter(send = sendEmail) {
     route(async (req, res) => {
       const r = await read(req, true),
         { action } = req.body;
-      if (action !== 'retry') {
-        const transitions = {
-          submitted: ['reviewing', 'corrections', 'rejected', 'approved'],
-          reviewing: ['corrections', 'rejected', 'approved'],
-          issued: ['revoked'],
-        };
+
+      const transitions = {
+        submitted: [
+          'reviewing',
+          'corrections',
+          'rejected',
+          'approved',
+          'issue',
+        ],
+        reviewing: ['corrections', 'rejected', 'approved', 'issue'],
+        issued: ['revoked'],
+      };
+      check(
+        transitions[r.status]?.includes(action) && r.days.length === 30,
+        'Review status has changed.',
+        409,
+      );
+      const note = clean(
+        req.body.note || '',
+        ['corrections', 'rejected', 'revoked'].includes(action) ? 5 : 0,
+        2000,
+      );
+      r.updated = Date.now();
+      if (action === 'issue') {
+        const course = courseFor(r.course);
         check(
-          transitions[r.status]?.includes(action) && r.days.length === 30,
-          'Review status has changed.',
+          !r.cert &&
+            eligible(r, course) &&
+            r.project?.url &&
+            r.project?.summary &&
+            r.history.some(
+              (entry) =>
+                entry.status === 'submitted' &&
+                entry.url === r.project.url &&
+                entry.summary === r.project.summary,
+            ),
+          'The application does not meet certificate requirements.',
           409,
         );
-        const note = clean(
-          req.body.note || '',
-          ['corrections', 'rejected', 'revoked'].includes(action) ? 5 : 0,
-          2000,
-        );
-        r.updated = Date.now();
-        r.status = action;
-        r.history.push({ status: action, note, at: r.updated });
-        queue(
-          r,
-          r.email,
-          'Dev Harbour Academy • ' + courseFor(r.course).name + ' • ' + action,
-          'Your course status is now ' +
-            action +
-            '.\n' +
-            note +
-            '\nView details at ' +
-            applicationBaseUrl(req) +
-            '/academy/',
-        );
-        await update(r);
+        await issueCertificate(r, course, req, r.name, r.updated);
       }
-      await deliver(r, send);
+      r.status = action === 'issue' ? 'issued' : action;
+      r.history.push({ status: r.status, note, at: r.updated });
+      await update(r);
       res.json(publicRecord(r));
     }),
   );
   return router;
 }
-module.exports = { createRouter };
+module.exports = { createRouter, academyId, verifyAcademyCredential };
