@@ -70,24 +70,32 @@ test('Academy progression, isolation and review', async (t) => {
   };
   await api(path, work);
   r = (await api('me')).records[0];
-  assert.equal(r.draft.position, 250);
+  assert.equal(r.drafts[1].position, 250);
   await api(path, work, 409);
   user.id = 'other';
   await api('lesson/' + r.id + '/1', null, 404);
   user.id = 'student';
-  await api('lesson/' + r.id + '/2', null, 403);
+  await api('lesson/' + r.id + '/13');
+  r = await api(path, {
+    ...work,
+    revision: r.revision,
+    day: 13,
+    work: 'Independent draft',
+  });
+  assert.equal(r.drafts[13].work, 'Independent draft');
+  assert.equal(r.drafts[1].position, 250);
   const first = lesson(courses[0], 1);
   const wrong = (first.correct + 1) % 3;
   r = await api(path, { ...work, revision: r.revision, answers: [wrong] });
-  assert.deepEqual(r.draft.feedback, [false]);
+  assert.deepEqual(r.drafts[1].feedback, [false]);
   r = await api(path, {
     ...work,
     revision: r.revision,
     answers: [first.correct],
   });
-  assert.deepEqual(r.draft.feedback, [true]);
+  assert.deepEqual(r.drafts[1].feedback, [true]);
   assert.deepEqual(
-    r.draft.answerLog.map((a) => a.correct),
+    r.drafts[1].answerLog.map((a) => a.correct),
     [false, true],
   );
   assert.deepEqual((await api('lesson/' + r.id + '/1')).feedback, [true]);

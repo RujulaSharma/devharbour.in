@@ -509,3 +509,36 @@ li.answer-correct {
 li.answer-incorrect {
   color: #a52233;
 }
+.read {
+  padding: clamp(16px, 2.5vw, 32px);
+  line-height: 1.55;
+}
+.read h1 {
+  margin: 7px 0 12px;
+}
+.read h3 {
+  margin: 10px 0 6px;
+}
+.read pre {
+  margin: 8px 0;
+  padding: 12px;
+}
+.read details {
+  padding: 6px 0;
+}
+.read .question {
+  padding: 6px 12px;
+  margin: 8px 0;
+}
+.read label {
+  margin: 3px 0;
+}
+.read textarea {
+  min-height: 80px;
+}
+@media (min-width: 921px) {
+  .reader aside {
+    position: sticky;
+    top: 12px;
+  }
+}

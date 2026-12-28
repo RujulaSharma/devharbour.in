@@ -199,6 +199,7 @@ function createRouter(send = sendEmail) {
       404,
     );
     const r = JSON.parse(row.record);
+    r.drafts ??= { [r.days.length + 1]: r.draft || {} };
     if (req.method === 'POST')
       check(
         req.body.revision === r.revision,
@@ -207,10 +208,10 @@ function createRouter(send = sendEmail) {
       );
     return r;
   }
-  function validDay(r, day) {
+  function validDay(day) {
     check(
-      Number.isInteger(day) && day >= 1 && day <= r.days.length + 1,
-      'Complete the previous lesson to continue.',
+      Number.isInteger(day) && day >= 1 && day <= 30,
+      'Choose a lesson from 1 to 30.',
       403,
     );
   }
@@ -220,13 +221,13 @@ function createRouter(send = sendEmail) {
       const r = await read(req),
         day = Number(req.params.day),
         c = courseFor(r.course);
-      validDay(r, day);
+      validDay(day);
       const { correct, ...content } = lesson(c, day);
       res.json({
         ...content,
         feedback: gradeAnswers(
           testFor(c, day),
-          (r.days[day - 1] || r.draft).answers,
+          (r.days.find((item) => item.day === day) || r.drafts[day])?.answers,
         ),
         questions: testFor(c, day).map(({ question, options }) => ({
           question,
@@ -285,10 +286,10 @@ function createRouter(send = sendEmail) {
           );
         }
       } else {
-        validDay(r, day);
+        validDay(day);
         check(
           r.status === 'learning' &&
-            r.days.length + 1 === day &&
+            !r.days.some((item) => item.day === day) &&
             ['draft', 'complete'].includes(action),
         );
         const quiz = testFor(c, day);
@@ -298,9 +299,10 @@ function createRouter(send = sendEmail) {
             answers.every((a) => [-1, 0, 1, 2].includes(a)),
         );
         const feedback = gradeAnswers(quiz, answers);
-        const answerLog = r.draft.answerLog || [];
+        const previous = r.drafts[day] || {};
+        const answerLog = previous.answerLog || [];
         answers.forEach((answer, index) => {
-          if (answer === -1 || answer === r.draft.answers?.[index]) return;
+          if (answer === -1 || answer === previous.answers?.[index]) return;
           answerLog.push({
             at: now,
             question: quiz[index].question,
@@ -314,9 +316,9 @@ function createRouter(send = sendEmail) {
           feedback,
           answerLog,
           position: Math.max(0, Math.min(Number(position) || 0, 100000)),
-          attempts: r.draft.attempts || [],
+          attempts: previous.attempts || [],
         };
-        r.draft = draft;
+        r.drafts[day] = draft;
         if (action === 'complete') {
           check(!answers.includes(-1), 'Answer every question.');
           const score =
@@ -334,7 +336,8 @@ function createRouter(send = sendEmail) {
               day,
               title: lesson(c, day).title,
             });
-            r.draft = {};
+            delete r.drafts[day];
+            r.days.sort((a, b) => a.day - b.day);
           }
         }
       }

@@ -132,20 +132,29 @@ function sidebar(r, day) {
   const days = Array.from(
     { length: 30 },
     (_, i) =>
-      `<button class="${i + 1 === day ? 'primary' : i < r.days.length ? 'done' : ''}" data-action="day:${i + 1}" ${i > r.days.length ? 'disabled' : ''}>${i + 1}</button>`,
+      `<button class="${i + 1 === day ? 'primary' : r.days.some((item) => item.day === i + 1) ? 'done' : ''}" data-action="day:${i + 1}" aria-label="Lesson ${i + 1}" aria-current="${i + 1 === day ? 'step' : 'false'}">${i + 1}</button>`,
   ).join('');
   return `<aside class="panel"><a href="/academy/" class="link">← All courses</a><h3 style="margin-top:20px">${courseName(courseOf(r))}</h3>
  <progress value="${r.days.length}" max="30"></progress><small>${r.days.length}/30 complete</small><div class="days">${days}</div>
- ${r.days.length === 30 ? button('project', 'Certificate application →', true) : '<small>Work at your own pace. Save each lesson to open the next.</small>'}</aside>`;
+ ${r.days.length === 30 ? button('project', 'Certificate application →', true) : '<small>Choose any lesson. Your work saves separately for each one.</small>'}</aside>`;
 }
 async function reader(day) {
   const r = active;
-  const available = Math.min(30, r.days.length + 1);
+  const available =
+    Array.from({ length: 30 }, (_, i) => i + 1).find(
+      (n) => !r.days.some((item) => item.day === n),
+    ) || 30;
   if (!day && r.days.length === 30) return project();
   day = day || available;
   const lesson = await api('lesson/' + r.id + '/' + day);
-  const done = r.days[day - 1],
-    draft = done || r.draft;
+  const done = r.days.find((item) => item.day === day),
+    draft =
+      done ||
+      (r.drafts
+        ? r.drafts[day] || {}
+        : day === r.days.length + 1
+          ? r.draft
+          : {});
   const quiz = lesson.questions
     .map(
       (q, i) =>
@@ -160,11 +169,11 @@ async function reader(day) {
  <div class="row"><h3>Worked example</h3>${button('copy', 'Copy code')}</div><pre id="code">${escapeText(lesson.example)}</pre>`
      : `<h3>${lesson.project}</h3><p>${lesson.brief}</p>`
  }
- <h3>Walk through it</h3><p>${escapeText(lesson.walkthrough)}</p>
- <form id="lesson" data-day="${day}"><h3>Practice task</h3><label for="work">${escapeText(lesson.task)}</label>
+ <details><summary>Walk through the example</summary><p>${escapeText(lesson.walkthrough)}</p></details>
+ <form id="lesson" data-day="${day}"><h3>${day === 30 ? 'Final assessment · 75% to pass' : 'Knowledge check'}</h3>${quiz}<details ${done ? '' : 'open'}><summary>Practice task</summary><label for="work">${escapeText(lesson.task)}</label>
  <textarea id="work" maxlength="8000" ${done ? 'readonly' : ''} placeholder="Write your solution or paste your code here…">${escapeText(draft.work)}</textarea>
- <h3>${day === 30 ? 'Final assessment · 75% to pass' : 'Knowledge check'}</h3>${quiz}
- ${done ? (day < available ? button('day:' + (day + 1), 'Next lesson →', true) : '') : button('complete', 'Save & continue · Lesson ' + day, true)}
+ </details>
+ ${done ? (day < 30 ? button('day:' + (day + 1), 'Next lesson →', true) : '') : button('complete', 'Save & continue · Lesson ' + day, true)}
  </form></article></div>`;
   scrollTo(0, done ? 0 : draft.position || 0);
   showAnswerFeedback(lesson.feedback);
@@ -258,7 +267,10 @@ function save(action) {
         );
         if (current.every((value, index) => value === body.answers[index])) {
           showAnswerFeedback(
-            (result.days[body.day - 1] || result.draft).feedback,
+            (
+              result.days.find((item) => item.day === body.day) ||
+              result.drafts[body.day]
+            )?.feedback,
           );
         }
       }
@@ -338,7 +350,23 @@ function detail(r) {
  ${review ? button('review:corrections', 'Request corrections') + button('review:rejected', 'Reject') + button('review:approved', 'Approve work', true) : ''}
  ${certificateLink(r)}${r.status === 'issued' ? button('review:revoked', 'Revoke') : ''}
  ${r.pending ? button('review:retry', 'Retry pending email') : ''}</div></section>
- <section class="panel"><h2>Lesson work and answer history</h2>${r.draft.answerLog?.length ? `<details><summary>Current lesson · ${r.days.length + 1}</summary><ul>${answerLog(r.draft.answerLog)}</ul></details>` : ''}${r.days.map((d) => `<details><summary>Lesson ${d.day} · ${d.title} · ${d.score}%</summary><small>${date(d.at)} · Scores by attempt: ${d.attempts.map((a) => a.score + '%').join(', ')}</small><pre>${escapeText(d.work)}</pre><ul>${answerLog(d.answerLog)}</ul></details>`).join('')}</section>`;
+ <section class="panel"><h2>Lesson work and answer history</h2>${Object.entries(
+   r.drafts || { [r.days.length + 1]: r.draft },
+ )
+   .filter(([, d]) => d?.answerLog?.length || d?.work)
+   .map(
+     ([n, d]) =>
+       '<details><summary>Lesson ' +
+       n +
+       ' · draft</summary><pre>' +
+       escapeText(d.work) +
+       '</pre><ul>' +
+       answerLog(d.answerLog) +
+       '</ul></details>',
+   )
+   .join(
+     '',
+   )}${r.days.map((d) => `<details><summary>Lesson ${d.day} · ${d.title} · ${d.score}%</summary><small>${date(d.at)} · Scores by attempt: ${d.attempts.map((a) => a.score + '%').join(', ')}</small><pre>${escapeText(d.work)}</pre><ul>${answerLog(d.answerLog)}</ul></details>`).join('')}</section>`;
   scrollTo(0, 0);
 }
 function exportCsv() {
@@ -402,15 +430,15 @@ screenRoot.addEventListener('click', async (e) => {
     if (action === 'complete') {
       const day = Number(el('lesson').dataset.day);
       await save('complete');
-      if (active.days.length < day)
+      if (!active.days.some((item) => item.day === day))
         notify(
           'Review your answers and try again. Score ' +
-            active.draft.attempts.at(-1).score +
+            active.drafts[day].attempts.at(-1).score +
             '%',
         );
-      else if (day === 30) project();
+      else if (active.days.length === 30) project();
       else {
-        await reader();
+        await reader(day < 30 ? day + 1 : undefined);
         notify('Lesson ' + day + ' saved');
       }
     }
