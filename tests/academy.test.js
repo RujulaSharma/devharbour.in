@@ -117,12 +117,10 @@ test('Academy progression, isolation and review', async (t) => {
   user = student;
   r = await api(path, { ...submit, revision: r.revision });
   user = reviewer;
-  r = await api(review, { revision: r.revision, action: 'issued' });
-  assert.equal((await api('verify/' + r.cert.id)).course, 'Python');
-  await api(review, {
-    revision: r.revision,
-    action: 'revoked',
-    note: 'Revocation test',
-  });
-  await api('verify/' + r.cert.id, null, 410);
+  await api(review, { revision: r.revision, action: 'issued' }, 409);
+  r = await api(review, { revision: r.revision, action: 'approved' });
+  assert.equal(r.status, 'approved');
+  assert.equal(r.cert, undefined);
+  await api(review, { revision: r.revision, action: 'issued' }, 409);
+  assert.equal(db.prepare('SELECT certificate FROM academy_records').get().certificate, null);
 });

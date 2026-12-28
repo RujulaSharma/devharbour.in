@@ -350,8 +350,8 @@ function createRouter(send = sendEmail) {
         { action } = req.body;
       if (action !== 'retry') {
         const transitions = {
-          submitted: ['reviewing', 'corrections', 'rejected', 'issued'],
-          reviewing: ['corrections', 'rejected', 'issued'],
+          submitted: ['reviewing', 'corrections', 'rejected', 'approved'],
+          reviewing: ['corrections', 'rejected', 'approved'],
           issued: ['revoked'],
         };
         check(
@@ -367,12 +367,6 @@ function createRouter(send = sendEmail) {
         r.updated = Date.now();
         r.status = action;
         r.history.push({ status: action, note, at: r.updated });
-        if (action === 'issued')
-          r.cert = {
-            id: 'DH-' + crypto.randomUUID(),
-            name: r.name,
-            issued: r.updated,
-          };
         queue(
           r,
           r.email,

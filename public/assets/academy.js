@@ -98,9 +98,9 @@ function catalog() {
   const current = records.find(
     (r) => r.status === 'learning' && r.days.length < 30,
   );
-  screenRoot.innerHTML = `<section class="hero">${art}<div class="tag">Dev Harbour / Academy</div>
+  screenRoot.innerHTML = `<section class="hero">${art}<div class="tag">Dev Harbour / Student Academy</div>
  <h1>30 days of <em>code.</em></h1>
- <p>Read a lesson, solve a problem and build a project you can share. Earn a certificate after review.</p>
+ <p>Read a lesson, solve a problem and build a project you can share. Submit your project for feedback.</p>
  ${current ? button('open:' + current.course, 'Continue ' + courseOf(current).name + ' →', true) : '<a class="btn primary" href="#courses">Browse courses ↓</a>'}</section>
  <div class="row" id="courses"><h2>${certs ? 'My certificates' : 'Language courses'}</h2><input id="search" type="search" placeholder="Search courses" aria-label="Search courses"></div><div class="grid" id="cards"></div>`;
   function filter() {
@@ -121,7 +121,7 @@ function catalog() {
         .join('') ||
       '<p>' +
         (certs
-          ? 'Certificates appear here after approval.'
+          ? 'Certificate issuance is currently paused.'
           : 'No courses match your search.') +
         '</p>';
   }
@@ -262,11 +262,11 @@ function adminList() {
       records.filter((r) => ['submitted', 'reviewing'].includes(r.status))
         .length,
     ],
-    ['Issued', records.filter((r) => r.status === 'issued').length],
+    ['Approved', records.filter((r) => r.status === 'approved').length],
   ];
-  screenRoot.innerHTML = `<div class="tag">Academy / Administration</div><h1>Student progress</h1>
+  screenRoot.innerHTML = `<div class="tag">Academy / Administration</div><h1>Student progress</h1><p>Approval records your review. Certificate issuance is paused.</p>
  <div class="stats">${counts.map(([title, count]) => '<div>' + title + '<strong>' + count + '</strong></div>').join('')}</div>
- <div class="row"><input type="search" id="search" placeholder="Name, email or course" aria-label="Search students"><select id="filter" aria-label="Status"><option value="">All statuses</option>${['learning', 'submitted', 'reviewing', 'corrections', 'issued', 'rejected', 'revoked'].map((s) => '<option>' + s + '</option>').join('')}</select>${button('export', 'Export CSV')}</div><div id="list"></div>`;
+ <div class="row"><input type="search" id="search" placeholder="Name, email or course" aria-label="Search students"><select id="filter" aria-label="Status"><option value="">All statuses</option>${['learning', 'submitted', 'reviewing', 'corrections', 'approved', 'issued', 'rejected', 'revoked'].map((s) => '<option>' + s + '</option>').join('')}</select>${button('export', 'Export CSV')}</div><div id="list"></div>`;
   function filter() {
     el('list').innerHTML =
       records
@@ -294,7 +294,7 @@ function detail(r) {
  <p>${escapeText(r.email)} · Enrolled ${date(r.start)} · ${r.days.length}/30 complete</p>${history(r)}
  ${review || r.status === 'issued' ? '<label>Review feedback<textarea id="note" maxlength="2000"></textarea></label>' : ''}
  <div class="actions">${r.status === 'submitted' ? button('review:reviewing', 'Start review') : ''}
- ${review ? button('review:corrections', 'Request corrections') + button('review:rejected', 'Reject') + button('review:issued', 'Approve & issue certificate', true) : ''}
+ ${review ? button('review:corrections', 'Request corrections') + button('review:rejected', 'Reject') + button('review:approved', 'Approve work', true) : ''}
  ${certificateLink(r)}${r.status === 'issued' ? button('review:revoked', 'Revoke') : ''}
  ${r.pending ? button('review:retry', 'Retry pending email') : ''}</div></section>
  <section class="panel"><h2>Daily work</h2>${r.days.map((d) => `<details><summary>Day ${d.day} · ${d.title} · ${d.score}%</summary><small>${date(d.at)} · Scores by attempt: ${d.attempts.map((a) => a.score + '%').join(', ')}</small><pre>${escapeText(d.work)}</pre></details>`).join('')}</section>`;
@@ -381,7 +381,7 @@ screenRoot.addEventListener('click', async (e) => {
     if (action === 'detail') detail(records.find((r) => r.id === arg));
     if (action === 'review') {
       if (
-        ['issued', 'revoked', 'rejected'].includes(arg) &&
+        ['approved', 'revoked', 'rejected'].includes(arg) &&
         !confirm('Confirm ' + arg + ' status for ' + active.name + '?')
       )
         return;
@@ -414,7 +414,7 @@ async function init() {
   user = await api('me');
   courses = user.courses;
   el('navigation').innerHTML =
-    '<a href="/home">Dashboard</a><a href="/academy/">Academy</a><a href="/academy/#certificates">My certificates</a>' +
+    '<a href="/home">Dashboard</a><a href="/academy/">Student Academy</a>' +
     (user.admin ? '<a href="/admin/academy/">Admin portal</a>' : '');
   records = admin ? await api('admin') : user.records;
   if (admin) adminList();
@@ -425,7 +425,7 @@ addEventListener('hashchange', () => {
 });
 init().catch((e) => {
   screenRoot.innerHTML =
-    '<section class="panel"><h2>Dev Harbour Academy</h2><p>' +
+    '<section class="panel"><h2>Student Academy</h2><p>' +
     escapeText(e.message) +
     '</p><a class="btn primary" href="/learn">Return to Dev Harbour to sign in</a></section>';
 });

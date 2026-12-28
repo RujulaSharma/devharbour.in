@@ -4506,7 +4506,7 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
     <summary>Learn</summary>
     <ul class="nav-dropdown-links">
       <li class="nav-dropdown-heading" aria-hidden="true">Develop your skills</li>
-      <li><a href="/academy/"><span class="nav-option-title">Academy</span><span class="nav-option-description">30-day language courses and certificates.</span></a></li>
+      <li><a href="/academy/"><span class="nav-option-title">Student Academy</span><span class="nav-option-description">Read, practise and submit a project in 30 days.</span></a></li>
       <li><a href="/learn#pg" data-page="learn"><span class="nav-option-title">Courses</span><span class="nav-option-description">Browse the developer course catalog.</span></a></li>
       <li><a href="/learn#pg" data-page="learn"><span class="nav-option-title">Developer Roadmaps</span><span class="nav-option-description">Explore roadmaps in the engineering tracks.</span></a></li>
       <li><a href="/learn" data-page="learn"><span class="nav-option-title">Learning Paths</span><span class="nav-option-description">Follow structured beginner-to-advanced tracks.</span></a></li>
@@ -5038,7 +5038,7 @@ document.addEventListener('visibilitychange',sync);
 <div class="g" id="dh-home-goals-widget" hidden style="margin-top:20px;"></div></section>
 
 <section class="view" id="v-learn">
-<a class="bt" href="/academy/">Academy · 30-day language courses →</a>
+<a class="bt" href="/academy/">Student Academy · 30-day language courses →</a>
   <div class="dh-learn-hero">
     <div class="dh-learn-badge">
       <svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -5745,7 +5745,6 @@ document.addEventListener('visibilitychange',sync);
 
 <!-- CERTIFICATE CLAIM & VERIFICATION VIEW -->
 <section class="view" id="v-my-certificate">
-<a class="bt" href="/academy/#certificates">Academy certificates →</a>
 <nav id="tatva-certificate-switcher" class="tatva-certificate-switcher" aria-label="Certificate type"><button type="button" data-certificate-event="ranking">TATVA Rank</button><button type="button" data-certificate-event="participation">TATVA Participation</button><button type="button" data-certificate-event="innovative-india">Innovative India</button></nav>
 <div class="dh-ii" id="tatva-ranking-window" hidden>
 <header class="dh-ii-header"><p class="dh-ii-event">TATVA ’26</p><h2>My Certificate</h2></header>
@@ -6261,7 +6260,7 @@ const V=[['home','Dashboard','M3 11l9-8 9 8M5 10v10h14V10'],['learn','Learn','M4
 const [dashboardButton, ...navButtons] = V.map(([view, label, icon]) =>
   `<button class="nv" data-v="${view}">${I(icon)}<span class="sidebar-label">${label}</span></button>`
 );
-navButtons.splice(1,0,'<a class="nv" href="/academy/" aria-label="Academy">'+I('M2 9l10-5 10 5-10 5zM6 11v6l6 3 6-3v-6')+'<span class="sidebar-label">Academy</span></a>');
+navButtons.splice(1,0,'<a class="nv" href="/academy/" aria-label="Student Academy">'+I('M2 9l10-5 10 5-10 5zM6 11v6l6 3 6-3v-6')+'<span class="sidebar-label">Student Academy</span></a>');
 $('nav').innerHTML = navButtons.join('');
 $('sidebar-toggle').insertAdjacentHTML('beforebegin', dashboardButton);
 
