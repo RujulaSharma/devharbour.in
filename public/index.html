@@ -4092,11 +4092,6 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 <style id="dh-winner-cards">
 /* ===== Hero winner cards (added layer) ===== */
 .dhw{position:absolute;inset:0;pointer-events:none;--u:min(1vw,1.9vh)}
-.dhw-hint{position:absolute;z-index:8;top:clamp(12px,2.4vw,32px);left:clamp(12px,3.2vw,48px);display:grid;gap:6px;padding:10px 13px;color:#30234d;background:#fff;border:1px solid #ddd1f2;border-radius:12px;box-shadow:0 8px 22px #59428e20;font-size:clamp(11px,1.05vw,15px);line-height:1.25}
-.dhw-hint p{margin:0;font-weight:800}
-.dhw-hint code{display:block;padding:3px 6px;border-radius:4px;background:#f5f0fc;color:#4e367e;font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.16em;font-variant-numeric:tabular-nums;animation:dhw-binary-reveal .72s steps(8,end) .18s both}
-.dhw-hint code+code{animation-delay:.98s}
-@keyframes dhw-binary-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .dhw-track{position:absolute;left:0;top:0;z-index:1;overflow:visible;filter:drop-shadow(0 0 calc(var(--u)*.7) rgba(168,148,240,.5));animation:wi 1.4s .9s var(--e) backwards}
 .dhw-g{position:absolute;left:0;top:0;width:0;height:0;--rz:0deg;--ry:0deg;--rx:9deg;animation:wi 1.4s .9s var(--e) backwards}
 .dhw-ring{position:absolute;left:calc(var(--u)*-16.875);top:calc(var(--u)*-10.625);width:calc(var(--u)*33.75);height:calc(var(--u)*21.25);overflow:visible;filter:drop-shadow(0 0 calc(var(--u)*.6) rgba(168,148,240,.45))}
@@ -4125,13 +4120,6 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 .dhw-gd{--award-position:0%}
 .dhw-s{--award-position:50%}
 .dhw-b{--award-position:100%}
-.dhw-hint p{display:flex;align-items:center;gap:7px;letter-spacing:.07em}
-.dhw-hint p::before{content:"";width:6px;height:6px;background:#7656c6;border-radius:50%;box-shadow:0 0 8px #9e84f5}
-.dhw-hint code{position:relative;overflow:hidden;background:linear-gradient(#f8f5ff,#eee6fb);box-shadow:inset 0 0 0 1px #ded2f4}
-.dhw-hint code::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:#a181f4;box-shadow:0 0 10px 4px #a181f480;animation:dhw-hint-scan .72s linear .18s both}
-.dhw-hint code+code::after{animation-delay:.98s}
-@keyframes dhw-hint-scan{from{left:0;opacity:1}90%{opacity:1}to{left:100%;opacity:0}}
-@media(prefers-reduced-motion:reduce){.dhw-hint code::after{display:none}}
 .dhw-rank{position:relative;z-index:1;margin-bottom:.43em;color:#251d38;background:#fffc;border-radius:50%;width:1.35em;line-height:1.35;text-align:center;font-size:clamp(10px,calc(var(--u)*1.25),18px);font-weight:800}
 .dhw-s .dhw-nm,.dhw-b .dhw-nm{color:#2c2754}
 .dhw-gd .dhw-card{background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(250,244,236,.74) 55%,rgba(244,232,212,.8));box-shadow:0 0 0 calc(var(--u)*.42) rgba(255,255,255,.38),0 calc(var(--u)*1.8) calc(var(--u)*3.2) calc(var(--u)*-.8) rgba(214,168,70,.5),inset 0 2px 3px #fff,inset 0 calc(var(--u)*-.7) calc(var(--u)*1.2) rgba(226,190,120,.3)}
@@ -4596,11 +4584,7 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
 <div id="intro"><div class="spb" id="spb"></div><div class="hz" id="hz"><div class="xf">
 
 <svg class="xc" viewBox="0 0 150 90" aria-hidden="true"><path d="M0 0Q6 40 50 45Q6 50 0 90Z" opacity=".55"/><path d="M50 0Q56 40 100 45Q56 50 50 90Z" opacity=".75"/><path d="M100 0Q106 40 150 45Q106 50 100 90Z"/></svg>
-<div class="xst"><div class="xt" id="xt"><div class="xg"><div class="xfog"></div><div class="xrg"></div><div class="xrg b"></div><img class="xk" id="xk" alt="" aria-hidden="true"><img class="xi" id="xi" src="/assets/devharbour-hero.webp" alt="Floating figure"></div><div class="xsh"></div></div></div><div class="dhw" id="dhw" role="region" aria-label="Featured projects"><aside class="dhw-hint" aria-labelledby="dhw-hint-title">
-  <p id="dhw-hint-title">Hint002</p>
-  <code>01000101</code>
-  <code>01000011</code>
-</aside><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<div class="xst"><div class="xt" id="xt"><div class="xg"><div class="xfog"></div><div class="xrg"></div><div class="xrg b"></div><img class="xk" id="xk" alt="" aria-hidden="true"><img class="xi" id="xi" src="/assets/devharbour-hero.webp" alt="Floating figure"></div><div class="xsh"></div></div></div><div class="dhw" id="dhw" role="region" aria-label="Featured projects"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dhGg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a6a10"/><stop offset=".26" stop-color="#f6d56a"/><stop offset=".48" stop-color="#fff4bd"/><stop offset=".74" stop-color="#e2ac2c"/><stop offset="1" stop-color="#946410"/></linearGradient>
 <linearGradient id="dhGs" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#767b8c"/><stop offset=".26" stop-color="#d9dce6"/><stop offset=".48" stop-color="#ffffff"/><stop offset=".74" stop-color="#aeb2c1"/><stop offset="1" stop-color="#6c7084"/></linearGradient>
 <linearGradient id="dhGb" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8d5845"/><stop offset=".26" stop-color="#e6b39e"/><stop offset=".48" stop-color="#fcdccb"/><stop offset=".74" stop-color="#c58a72"/><stop offset="1" stop-color="#7f4b3a"/></linearGradient>
