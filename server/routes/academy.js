@@ -35,20 +35,22 @@ function clean(s, min = 0, max = 8000) {
   );
   return s.trim();
 }
-function unlocked(start, now) {
-  const date = (t) => Math.floor((t + 19800000) / 86400000);
-  return Math.min(30, 1 + date(now) - date(start));
-}
 const courseFor = (id) => courses.find((c) => c.id === id);
 const publicRecord = (r) => ({
   ...r,
-  available: unlocked(r.start, Date.now()),
   pending: r.mail.length,
   mail: undefined,
 });
 function testFor(c, day) {
   const numbers = day === 30 ? [4, 9, 13, 15, 21, 23, 25, 27, 29, 30] : [day];
   return numbers.map((n) => lesson(c, n));
+}
+function gradeAnswers(quiz, answers = []) {
+  return quiz.map((question, index) =>
+    answers[index] == null || answers[index] === -1
+      ? null
+      : answers[index] === question.correct,
+  );
 }
 function route(fn) {
   return (req, res, next) =>
@@ -207,10 +209,8 @@ function createRouter(send = sendEmail) {
   }
   function validDay(r, day) {
     check(
-      Number.isInteger(day) &&
-        day >= 1 &&
-        day <= Math.min(r.days.length + 1, unlocked(r.start, Date.now())),
-      'Complete the previous lesson or wait for the next day.',
+      Number.isInteger(day) && day >= 1 && day <= r.days.length + 1,
+      'Complete the previous lesson to continue.',
       403,
     );
   }
@@ -224,6 +224,10 @@ function createRouter(send = sendEmail) {
       const { correct, ...content } = lesson(c, day);
       res.json({
         ...content,
+        feedback: gradeAnswers(
+          testFor(c, day),
+          (r.days[day - 1] || r.draft).answers,
+        ),
         questions: testFor(c, day).map(({ question, options }) => ({
           question,
           options,
@@ -261,11 +265,11 @@ function createRouter(send = sendEmail) {
           queue(
             r,
             owner,
-            'Dev Harbour Academy • ' + c.name + ' project submitted',
+            'Dev Harbour Academy • ' + c.name + ' certificate application',
             r.name +
               ' (' +
               r.email +
-              ') completed 30 days and submitted ' +
+              ') completed all 30 lessons and applied for a certificate with ' +
               c.project +
               '. Review their work at ' +
               applicationBaseUrl(req) +
@@ -274,8 +278,8 @@ function createRouter(send = sendEmail) {
           queue(
             r,
             r.email,
-            'Your ' + c.name + ' submission was received',
-            'Your project is ready for review. Follow its status at ' +
+            'Your ' + c.name + ' certificate application was received',
+            'Your certificate application is ready for review. Follow its status at ' +
               applicationBaseUrl(req) +
               '/academy/',
           );
@@ -293,9 +297,22 @@ function createRouter(send = sendEmail) {
             answers.length === quiz.length &&
             answers.every((a) => [-1, 0, 1, 2].includes(a)),
         );
+        const feedback = gradeAnswers(quiz, answers);
+        const answerLog = r.draft.answerLog || [];
+        answers.forEach((answer, index) => {
+          if (answer === -1 || answer === r.draft.answers?.[index]) return;
+          answerLog.push({
+            at: now,
+            question: quiz[index].question,
+            answer: quiz[index].options[answer],
+            correct: feedback[index],
+          });
+        });
         const draft = {
           work: clean(work, action === 'complete' ? 12 : 0),
           answers,
+          feedback,
+          answerLog,
           position: Math.max(0, Math.min(Number(position) || 0, 100000)),
           attempts: r.draft.attempts || [],
         };
@@ -371,4 +388,4 @@ function createRouter(send = sendEmail) {
   );
   return router;
 }
-module.exports = { createRouter, unlocked };
+module.exports = { createRouter };

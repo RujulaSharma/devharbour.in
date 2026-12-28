@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 process.env.NODE_ENV = 'test';
 process.env.DB_PATH = ':memory:';
 const express = require('express');
-const { createRouter, unlocked } = require('../server/routes/academy');
+const { createRouter } = require('../server/routes/academy');
 const { courses, lesson } = require('../server/academy-reader');
 const db = require('../server/db').db;
 test('Academy progression, isolation and review', async (t) => {
@@ -49,10 +49,6 @@ test('Academy progression, isolation and review', async (t) => {
     assert.equal(c.examples.length, 20);
     for (let day = 1; day <= 30; day++) assert.ok(lesson(c, day).task);
   }
-  assert.equal(
-    unlocked(Date.parse('2026-12-09T18:29Z'), Date.parse('2026-12-09T18:30Z')),
-    2,
-  );
   await api('admin', null, 403);
   await api('enroll/python', {});
   await api('enroll/python', {});
@@ -79,6 +75,22 @@ test('Academy progression, isolation and review', async (t) => {
   user.id = 'other';
   await api('lesson/' + r.id + '/1', null, 404);
   user.id = 'student';
+  await api('lesson/' + r.id + '/2', null, 403);
+  const first = lesson(courses[0], 1);
+  const wrong = (first.correct + 1) % 3;
+  r = await api(path, { ...work, revision: r.revision, answers: [wrong] });
+  assert.deepEqual(r.draft.feedback, [false]);
+  r = await api(path, {
+    ...work,
+    revision: r.revision,
+    answers: [first.correct],
+  });
+  assert.deepEqual(r.draft.feedback, [true]);
+  assert.deepEqual(
+    r.draft.answerLog.map((a) => a.correct),
+    [false, true],
+  );
+  assert.deepEqual((await api('lesson/' + r.id + '/1')).feedback, [true]);
   const all = Array.from({ length: 30 }, (_, i) => lesson(courses[0], i + 1));
   for (let day = 1; day <= 30; day++) {
     const data = await api('lesson/' + r.id + '/' + day);
@@ -92,21 +104,7 @@ test('Academy progression, isolation and review', async (t) => {
       day,
       answers,
     });
-    if (day === 1) {
-      await api('lesson/' + r.id + '/2', null, 403);
-      const stored = JSON.parse(
-        db
-          .prepare(
-            "SELECT data AS record FROM profile_entries WHERE kind='academy-course'",
-          )
-          .get().record,
-      );
-      stored.start -= 31 * 86400000;
-      db.prepare('UPDATE profile_entries SET data=? WHERE user_id=?').run(
-        JSON.stringify(stored),
-        'student',
-      );
-    }
+    if (day === 1) await api('lesson/' + r.id + '/2');
   }
   const submit = {
     revision: r.revision,
@@ -118,11 +116,16 @@ test('Academy progression, isolation and review', async (t) => {
   await api(path, submit, 409);
   assert.equal(inbox.length, 2);
   assert.equal(inbox[0].to, 'parthvijaygidde@gmail.com');
+  assert.match(inbox[0].subject, /certificate application/);
   const reviewer = { id: 'admin', email: inbox[0].to, emailVerified: true };
   const student = user;
   const review = 'admin/' + r.id;
   await api(review, { revision: r.revision, action: 'issued' }, 403);
   user = reviewer;
+  assert.deepEqual(
+    (await api('admin'))[0].days[0].answerLog.map((a) => a.correct),
+    [false, true],
+  );
   r = await api(review, {
     revision: r.revision,
     action: 'corrections',

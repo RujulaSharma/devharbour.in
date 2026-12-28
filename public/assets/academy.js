@@ -114,7 +114,7 @@ function catalog() {
           )
             return '';
           return `<article class="tile"><div class="row"><span class="symbol">${icons[c.id]}</span><span class="pill">${r ? r.status : '30 lessons'}</span></div><h3>${courseName(c)}</h3><p>${c.brief}</p>
- <small>${r ? r.days.length + ' of 30 days complete' : 'Final project · ' + c.project}</small>
+ <small>${r ? r.days.length + ' of 30 lessons complete' : 'Final project · ' + c.project}</small>
  ${r ? '<progress max="30" value="' + r.days.length + '"></progress>' : ''}
  ${certificateLink(r || {}) || button((r ? 'open:' : 'join:') + c.id, r ? 'Open course →' : 'Enrol →', !!r)}</article>`;
         })
@@ -132,15 +132,15 @@ function sidebar(r, day) {
   const days = Array.from(
     { length: 30 },
     (_, i) =>
-      `<button class="${i + 1 === day ? 'primary' : i < r.days.length ? 'done' : ''}" data-action="day:${i + 1}" ${i >= r.available || i > r.days.length ? 'disabled' : ''}>${i + 1}</button>`,
+      `<button class="${i + 1 === day ? 'primary' : i < r.days.length ? 'done' : ''}" data-action="day:${i + 1}" ${i > r.days.length ? 'disabled' : ''}>${i + 1}</button>`,
   ).join('');
   return `<aside class="panel"><a href="/academy/" class="link">← All courses</a><h3 style="margin-top:20px">${courseName(courseOf(r))}</h3>
  <progress value="${r.days.length}" max="30"></progress><small>${r.days.length}/30 complete</small><div class="days">${days}</div>
- ${r.days.length === 30 ? button('project', 'Final project →', true) : '<small>One lesson opens each day at midnight IST. Finish earlier days to continue.</small>'}</aside>`;
+ ${r.days.length === 30 ? button('project', 'Certificate application →', true) : '<small>Work at your own pace. Save each lesson to open the next.</small>'}</aside>`;
 }
 async function reader(day) {
   const r = active;
-  const available = Math.min(r.available, r.days.length + 1);
+  const available = Math.min(30, r.days.length + 1);
   if (!day && r.days.length === 30) return project();
   day = day || available;
   const lesson = await api('lesson/' + r.id + '/' + day);
@@ -149,10 +149,10 @@ async function reader(day) {
   const quiz = lesson.questions
     .map(
       (q, i) =>
-        `<fieldset class="question"><legend>${escapeText(q.question)}</legend>${q.options.map((answer, j) => `<label><input type="radio" name="q${i}" value="${j}" ${draft.answers?.[i] === j ? 'checked' : ''} ${done ? 'disabled' : ''}> ${escapeText(answer)}</label>`).join('')}</fieldset>`,
+        `<fieldset class="question"><legend>${escapeText(q.question)}</legend>${q.options.map((answer, j) => `<label><input type="radio" name="q${i}" value="${j}" ${draft.answers?.[i] === j ? 'checked' : ''} ${done ? 'disabled' : ''}> ${escapeText(answer)}</label>`).join('')}<small class="answer-result" role="status"></small></fieldset>`,
     )
     .join('');
-  screenRoot.innerHTML = `<div class="reader">${sidebar(r, day)}<article class="panel read"><div class="row"><span class="tag">Day ${day} / 30 · ${courseOf(r).name}</span><small id="saved">${done ? 'Completed · ' + done.score + '%' : 'Your progress saves automatically'}</small></div>
+  screenRoot.innerHTML = `<div class="reader">${sidebar(r, day)}<article class="panel read"><div class="row"><span class="tag">Lesson ${day} / 30 · ${courseOf(r).name}</span><small id="saved">${done ? 'Completed · ' + done.score + '%' : 'Your progress saves automatically'}</small></div>
  <h1>${lesson.title}</h1><p>${escapeText(lesson.reading)}</p>
  ${
    lesson.example
@@ -164,10 +164,21 @@ async function reader(day) {
  <form id="lesson" data-day="${day}"><h3>Practice task</h3><label for="work">${escapeText(lesson.task)}</label>
  <textarea id="work" maxlength="8000" ${done ? 'readonly' : ''} placeholder="Write your solution or paste your code here…">${escapeText(draft.work)}</textarea>
  <h3>${day === 30 ? 'Final assessment · 75% to pass' : 'Knowledge check'}</h3>${quiz}
- ${done ? (day < available ? button('day:' + (day + 1), 'Next lesson →', true) : day < 30 ? '<p>Next lesson opens at midnight IST.</p>' : '') : button('complete', 'Complete day ' + day, true)}
+ ${done ? (day < available ? button('day:' + (day + 1), 'Next lesson →', true) : '') : button('complete', 'Save & continue · Lesson ' + day, true)}
  </form></article></div>`;
   scrollTo(0, done ? 0 : draft.position || 0);
-  if (!done) el('lesson').oninput = schedule;
+  showAnswerFeedback(lesson.feedback);
+  if (!done) {
+    el('lesson').oninput = (event) => {
+      if (event.target.type === 'radio') {
+        dirty = true;
+        const field = event.target.closest('fieldset');
+        field.classList.remove('answer-correct', 'answer-incorrect');
+        field.querySelector('.answer-result').textContent = 'Checking…';
+        save().catch((error) => notify(error.message));
+      } else schedule();
+    };
+  }
 }
 function history(r) {
   return r.history
@@ -189,11 +200,23 @@ function project() {
      ? `<form id="project"><label>Repository URL<input id="url" type="url" maxlength="1000" placeholder="https://github.com/username/project" value="${escapeText(r.project?.url)}"></label>
  <small>Use GitHub, GitLab or Bitbucket. Give the reviewer read access.</small>
  <label>How to run and test your project<textarea maxlength="4000" id="summary">${escapeText(r.project?.summary)}</textarea></label>
- ${button('submit', 'Submit for review', true)} <small id="saved"></small></form>`
+ ${button('submit', 'Apply for certificate', true)} <small id="saved"></small></form>`
      : ''
  }</section></div>`;
   if (el('project')) el('project').oninput = schedule;
   scrollTo(0, 0);
+}
+function showAnswerFeedback(feedback = []) {
+  el('lesson')
+    ?.querySelectorAll('fieldset')
+    .forEach((field, index) => {
+      const result = field.querySelector('.answer-result');
+      const correct = feedback[index];
+      field.classList.toggle('answer-correct', correct === true);
+      field.classList.toggle('answer-incorrect', correct === false);
+      result.textContent =
+        correct == null ? '' : correct ? 'Correct' : 'Incorrect';
+    });
 }
 function schedule() {
   dirty = true;
@@ -229,6 +252,16 @@ function save(action) {
         revision: r.revision,
       });
       Object.assign(r, result);
+      if (el('lesson') === form && form && !dirty) {
+        const current = Array.from(form.querySelectorAll('fieldset'), (field) =>
+          Number(field.querySelector(':checked')?.value ?? -1),
+        );
+        if (current.every((value, index) => value === body.answers[index])) {
+          showAnswerFeedback(
+            (result.days[body.day - 1] || result.draft).feedback,
+          );
+        }
+      }
       if (el('saved') && !dirty)
         el('saved').textContent = 'Saved to your account';
     })
@@ -258,7 +291,7 @@ function adminList() {
     ['Enrolments', records.length],
     ['Students', new Set(records.map((r) => r.student)).size],
     [
-      'Awaiting review',
+      'Applications to review',
       records.filter((r) => ['submitted', 'reviewing'].includes(r.status))
         .length,
     ],
@@ -287,6 +320,14 @@ function adminList() {
   el('search').oninput = el('filter').onchange = filter;
   filter();
 }
+function answerLog(entries = []) {
+  return entries
+    .map(
+      (entry) =>
+        `<li class="${entry.correct ? 'answer-correct' : 'answer-incorrect'}">${escapeText(entry.question)} — ${escapeText(entry.answer)} · ${entry.correct ? 'Correct' : 'Incorrect'} · ${new Date(entry.at).toLocaleString()}</li>`,
+    )
+    .join('');
+}
 function detail(r) {
   active = r;
   const review = ['submitted', 'reviewing'].includes(r.status);
@@ -297,7 +338,7 @@ function detail(r) {
  ${review ? button('review:corrections', 'Request corrections') + button('review:rejected', 'Reject') + button('review:approved', 'Approve work', true) : ''}
  ${certificateLink(r)}${r.status === 'issued' ? button('review:revoked', 'Revoke') : ''}
  ${r.pending ? button('review:retry', 'Retry pending email') : ''}</div></section>
- <section class="panel"><h2>Daily work</h2>${r.days.map((d) => `<details><summary>Day ${d.day} · ${d.title} · ${d.score}%</summary><small>${date(d.at)} · Scores by attempt: ${d.attempts.map((a) => a.score + '%').join(', ')}</small><pre>${escapeText(d.work)}</pre></details>`).join('')}</section>`;
+ <section class="panel"><h2>Lesson work and answer history</h2>${r.draft.answerLog?.length ? `<details><summary>Current lesson · ${r.days.length + 1}</summary><ul>${answerLog(r.draft.answerLog)}</ul></details>` : ''}${r.days.map((d) => `<details><summary>Lesson ${d.day} · ${d.title} · ${d.score}%</summary><small>${date(d.at)} · Scores by attempt: ${d.attempts.map((a) => a.score + '%').join(', ')}</small><pre>${escapeText(d.work)}</pre><ul>${answerLog(d.answerLog)}</ul></details>`).join('')}</section>`;
   scrollTo(0, 0);
 }
 function exportCsv() {
@@ -370,13 +411,13 @@ screenRoot.addEventListener('click', async (e) => {
       else if (day === 30) project();
       else {
         await reader();
-        notify('Day ' + day + ' complete');
+        notify('Lesson ' + day + ' saved');
       }
     }
     if (action === 'submit') {
       await save('submit');
       project();
-      notify('Submission saved for review');
+      notify('Certificate application sent for review');
     }
     if (action === 'detail') detail(records.find((r) => r.id === arg));
     if (action === 'review') {
