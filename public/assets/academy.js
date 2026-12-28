@@ -285,7 +285,9 @@ function project() {
      ? `<form id="project"><label>Repository URL<input id="url" type="url" maxlength="1000" placeholder="https://github.com/username/project" value="${escapeText(r.project?.url)}"></label>
  <small>Use GitHub, GitLab or Bitbucket. Give the reviewer read access.</small>
  <label>How to run and test your project<textarea maxlength="4000" id="summary">${escapeText(r.project?.summary)}</textarea></label>
- ${r.referral ? button('submit', 'Generate certificate', true) : button('referral', 'Register for Graft Hacks ↗', true)} <small id="saved"></small></form>`
+ <section class="panel" aria-label="Required referral step"><h3>Required step · Graft Hacks</h3>
+ <p>${r.referral ? 'Registration link opened. Submit your project details to generate your certificate.' : 'Open the Graft Hacks registration page below, then return here to generate your certificate.'}</p>
+ <div class="actions">${r.referral ? button('submit', 'Generate certificate', true) : button('referral', 'Register for Graft Hacks ↗', true) + '<button type="button" disabled>Generate certificate</button>'}</div></section> <small id="saved"></small></form>`
      : ''
  }</section></div>`;
   if (el('project')) el('project').oninput = schedule;
@@ -383,25 +385,31 @@ function adminList() {
       records.filter((r) => ['submitted', 'reviewing'].includes(r.status))
         .length,
     ],
-    ['Approved', records.filter((r) => r.status === 'approved').length],
+    [
+      'Issued certificates',
+      records.filter((r) => r.status === 'issued').length,
+    ],
   ];
   screenRoot.innerHTML = `<div class="tag">Academy / Administration</div><h1>Student progress</h1><p>Eligible new submissions receive a certificate when automatic issuance is enabled.</p>
  <div class="stats">${counts.map(([title, count]) => '<div>' + title + '<strong>' + count + '</strong></div>').join('')}</div>
- <div class="row"><input type="search" id="search" placeholder="Name, email or course" aria-label="Search students"><select id="filter" aria-label="Status"><option value="">All statuses</option>${['learning', 'submitted', 'reviewing', 'corrections', 'approved', 'issued', 'rejected', 'revoked'].map((s) => '<option>' + s + '</option>').join('')}</select>${button('export', 'Export CSV')}</div><div id="list"></div>`;
+ <div class="actions"><a class="btn" href="/admin/academy/">All enrolments</a><a class="btn primary" href="/admin/academy/?status=issued">Issued certificates →</a></div>
+ <div class="row"><input type="search" id="search" placeholder="Name, email, course or credential ID" aria-label="Search students"><select id="filter" aria-label="Status"><option value="">All statuses</option>${['learning', 'submitted', 'reviewing', 'corrections', 'approved', 'issued', 'rejected', 'revoked'].map((s) => '<option>' + s + '</option>').join('')}</select>${button('export', 'Export CSV')}</div><div id="list"></div>`;
+  if (new URLSearchParams(location.search).get('status') === 'issued')
+    el('filter').value = 'issued';
   function filter() {
     el('list').innerHTML =
       records
         .filter(
           (r) =>
             (!el('filter').value || r.status === el('filter').value) &&
-            [r.name, r.email, courseOf(r).name]
+            [r.name, r.email, courseOf(r).name, r.cert?.name, r.cert?.id]
               .join(' ')
               .toLowerCase()
               .includes(el('search').value.toLowerCase()),
         )
         .map(
           (r) =>
-            `<article class="panel row"><div><b>${escapeText(r.name)}</b><br><small>${escapeText(r.email)}</small></div><div>${courseOf(r).name} · ${r.days.length}/30<br><small>${date(r.updated)}</small></div><span class="pill">${r.status}</span>${button('detail:' + r.id, 'View work →')}</article>`,
+            `<article class="panel row"><div><b>${escapeText(r.name)}</b><br><small>${escapeText(r.email)}</small></div><div>${courseOf(r).name} · ${r.days.length}/30<br><small>${r.cert ? 'Issued ' + date(r.cert.issued) : date(r.updated)}</small></div>${r.cert ? '<div><b>' + escapeText(r.cert.name.replace(/\s+\d{5,}$/u, '')) + '</b><br>' + certificateLink(r) + '</div>' : ''}<span class="pill">${r.status}</span>${button('detail:' + r.id, 'View work →')}</article>`,
         )
         .join('') || '<p>No matching enrolments.</p>';
   }
