@@ -4144,6 +4144,7 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 .events-pair .event-poster{background:#f3edff}
 @media(max-width:760px){.hack-grid,.events-pair{grid-template-columns:1fr}}
 
+.event-registration{width:100%;display:grid;gap:6px}.event-cutoff{font-size:.82rem}.event-countdown{font-size:.88rem;font-weight:750;font-variant-numeric:tabular-nums}.event-details{padding-top:10px;border-top:1px solid var(--line);font-size:.89rem;line-height:1.55}.event-details summary{cursor:pointer;font-weight:700}.event-details dt{margin-top:8px;font-weight:750}.event-details dd{margin:2px 0 0}
 </style>
 <style id="dh-winner-cards">
 /* ===== Hero winner cards (added layer) ===== */
@@ -7365,7 +7366,7 @@ requestAnimationFrame(loop);
     <article class="hack-card" id="dev-sprint">
       <div class="hack-cover"><img src="/assets/hackathon-cover-sprint-light.webp" alt="" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
-        <span class="hack-status hack-status--closed">Registration unavailable on Dev Harbour</span>
+        <span class="hack-status hack-status--closed">Registration schedule</span>
         <h3>DevSprint India Hackathon</h3>
         <p><time datetime="2027-02-07">7 February 2027</time> · Online · Individual</p>
         <p class="mut">An online build challenge organised by Onion Air with community support from Dev Harbour. Individual participants build an original working prototype from a published problem statement.</p>
@@ -7374,7 +7375,7 @@ requestAnimationFrame(loop);
     <article class="hack-card" id="asia-hackathon">
       <div class="hack-cover"><img src="/assets/hackathon-cover-asia-light.webp" alt="" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
-        <span class="hack-status hack-status--closed">Registration unavailable on Dev Harbour</span>
+        <span class="hack-status hack-status--closed">Registration schedule</span>
         <h3>Asia Hackathon 2027</h3>
         <p><time datetime="2027-01-03">3 January 2027</time> · Online · Individual</p>
         <p class="mut">Dev Harbour’s online hackathon challenges individual builders to develop an original solution to a published problem statement.</p>
@@ -12372,7 +12373,7 @@ chRender();
 /* ADD NEW HACKATHONS HERE: copy one block, change the text, set status to 'Live now', 'Upcoming' or 'Ended' */
 const esc = window.esc;
 $('hkl').classList.add('events-pair');
-$('hkl').innerHTML = "<article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-sprint-light.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>DevSprint India Hackathon</h3><p class=\"zn\">7 February 2027 · Online</p><a class=\"zb o\" href=\"/hack#dev-sprint\">Event details →</a></div></article><article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-asia-light.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>Asia Hackathon 2027</h3><p class=\"zn\">3 January 2027 · Online</p><a class=\"zb o\" href=\"/hack#asia-hackathon\">Event details →</a></div></article>";
+$('hkl').innerHTML = "<article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-sprint-light.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration schedule</span><h3>DevSprint India Hackathon</h3><p class=\"zn\">7 February 2027 · Online</p><a class=\"zb o\" href=\"/hack#dev-sprint\">Event details →</a></div></article><article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-asia-light.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration schedule</span><h3>Asia Hackathon 2027</h3><p class=\"zn\">3 January 2027 · Online</p><a class=\"zb o\" href=\"/hack#asia-hackathon\">Event details →</a></div></article>";
 const pi=document.createElement('img');/* PLACE YOUR POSTER AT: assets/orcathon-2k26-poster.jpg (next to this HTML file) */
 const MO=[['Smart India Hackathon 2026','Grand Finale expected December 2026','Offline · 36 hours · teams of 6','India’s national student hackathon from the Ministry of Education’s Innovation Cell and AICTE. Entry is through your college’s internal round.','https://www.sih.gov.in'],
 ['MLH Global Hack Week','Recurring themed weeks','Online · free · ages 13+','Week-long virtual events from Major League Hacking with workshops, daily challenges and swag.','https://events.mlh.com'],
@@ -17320,5 +17321,6 @@ window.addEventListener('popstate', function() {
   }
 })();
 </script>
+<script src="/assets/hackathon-deadlines.js?v=1"></script>
 </body>
 </html>
