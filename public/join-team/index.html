@@ -98,7 +98,10 @@
           <div class="join-heading">
             <p class="tag">Internship application</p>
             <h1>Join Dev Harbour Team</h1>
-            <p>Tell us about yourself and your campus.</p>
+            <p>
+              Fill in your details below to apply. You can leave the class
+              representative fields blank.
+            </p>
           </div>
           <p id="status" role="status">Checking your sign-in…</p>
           <a id="signin" class="btn primary" href="/home" hidden
@@ -109,12 +112,13 @@
               <label
                 >Full name<input
                   name="name"
+                  placeholder="Your full name"
                   autocomplete="name"
                   maxlength="100"
                   required
               /></label>
               <label
-                >Email<input
+                >Verified account email<input
                   name="email"
                   type="email"
                   autocomplete="email"
@@ -124,6 +128,7 @@
               <label
                 >Phone number<input
                   name="phone"
+                  placeholder="e.g. +91 98765 43210"
                   type="tel"
                   autocomplete="tel"
                   maxlength="24"
@@ -132,16 +137,21 @@
               <label
                 >College<input
                   name="college"
+                  placeholder="Full college name"
                   autocomplete="organization"
                   maxlength="150"
                   required
               /></label>
               <label
-                >College CR name<input name="crName" maxlength="100"
+                >College CR name<input
+                  name="crName"
+                  placeholder="Class representative’s full name"
+                  maxlength="100"
               /></label>
               <label
                 >College CR phone number<input
                   name="crPhone"
+                  placeholder="e.g. +91 98765 43210"
                   type="tel"
                   maxlength="24"
               /></label>

@@ -4027,7 +4027,7 @@ html[data-theme="dark"] .brand-sponsor-orbit,html[data-theme="mercury"] .brand-s
  .nav-dropdown-links{
    position:fixed;inset:calc(var(--site-nav-height) + 4px) 10px auto;width:auto;
  }
- .nav-account .nav-dropdown-links{left:10px;right:10px
+ .nav-account .nav-dropdown-links{left:10px;right:10px;
    max-height:calc(100dvh - var(--site-nav-height) - 14px);overflow:auto;
  }
  #site-navbar .site-nav-actions{margin-left:auto}
@@ -4492,6 +4492,26 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
 <script src="/assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="/assets/smooth-scroll.js" defer></script>
 <script src="/assets/tatva-ranking.js?v=project-gallery-1"></script>
+<style>
+#site-navbar .site-nav-actions{flex-shrink:0}
+#site-navbar .nav-account-label{display:block;max-width:13ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:1261px){
+ #site-navbar{padding-inline:clamp(16px,2.1vw,40px);gap:12px}
+ #site-navbar .xm{gap:2px}
+ #site-navbar .xm .nav-link,#site-navbar .xm summary{padding-inline:7px}
+}
+@media(max-width:1500px){#site-navbar .join-team-nav span{display:none}#site-navbar .join-team-nav small{display:inline;font-size:inherit}}
+@media(max-width:760px){
+ #site-navbar .site-nav-actions{min-width:0}
+ #site-navbar .nav-account-label{max-width:10ch}
+}
+@media(max-width:480px){
+ #site-navbar .nav-account-label,#site-navbar #navbar-xp{display:none}
+ #site-navbar .nav-account summary{padding:2px 4px!important}
+ #site-navbar .nav-account summary::after{display:none}
+}
+@media(max-width:360px){#site-navbar .xlg{font-size:10px!important;gap:4px!important}#site-navbar .xli{width:22px!important;height:22px!important}}
+</style>
 </head>
 <body>
 <dialog id="site-notification-dialog" aria-labelledby="site-notification-heading" style="margin:auto;width:min(90vw,28rem);padding:1.5rem;border:1px solid var(--line);border-radius:1.25rem;background:var(--card);color:var(--ink)">
