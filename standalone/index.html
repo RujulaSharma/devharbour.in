@@ -4106,24 +4106,31 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 
 @media(min-width:761px){#intro .xh{right:max(108px,8vw)!important}}
 
-.team-branches{max-width:1080px;margin:34px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
-.team-branch{position:relative;border:1px solid var(--line);border-radius:23px;background:linear-gradient(150deg,var(--card) 22%,var(--soft));box-shadow:inset 0 1px 0 #fff8,0 15px 35px -23px #8c6ac477;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
-.team-branch:hover,.team-branch:focus-within,.team-branch[open]{border-color:#a58ae6;box-shadow:0 12px 28px -15px #8c61d8a0}
-@media(hover:hover){.team-branch:hover{transform:translateY(-3px)}}
-.team-branch summary{position:relative;cursor:pointer;display:flex;min-height:164px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:11px;padding:18px 18px 28px;list-style:none;text-align:left}
-.team-branch summary::-webkit-details-marker{display:none}
-.team-branch summary::after{content:'+';position:absolute;bottom:7px;right:16px;font-size:1.1rem;color:var(--muted)}
-.team-branch[open] summary::after{content:'−'}
-.team-card-brand{width:100%;display:flex;align-items:center;gap:8px;font-weight:750;font-size:.69rem;letter-spacing:.13em}
-.team-card-marker{display:block;width:24px;height:24px;object-fit:contain}
-.team-initials{margin-left:auto;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:.65rem}
-.team-card-name{font-size:clamp(1rem,1.7vw,1.24rem);line-height:1.15;letter-spacing:-.02em}
-.team-card-role{font-size:.8rem;line-height:1.35;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:5px 9px}
-.team-bio{border-top:1px solid var(--line);margin:0 18px;padding:10px 0 16px;font-size:.88rem;line-height:1.55;text-align:left;animation:team-reveal .2s ease-out}
-.team-bio p{margin:7px 0}
-.team-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
-.team-links a{text-decoration:underline;text-underline-offset:3px}
-@keyframes team-reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.fg.team-branches{margin:34px auto 0;height:300px}
+.team-branches .fc{padding:19px 20px}
+.team-branches .fc-identity{flex-basis:clamp(185px,22vw,242px)}
+.team-branches .fh{margin-bottom:4px}
+.team-branches .fc-details{overflow:auto;justify-content:flex-start;padding-top:7px;scrollbar-width:thin}
+.team-branches .fc-chip{white-space:normal}
+.team-branches .fk{gap:8px;padding-top:10px}
+.team-branches .fk a{padding:4px 7px}
+.team-branches .fc-details{visibility:hidden}
+.team-branches .fc:hover .fc-details,.team-branches .fc:focus-within .fc-details{visibility:visible}
+.hack-grid--archive{margin-top:18px}
+.hack-archive-title{margin-top:32px}
+@media(min-width:901px) and (hover:hover){
+  .fg.team-branches:has(.fc:hover) .fc:not(:hover),.fg.team-branches:not(:has(.fc:hover)):has(.fc:focus-within) .fc:not(:focus-within){flex:.02;opacity:0!important;padding-inline:0;overflow:hidden}
+  .fg.team-branches:not(:has(.fc:hover)) .fc:focus-within{flex:4.2}
+  .team-branches:not(:has(.fc:hover)) .fc:focus-within .fc-details{opacity:1;transform:none;pointer-events:auto}
+}
+@media(max-width:900px),(hover:none){
+  .fg.team-branches{height:auto;flex-direction:column}
+  .team-branches .fc,.team-branches .fc:hover{flex:none!important;height:auto;flex-direction:column;transform:none}
+  .team-branches .fc-identity{flex:none;width:100%}
+  .fg.team-branches:hover .fc:not(:hover) .fk{opacity:1;pointer-events:auto}
+  .team-branches .fc-details{height:auto;padding:12px 0 0;border:0;opacity:1;transform:none;visibility:visible;pointer-events:auto}
+}
+@media(prefers-reduced-motion:reduce){.team-branches .fc,.team-branches .fc-details{transition:none}}
 .hack-grid,.events-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .hack-cover,.event-poster{position:relative;display:block;width:auto;aspect-ratio:2;overflow:hidden}
 .hack-cover img,.event-poster{width:100%;height:100%;object-fit:cover}
@@ -4131,8 +4138,7 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 #v-hack .hack-card,.events-pair .hk{background:linear-gradient(165deg,var(--card) 38%,var(--soft));border:1px solid var(--line);box-shadow:0 14px 36px -24px #8e71c578}
 #v-hack .hack-cover{margin:9px 9px 0;border:1px solid #ab90e737;background:#f3edff}
 .events-pair .event-poster{background:#f3edff}
-@media(max-width:760px){.team-branches,.hack-grid,.events-pair{grid-template-columns:1fr}.team-branch summary{min-height:0;padding:15px 15px 26px}}
-@media(prefers-reduced-motion:reduce){.team-branch,.team-bio{animation:none;transition:none}.team-branch:hover{transform:none}}
+@media(max-width:760px){.hack-grid,.events-pair{grid-template-columns:1fr}}
 
 </style>
 <style id="dh-winner-cards">
@@ -6755,38 +6761,89 @@ requestAnimationFrame(loop);
     </article>
 
   </div>
-<div class="team-branches" aria-label="Dev Harbour team members">
-  <details class="team-branch">
-    <summary>
-      <span class="team-card-brand"><img class="team-card-marker" src="/assets/devharbour-logo.png" alt="" width="24" height="24"> DEV HARBOUR <span class="team-initials" aria-hidden="true">VP</span></span>
-      <strong class="team-card-name">Vaibhav Pandey</strong>
-      <span class="team-card-role">Team Member · Institutional Relations &amp; Technical Projects</span>
-    </summary>
-    <div class="team-bio"><p>Vaibhav connects Dev Harbour with campuses and works on technical projects, bringing a background in full-stack development and cybersecurity.</p><p>He studies mechanical engineering at Rewa Engineering College, placed in the national top 10 at IIT Roorkee’s KAYA Buildathon, and created AI Engineer OS.</p>
-      <div class="team-links"><a href="https://www.linkedin.com/in/vaibhavpandey2006/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/r3con-ng" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
-    </div>
-  </details>
-  <details class="team-branch">
-    <summary>
-      <span class="team-card-brand"><img class="team-card-marker" src="/assets/devharbour-logo.png" alt="" width="24" height="24"> DEV HARBOUR <span class="team-initials" aria-hidden="true">GK</span></span>
-      <strong class="team-card-name">Garima Kaira</strong>
-      <span class="team-card-role">Technical Projects and Presentation Associate</span>
-    </summary>
-    <div class="team-bio"><p>Garima helps turn technical work into clear presentations and project documentation. She studies computer science engineering with a cybersecurity specialisation.</p><p>Her work includes a library management system in C and a quantum computing research project. She has also competed in Code Fusion, a Java programming competition.</p>
-      <div class="team-links"><a href="https://www.linkedin.com/in/garima-kaira-086971322/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div>
-    </div>
-  </details>
-  <details class="team-branch">
-    <summary>
-      <span class="team-card-brand"><img class="team-card-marker" src="/assets/devharbour-logo.png" alt="" width="24" height="24"> DEV HARBOUR <span class="team-initials" aria-hidden="true">SR</span></span>
-      <strong class="team-card-name">Sruthik Shailesh R</strong>
-      <span class="team-card-role">Brand &amp; Community Operations Executive</span>
-    </summary>
-    <div class="team-bio"><p>Sruthik supports Dev Harbour’s brand communications, social media coordination and community engagement. He studies computer science with AI and machine learning at Rathinam Technical Campus.</p><p>A full-stack developer and hackathon organiser, he ranked 18th of more than 3,600 participants at BUiLDX 2026 and co-created Gatekeeper, an open-source firewall for AI agents.</p>
-      <div class="team-links"><a href="https://www.linkedin.com/in/sruthik-shailesh-889ab8338" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/sruthikshailesh" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
-    </div>
-  </details>
-</div>
+<div class="fg team-branches" aria-label="Dev Harbour team members">
+    <article class="fc">
+      <div class="fc-identity">
+        <div class="fc-id-top">
+          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</span></div>
+          <h3>Vaibhav Pandey</h3>
+          <span class="fro">Team Member · Institutional Relations &amp; Technical Projects</span>
+        </div>
+        <div class="fk">
+          <a href="https://www.linkedin.com/in/vaibhavpandey2006/" target="_blank" rel="noopener noreferrer"><b>LinkedIn ↗</b></a><a href="https://github.com/r3con-ng" target="_blank" rel="noopener noreferrer"><b>GitHub ↗</b></a><a href="https://vaibhav-pandey.cv" target="_blank" rel="noopener noreferrer"><b>Portfolio ↗</b></a>
+        </div>
+      </div>
+      <div class="fc-details">
+        <span class="fc-details-head">Track Record &amp; Focus</span>
+        <div class="fc-chips"><span class="fc-chip"><i aria-hidden="true">✦</i> Institutional outreach</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Campus partnerships</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Sponsorship outreach</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Full-stack development</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> AI integration</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Application security</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Open-source contributions</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> AI Engineer OS</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Top 10 · KAYA Buildathon, IIT Roorkee</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Mechanical Engineering · Rewa Engineering College</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Industrial training · BHEL Bhopal and VTL Rewa</span></div>
+      </div>
+    </article>
+    <article class="fc">
+      <div class="fc-identity">
+        <div class="fc-id-top">
+          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</span></div>
+          <h3>Garima Kaira</h3>
+          <span class="fro">Technical Projects and Presentation Associate</span>
+        </div>
+        <div class="fk">
+          <a href="https://www.linkedin.com/in/garima-kaira-086971322/" target="_blank" rel="noopener noreferrer"><b>LinkedIn ↗</b></a>
+        </div>
+      </div>
+      <div class="fc-details">
+        <span class="fc-details-head">Track Record &amp; Focus</span>
+        <div class="fc-chips"><span class="fc-chip"><i aria-hidden="true">✦</i> Technical presentations</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Project documentation</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Technical research</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Java</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Python</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> C</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> SQL and MySQL</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Git and GitHub</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Excel and PowerPoint</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Canva</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Library management system in C</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Quantum computing research</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Code Fusion · Java competition</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> CSE · Cybersecurity specialisation</span></div>
+      </div>
+    </article>
+    <article class="fc">
+      <div class="fc-identity">
+        <div class="fc-id-top">
+          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</span></div>
+          <h3>Sruthik Shailesh R</h3>
+          <span class="fro">Brand &amp; Community Operations Executive</span>
+        </div>
+        <div class="fk">
+          <a href="https://www.linkedin.com/in/sruthik-shailesh-889ab8338" target="_blank" rel="noopener noreferrer"><b>LinkedIn ↗</b></a><a href="https://github.com/sruthikshailesh" target="_blank" rel="noopener noreferrer"><b>GitHub ↗</b></a><a href="https://sruthikshaileshr.vercel.app" target="_blank" rel="noopener noreferrer"><b>Portfolio ↗</b></a>
+        </div>
+      </div>
+      <div class="fc-details">
+        <span class="fc-details-head">Track Record &amp; Focus</span>
+        <div class="fc-chips"><span class="fc-chip"><i aria-hidden="true">✦</i> Brand communications</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Social media coordination</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Community engagement</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Hackathon organising</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Full-stack and frontend development</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> AI applications</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Gatekeeper · open-source AI agent firewall</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> Rank 18 of 3,600+ · BUiLDX 2026</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> 20+ hackathons</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> General Secretary · CRAFT</span>
+          <span class="fc-chip"><i aria-hidden="true">✦</i> CSE · AI and ML</span></div>
+      </div>
+    </article>
+  </div>
 </section>
 <!-- 7 FINAL CTA -->
 <section class="zs zcta" id="cta"><h2 class="zh">Your next big idea starts here.</h2><div class="zk zv"><button class="zb" type="button" data-go="home" style="background:#7c5cff;color:#fff;font-weight:700;">Launch Dashboard →</button><button class="zb" type="button" data-go="work">Start Building</button><button class="zb o" type="button" data-go="hack">Explore Opportunities</button></div><p class="zn zv" style="--i:1">Free for students, developers and vibe coders.</p></section>
@@ -7319,6 +7376,12 @@ requestAnimationFrame(loop);
         <p class="mut">Dev Harbour’s online hackathon challenges individual builders to develop an original solution to a published problem statement.</p>
       </div>
     </article>
+  </div>
+<h2 class="hack-heading hack-archive-title">Past hackathons</h2>
+  <div class="hack-grid hack-grid--archive">
+    <article class="hack-card"><div class="hack-cover"><img src="/assets/hackathon-cover-tatva-light.webp" alt="" width="1600" height="800" loading="lazy"></div><div class="hack-body"><span class="hack-status hack-status--closed">Registration closed</span><h3>TATVA</h3><p class="mut">Students built solutions to open problem statements.</p></div></article>
+    <article class="hack-card"><div class="hack-cover"><img src="/assets/hackathon-cover-india-light.webp" alt="" width="1600" height="800" loading="lazy"></div><div class="hack-body"><span class="hack-status hack-status--closed">Registration closed</span><h3>Innovative India</h3><p class="mut">Shortlisted participants developed working prototypes.</p></div></article>
+    <article class="hack-card"><div class="hack-cover"><img src="/assets/hackathon-cover-orca-light.webp" alt="" width="1600" height="800" loading="lazy"></div><div class="hack-body"><span class="hack-status hack-status--closed">Registration closed</span><h3>Orcathon</h3><p class="mut">A student hackathon covering web development, AI and security.</p></div></article>
   </div>
 </section>
 
@@ -17252,19 +17315,6 @@ window.addEventListener('popstate', function() {
     });
   }
 })();
-</script>
-<script>
-for (const card of document.querySelectorAll('.team-branch')) {
-  card.addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'mouse' && !card.open) { card.open = true; card.dataset.hoverOpen = '1'; }
-  });
-  card.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse' && card.dataset.hoverOpen) {
-      delete card.dataset.hoverOpen;
-      if (!card.contains(document.activeElement)) card.open = false;
-    }
-  });
-}
 </script>
 </body>
 </html>
