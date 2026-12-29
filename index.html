@@ -4090,7 +4090,7 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 @media(min-width:761px){#intro .xh{right:max(108px,8vw)!important}}
 
 .team-branches{max-width:1080px;margin:34px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
-.team-branch{position:relative;border:1px solid var(--line);border-radius:23px;background:var(--card);box-shadow:0 12px 32px -22px #553e91a0;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.team-branch{position:relative;border:1px solid var(--line);border-radius:23px;background:linear-gradient(150deg,var(--card) 22%,var(--soft));box-shadow:inset 0 1px 0 #fff8,0 15px 35px -23px #8c6ac477;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .team-branch:hover,.team-branch:focus-within,.team-branch[open]{border-color:#a58ae6;box-shadow:0 12px 28px -15px #8c61d8a0}
 @media(hover:hover){.team-branch:hover{transform:translateY(-3px)}}
 .team-branch summary{position:relative;cursor:pointer;display:flex;min-height:164px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:11px;padding:18px 18px 28px;list-style:none;text-align:left}
@@ -4111,6 +4111,9 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 .hack-cover,.event-poster{position:relative;display:block;width:auto;aspect-ratio:2;overflow:hidden}
 .hack-cover img,.event-poster{width:100%;height:100%;object-fit:cover}
 .event-poster{height:auto}
+#v-hack .hack-card,.events-pair .hk{background:linear-gradient(165deg,var(--card) 38%,var(--soft));border:1px solid var(--line);box-shadow:0 14px 36px -24px #8e71c578}
+#v-hack .hack-cover{margin:9px 9px 0;border:1px solid #ab90e737;background:#f3edff}
+.events-pair .event-poster{background:#f3edff}
 @media(max-width:760px){.team-branches,.hack-grid,.events-pair{grid-template-columns:1fr}.team-branch summary{min-height:0;padding:15px 15px 26px}}
 @media(prefers-reduced-motion:reduce){.team-branch,.team-bio{animation:none;transition:none}.team-branch:hover{transform:none}}
 
@@ -5432,7 +5435,7 @@ document.addEventListener('visibilitychange',sync);
   <h2 class="hack-heading" id="hack-title">Hackathons</h2>
   <div class="hack-grid">
     <article class="hack-card" id="dev-sprint">
-      <div class="hack-cover"><img src="/assets/hackathon-cover-sprint-2027.webp" alt="" width="1600" height="800" loading="lazy"></div>
+      <div class="hack-cover"><img src="/assets/hackathon-cover-sprint-light.webp" alt="" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
         <span class="hack-status hack-status--closed">Registration unavailable on Dev Harbour</span>
         <h3>DevSprint India Hackathon</h3>
@@ -5441,7 +5444,7 @@ document.addEventListener('visibilitychange',sync);
       </div>
     </article>
     <article class="hack-card" id="asia-hackathon">
-      <div class="hack-cover"><img src="/assets/hackathon-cover-asia-2027.webp" alt="" width="1600" height="800" loading="lazy"></div>
+      <div class="hack-cover"><img src="/assets/hackathon-cover-asia-light.webp" alt="" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
         <span class="hack-status hack-status--closed">Registration unavailable on Dev Harbour</span>
         <h3>Asia Hackathon 2027</h3>
@@ -11231,7 +11234,7 @@ chRender();
 /* ADD NEW HACKATHONS HERE: copy one block, change the text, set status to 'Live now', 'Upcoming' or 'Ended' */
 const esc = window.esc;
 $('hkl').classList.add('events-pair');
-$('hkl').innerHTML = "<article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-sprint-2027.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>DevSprint India Hackathon</h3><p class=\"zn\">7 February 2027 · Online</p><a class=\"zb o\" href=\"/hack#dev-sprint\">Event details →</a></div></article><article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-asia-2027.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>Asia Hackathon 2027</h3><p class=\"zn\">3 January 2027 · Online</p><a class=\"zb o\" href=\"/hack#asia-hackathon\">Event details →</a></div></article>";
+$('hkl').innerHTML = "<article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-sprint-light.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>DevSprint India Hackathon</h3><p class=\"zn\">7 February 2027 · Online</p><a class=\"zb o\" href=\"/hack#dev-sprint\">Event details →</a></div></article><article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-asia-light.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>Asia Hackathon 2027</h3><p class=\"zn\">3 January 2027 · Online</p><a class=\"zb o\" href=\"/hack#asia-hackathon\">Event details →</a></div></article>";
 const pi=document.createElement('img');/* PLACE YOUR POSTER AT: assets/orcathon-2k26-poster.jpg (next to this HTML file) */
 const MO=[['Smart India Hackathon 2026','Grand Finale expected December 2026','Offline · 36 hours · teams of 6','India’s national student hackathon from the Ministry of Education’s Innovation Cell and AICTE. Entry is through your college’s internal round.','https://www.sih.gov.in'],
 ['MLH Global Hack Week','Recurring themed weeks','Online · free · ages 13+','Week-long virtual events from Major League Hacking with workshops, daily challenges and swag.','https://events.mlh.com'],
