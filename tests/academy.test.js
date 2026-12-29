@@ -53,6 +53,32 @@ for (const issuanceEnabled of [false, true])
       assert.equal(c.examples.length, 20);
       for (let day = 1; day <= 30; day++) assert.ok(lesson(c, day).task);
     }
+    if (!issuanceEnabled) {
+      const applicant = user;
+      const form = {
+        name: 'Example Student',
+        email: 'untrusted@example.test',
+        phone: '9876543210',
+        college: 'Example College',
+        crName: 'Example CR',
+        crPhone: '9876501234',
+      };
+      await api('team/admin', null, 403);
+      await api('team/apply', form, 400);
+      await api('team/apply', { ...form, permission: true });
+      await api('team/apply', { ...form, permission: true });
+      assert.equal((await api('team/me')).applied, true);
+      user = {
+        id: 'admin',
+        email: 'parthvijaygidde@gmail.com',
+        emailVerified: true,
+      };
+      const applications = await api('team/admin');
+      assert.equal(applications.length, 1);
+      assert.equal(applications[0].email, applicant.email);
+      assert.equal(applications[0].crName, form.crName);
+      user = applicant;
+    }
     await api('admin', null, 403);
     await api('enroll/python', {});
     await api('enroll/python', {});

@@ -157,6 +157,83 @@ function createRouter({
     },
     csrf,
   );
+  const teamRows =
+    "SELECT CAST(data AS TEXT) AS record FROM profile_entries WHERE kind='team-application'";
+  const applicationId = (user) => 'team-application-' + String(user.id);
+  const phone = (value) => {
+    const input = clean(value, 6, 24);
+    const digits = input.replace(/\D/g, '');
+    check(
+      /^[+0-9(). -]+$/.test(input) && digits.length >= 7 && digits.length <= 15,
+      'Enter a valid phone number.',
+    );
+    return input;
+  };
+  router.get(
+    '/team/me',
+    route(async (req, res) => {
+      const [application] = await query(
+        teamRows + ' AND id=? AND user_id=?',
+        applicationId(req.user),
+        String(req.user.id),
+      );
+      res.json({
+        name: req.user.full_name,
+        email: req.user.email,
+        admin: isAdmin(req.user),
+        applied: Boolean(application),
+      });
+    }),
+  );
+  router.post(
+    '/team/apply',
+    route(async (req, res) => {
+      check(
+        req.user.emailVerified === true,
+        'Verify your account email before applying.',
+        403,
+      );
+      const name = clean(req.body.name, 2, 100);
+      const college = clean(req.body.college, 2, 150);
+      const applicantPhone = phone(req.body.phone);
+      const crName = clean(req.body.crName ?? '', 0, 100);
+      const enteredCrPhone = clean(req.body.crPhone ?? '', 0, 24);
+      if (crName || enteredCrPhone)
+        check(
+          crName.length >= 2 && enteredCrPhone && req.body.permission === true,
+          'Enter both CR details and confirm permission, or leave both blank.',
+        );
+      const record = {
+        name,
+        email: req.user.email,
+        phone: applicantPhone,
+        college,
+        crName,
+        crPhone: enteredCrPhone ? phone(enteredCrPhone) : '',
+        crPermission: Boolean(crName),
+        submittedAt: new Date().toISOString(),
+      };
+      await query(
+        "INSERT INTO profile_entries (id,user_id,kind,data,updated_at) VALUES (?,?,'team-application',?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING",
+        applicationId(req.user),
+        String(req.user.id),
+        JSON.stringify(record),
+      );
+      res.json({ applied: true });
+    }),
+  );
+  router.get(
+    '/team/admin',
+    route(async (req, res) => {
+      check(
+        isAdmin(req.user),
+        'Only the verified Dev Harbour administrator can view applications.',
+        403,
+      );
+      const rows = await query(teamRows + ' ORDER BY created_at DESC');
+      res.json(rows.map((row) => JSON.parse(row.record)));
+    }),
+  );
   router.use('/admin', (req, res, next) =>
     isAdmin(req.user)
       ? next()

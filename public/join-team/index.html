@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Join Dev Harbour Team</title>
+    <link rel="stylesheet" href="/assets/academy.css" />
+    <script defer src="/assets/team-application.js"></script>
+    <style>
+      .join-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .join-visual {
+        background: linear-gradient(145deg, #fff, #eee6fc);
+        border: 1px solid #e0d4f6;
+        border-radius: 24px;
+        padding: 24px;
+        overflow: hidden;
+      }
+      .join-visual img {
+        display: block;
+        width: 100%;
+        border-radius: 16px;
+        margin-top: 18px;
+      }
+      .join-visual h1 {
+        font-size: clamp(2rem, 4vw, 3.65rem);
+      }
+      .join-form {
+        margin: 0;
+      }
+      .join-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .join-fields label {
+        display: grid;
+        gap: 4px;
+      }
+      .join-fields input {
+        max-width: 100%;
+      }
+      #permission {
+        width: auto;
+        min-width: auto;
+      }
+      #results dl {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 6px 12px;
+      }
+      #results dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 700px) {
+        .join-layout,
+        .join-fields {
+          grid-template-columns: 1fr;
+        }
+        .join-visual {
+          padding: 18px;
+        }
+        .join-visual img {
+          max-height: 170px;
+          object-fit: cover;
+        }
+        .join-form {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/"
+          ><img src="/assets/devharbour-logo.png" alt="" />DEV HARBOUR</a
+        >
+        <nav>
+          <a href="/academy/">Academy</a
+          ><a id="admin-link" href="/join-team/?view=applications" hidden
+            >Team applications</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="join-layout" id="apply">
+        <section class="join-visual">
+          <p class="tag">Dev Harbour internships</p>
+          <h1>Join Dev Harbour Team</h1>
+          <p>
+            Help students discover our community, learning resources and
+            hackathons. Tell us about yourself and your campus.
+          </p>
+          <img
+            src="/assets/hackathon-cover-sprint-light.webp"
+            alt="Dev Harbour Dev Sprint artwork"
+            width="1600"
+            height="800"
+          />
+        </section>
+        <section class="panel join-form">
+          <h2>Internship application</h2>
+          <p id="status" role="status">Checking your sign-in…</p>
+          <a id="signin" class="btn primary" href="/home" hidden
+            >Sign in to Dev Harbour</a
+          >
+          <form id="application" hidden>
+            <div class="join-fields">
+              <label
+                >Full name<input
+                  name="name"
+                  autocomplete="name"
+                  maxlength="100"
+                  required
+              /></label>
+              <label
+                >Email<input
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  readonly
+                  required
+              /></label>
+              <label
+                >Phone number<input
+                  name="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  maxlength="24"
+                  required
+              /></label>
+              <label
+                >College<input
+                  name="college"
+                  autocomplete="organization"
+                  maxlength="150"
+                  required
+              /></label>
+              <label
+                >College CR name<input name="crName" maxlength="100"
+              /></label>
+              <label
+                >College CR phone number<input
+                  name="crPhone"
+                  type="tel"
+                  maxlength="24"
+              /></label>
+            </div>
+            <p class="muted">
+              CR means class representative. Share their details only with their
+              permission. You can leave both CR fields blank if you don’t have
+              permission.
+            </p>
+            <label
+              ><input id="permission" name="permission" type="checkbox" /> My CR
+              agreed to share their contact details with Dev Harbour.</label
+            >
+            <button class="primary" type="submit">Submit application</button>
+          </form>
+        </section>
+      </div>
+      <section id="admin" hidden>
+        <p class="tag">Dev Harbour administration</p>
+        <h1>Team applications</h1>
+        <p id="admin-status" role="status">Loading applications…</p>
+        <div id="results"></div>
+      </section>
+    </main>
+  </body>
+</html>
