@@ -4506,7 +4506,9 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
  #site-navbar .nav-account-label{max-width:10ch}
 }
 @media(max-width:480px){
- #site-navbar .nav-account-label,#site-navbar #navbar-xp{display:none}
+ #site-navbar #navbar-xp{display:none}
+ #site-navbar .nav-account-label{max-width:7ch}
+ #site-navbar .nav-account summary:has(.av:not([hidden])) .nav-account-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #site-navbar .nav-account summary{padding:2px 4px!important}
  #site-navbar .nav-account summary::after{display:none}
 }
