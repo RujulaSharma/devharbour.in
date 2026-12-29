@@ -1055,6 +1055,41 @@ html[data-theme="dark"] .fc-chip i {
   }
 }
 
+
+/* ===== CORE TEAM PROFILES (initials until an approved photo is supplied) ===== */
+.dh-core-team{margin-top:28px}
+.dh-core-team-heading{margin:0 0 7px;font-size:clamp(18px,2vw,24px);font-weight:900;color:var(--ink);letter-spacing:-.025em}
+.dh-core-team-intro{margin:0 0 16px;color:var(--mut);font-size:13px;line-height:1.5}
+.dh-core-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dh-core-person{position:relative;min-width:0;min-height:290px;margin:0}
+.dh-core-person-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;isolation:isolate;width:100%;min-height:290px;height:100%;padding:22px 16px;border:1px solid var(--lav-border);border-radius:26px;background:var(--lav-surface);color:var(--ink);box-shadow:inset 0 1.5px 2px rgba(255,255,255,.95),0 16px 36px -18px rgba(60,45,100,.12);font:inherit;text-align:center;cursor:pointer;overflow:hidden;transition:transform .3s ease,box-shadow .3s ease,background .3s ease;touch-action:manipulation}
+.dh-core-person-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);background-size:260% 260%;background-position:160% 0;transition:background-position .7s ease;z-index:-1}
+.dh-core-avatar{display:grid;place-items:center;width:92px;height:92px;flex:none;overflow:hidden;border-radius:50%;background:var(--lav-pill-bg);border:1px solid var(--lav-pill-border);box-shadow:inset 0 1.5px 2px rgba(255,255,255,.8),0 12px 24px -12px rgba(80,60,130,.28);color:var(--lav-pill-text);font-size:28px;font-weight:900;letter-spacing:.02em;transition:transform .3s ease}
+.dh-core-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.dh-core-photo-note{font-size:10px;color:var(--mut);letter-spacing:.02em}
+.dh-core-person-name{display:block;font-size:clamp(18px,1.7vw,21px);line-height:1.2;font-weight:900;overflow-wrap:anywhere}
+.dh-core-person-role{display:block;color:var(--lav-pill-text);font-size:12.5px;line-height:1.45;font-weight:800;max-width:100%;padding:6px 11px;border:1px solid var(--lav-pill-border);border-radius:14px;background:var(--lav-pill-bg);overflow-wrap:anywhere}
+.dh-core-person-copy{display:flex;flex-direction:column;align-items:center;gap:9px;max-width:100%;opacity:1;transform:none;transition:opacity .25s ease,transform .25s ease}
+.dh-core-hint{display:none;color:var(--mut);font-size:11px;font-weight:700}
+.dh-core-person-btn:focus-visible{outline:3px solid #7c5cff;outline-offset:4px}
+.dh-core-team.is-enhanced .dh-core-person-copy{opacity:0;transform:translateY(7px)}
+.dh-core-team.is-enhanced .dh-core-hint{display:block}
+.dh-core-team.is-enhanced .dh-core-person-btn[aria-pressed="true"] .dh-core-person-copy,
+.dh-core-team.is-enhanced .dh-core-person-btn:focus-visible .dh-core-person-copy{opacity:1;transform:none}
+.dh-core-team.is-enhanced .dh-core-person-btn[aria-pressed="true"] .dh-core-hint,
+.dh-core-team.is-enhanced .dh-core-person-btn:focus-visible .dh-core-hint{visibility:hidden}
+.dh-core-person-btn[aria-pressed="true"],.dh-core-person-btn:focus-visible{transform:translateY(-3px);background:var(--lav-surface-hover);box-shadow:inset 0 1px 2px rgba(255,255,255,.95),0 0 0 1.5px var(--lav-border-hover),0 24px 50px -24px rgba(65,45,120,.24)}
+@media(hover:hover){
+  .dh-core-team.is-enhanced .dh-core-person-btn:hover .dh-core-person-copy{opacity:1;transform:none}
+  .dh-core-team.is-enhanced .dh-core-person-btn:hover .dh-core-hint{visibility:hidden}
+  .dh-core-person-btn:hover{transform:translateY(-3px);background:var(--lav-surface-hover);box-shadow:inset 0 1px 2px rgba(255,255,255,.95),0 0 0 1.5px var(--lav-border-hover),0 24px 50px -24px rgba(65,45,120,.24)}
+  .dh-core-person-btn:hover::before{background-position:-60% 0}
+  .dh-core-person-btn:hover .dh-core-avatar{transform:scale(1.05)}
+}
+@media(max-width:900px){.dh-core-team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dh-core-person,.dh-core-person-btn{min-height:270px}}
+@media(max-width:600px){.dh-core-team-grid{grid-template-columns:minmax(0,1fr)}.dh-core-team{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.dh-core-person-btn,.dh-core-person-btn::before,.dh-core-person-copy,.dh-core-avatar{transition:none!important;transform:none!important}}
+
 /* ===== FEATURED PROJECT CARDS ===== */
 .fxg{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}.fx.big{grid-row:span 2}
 @media(max-width:900px){.fxg{grid-template-columns:1fr}.fx.big{grid-row:auto}}
@@ -4763,7 +4798,7 @@ document.addEventListener('visibilitychange',sync);
 <!-- ABOUT / FOUNDERS -->
 <section class="zs" id="about">
   <h2 class="zh">The team behind the harbour.</h2>
-  <p class="zn zv" style="margin:-30px 0 40px;font-size:15px"><b>Three co-founders.</b> One mission: a free place for students, developers and vibe coders to learn, build and grow.</p>
+  <p class="zn zv" style="margin:-30px 0 40px;font-size:15px"><b>Three co-founders and a growing core team.</b> One mission: a free place for students, developers and vibe coders to learn, build and grow.</p>
   <div class="fg">
 
     <!-- 09 RUJULA SHARMA -->
@@ -4882,6 +4917,80 @@ document.addEventListener('visibilitychange',sync);
     </article>
 
   </div>
+  <div class="dh-core-team" id="dh-core-team" aria-labelledby="dh-core-team-heading">
+    <h3 class="dh-core-team-heading" id="dh-core-team-heading">Core team</h3>
+    <p class="dh-core-team-intro">Hover, focus or tap a profile to meet the team and see their role.</p>
+    <div class="dh-core-team-grid">
+      <article class="dh-core-person">
+        <button type="button" class="dh-core-person-btn" aria-pressed="false" aria-label="Profile: Vaibhav Pandey, Team Member – Institutional Relations &amp; Technical Projects. Activate to keep details visible.">
+          <!-- Add an approved local profile-photo path to data-team-photo (e.g. /assets/team/vaibhav-pandey.webp). -->
+          <span class="dh-core-avatar" data-team-photo="" aria-hidden="true">VP</span>
+          <span class="dh-core-photo-note" aria-hidden="true">Initials avatar</span>
+          <span class="dh-core-person-copy">
+            <span class="dh-core-person-name">Vaibhav Pandey</span>
+            <span class="dh-core-person-role">Team Member – Institutional Relations &amp; Technical Projects</span>
+          </span>
+          <span class="dh-core-hint" aria-hidden="true">View profile</span>
+        </button>
+      </article>
+      <article class="dh-core-person">
+        <button type="button" class="dh-core-person-btn" aria-pressed="false" aria-label="Profile: Sruthik Shailesh R, Brand and Community Operations Executive. Activate to keep details visible.">
+          <!-- Add an approved local profile-photo path to data-team-photo (e.g. /assets/team/sruthik-shailesh-r.webp). -->
+          <span class="dh-core-avatar" data-team-photo="" aria-hidden="true">SR</span>
+          <span class="dh-core-photo-note" aria-hidden="true">Initials avatar</span>
+          <span class="dh-core-person-copy">
+            <span class="dh-core-person-name">Sruthik Shailesh R</span>
+            <span class="dh-core-person-role">Brand and Community Operations Executive</span>
+          </span>
+          <span class="dh-core-hint" aria-hidden="true">View profile</span>
+        </button>
+      </article>
+      <article class="dh-core-person">
+        <button type="button" class="dh-core-person-btn" aria-pressed="false" aria-label="Profile: Garima Kaira, Technical Projects &amp; Presentation Associate. Activate to keep details visible.">
+          <!-- Add an approved local profile-photo path to data-team-photo (e.g. /assets/team/garima-kaira.webp). -->
+          <span class="dh-core-avatar" data-team-photo="" aria-hidden="true">GK</span>
+          <span class="dh-core-photo-note" aria-hidden="true">Initials avatar</span>
+          <span class="dh-core-person-copy">
+            <span class="dh-core-person-name">Garima Kaira</span>
+            <span class="dh-core-person-role">Technical Projects &amp; Presentation Associate</span>
+          </span>
+          <span class="dh-core-hint" aria-hidden="true">View profile</span>
+        </button>
+      </article>
+    </div>
+  </div>
+<script>
+(function(){
+  const section=document.getElementById('dh-core-team');
+  if(!section)return;
+  const cards=section.querySelectorAll('.dh-core-person-btn');
+  cards.forEach(function(card){
+    card.addEventListener('click',function(){
+      const wasPressed=card.getAttribute('aria-pressed')==='true';
+      cards.forEach(function(other){other.setAttribute('aria-pressed','false')});
+      card.setAttribute('aria-pressed',String(!wasPressed));
+    });
+    card.addEventListener('keydown',function(event){
+      if(event.key==='Escape')card.setAttribute('aria-pressed','false');
+    });
+    const avatar=card.querySelector('[data-team-photo]');
+    const note=card.querySelector('.dh-core-photo-note');
+    const path=avatar&&avatar.getAttribute('data-team-photo');
+    if(path&&path.startsWith('/assets/')&&!path.startsWith('//')){
+      const image=new Image();
+      image.alt='';
+      image.decoding='async';
+      image.onload=function(){
+        avatar.replaceChildren(image);
+        if(note)note.hidden=true;
+      };
+      image.onerror=function(){/* Keep the initials fallback if the approved file is unavailable. */};
+      image.src=path;
+    }
+  });
+  section.classList.add('is-enhanced');
+})();
+</script>
 </section>
 <!-- 7 FINAL CTA -->
 <section class="zs zcta" id="cta"><h2 class="zh">Your next big idea starts here.</h2><div class="zk zv"><button class="zb" type="button" data-go="home" style="background:#7c5cff;color:#fff;font-weight:700;">Launch Dashboard →</button><button class="zb" type="button" data-go="work">Start Building</button><button class="zb o" type="button" data-go="hack">Explore Opportunities</button></div><p class="zn zv" style="--i:1">Free for students, developers and vibe coders.</p></section>
