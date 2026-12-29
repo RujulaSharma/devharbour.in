@@ -4089,21 +4089,30 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 
 @media(min-width:761px){#intro .xh{right:max(108px,8vw)!important}}
 
-.team-branches{margin:30px auto 0;max-width:1080px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-.team-branch{border:1px solid var(--line);border-radius:19px;background:var(--card,#fff);box-shadow:0 10px 27px #44317712}
-.team-branch summary{cursor:pointer;display:flex;gap:12px;align-items:center;padding:16px;list-style:none}
+.team-branches{max-width:1080px;margin:34px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.team-branch{position:relative;border:1px solid var(--line);border-radius:23px;background:var(--card);box-shadow:0 12px 32px -22px #553e91a0;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.team-branch:hover,.team-branch:focus-within,.team-branch[open]{border-color:#a58ae6;box-shadow:0 12px 28px -15px #8c61d8a0}
+@media(hover:hover){.team-branch:hover{transform:translateY(-3px)}}
+.team-branch summary{position:relative;cursor:pointer;display:flex;min-height:164px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:11px;padding:18px 18px 28px;list-style:none;text-align:left}
 .team-branch summary::-webkit-details-marker{display:none}
-.team-branch summary::after{content:'+';margin-left:auto}
+.team-branch summary::after{content:'+';position:absolute;bottom:7px;right:16px;font-size:1.1rem;color:var(--muted)}
 .team-branch[open] summary::after{content:'−'}
-.team-branch small{display:block;margin-top:3px;line-height:1.4}
-.team-initials{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:12px;background:#eee6ff;color:#4d328e;font-weight:800}
-.team-bio{padding:0 16px 16px;font-size:.88rem;line-height:1.55}
-.team-bio p{margin:9px 0}
-.team-links{display:flex;flex-wrap:wrap;gap:12px}
-.team-links a{text-decoration:underline}
-.hack-cover img,.hkp img.event-cover{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.hkp:has(img.event-cover)>span{visibility:hidden}
-@media(max-width:760px){.team-branches{grid-template-columns:1fr}}
+.team-card-brand{width:100%;display:flex;align-items:center;gap:8px;font-weight:750;font-size:.69rem;letter-spacing:.13em}
+.team-card-marker{display:block;width:24px;height:24px;object-fit:contain}
+.team-initials{margin-left:auto;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:.65rem}
+.team-card-name{font-size:clamp(1rem,1.7vw,1.24rem);line-height:1.15;letter-spacing:-.02em}
+.team-card-role{font-size:.8rem;line-height:1.35;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:5px 9px}
+.team-bio{border-top:1px solid var(--line);margin:0 18px;padding:10px 0 16px;font-size:.88rem;line-height:1.55;text-align:left;animation:team-reveal .2s ease-out}
+.team-bio p{margin:7px 0}
+.team-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.team-links a{text-decoration:underline;text-underline-offset:3px}
+@keyframes team-reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.hack-grid,.events-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.hack-cover,.event-poster{position:relative;display:block;width:auto;aspect-ratio:2;overflow:hidden}
+.hack-cover img,.event-poster{width:100%;height:100%;object-fit:cover}
+.event-poster{height:auto}
+@media(max-width:760px){.team-branches,.hack-grid,.events-pair{grid-template-columns:1fr}.team-branch summary{min-height:0;padding:15px 15px 26px}}
+@media(prefers-reduced-motion:reduce){.team-branch,.team-bio{animation:none;transition:none}.team-branch:hover{transform:none}}
 
 </style>
 <style id="dh-winner-cards">
@@ -4891,9 +4900,36 @@ document.addEventListener('visibilitychange',sync);
 
   </div>
 <div class="team-branches" aria-label="Dev Harbour team members">
-<details class="team-branch"><summary><span class="team-initials" aria-hidden="true">VP</span><span><strong>Vaibhav Pandey</strong><small>Institutional Relations &amp; Technical Projects Lead</small></span></summary><div class="team-bio"><p>Pursuing B.Tech in Mechanical Engineering at REC. Works across software development, cybersecurity, full-stack development and AI integration.</p><p>Top 10 nationwide at the KAYA Buildathon, IIT Roorkee. Open-source contributor and WOC 6.0 and SWOC participant. Holds 19+ professional certifications.</p><p>Handles institutional relations, partnerships, sponsorship acquisition and corporate outreach. Focuses on application security and technical auditing.</p><p>Created AI Engineer OS. Projects include Astra OS, DevVault, Legal-Lite and TrustLens AI. Completed industrial training at BHEL Bhopal and VTL Rewa.</p><div class="team-links"><a href="mailto:vptech006@gmail.com">Email</a><a href="https://www.linkedin.com/in/vaibhavpandey2006/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/r3con-ng" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://vaibhav-pandey.cv" target="_blank" rel="noopener noreferrer">Portfolio ↗</a><a href="https://r3con-ng.vercel.app" target="_blank" rel="noopener noreferrer">Project portfolio ↗</a></div></div></details>
-<details class="team-branch"><summary><span class="team-initials" aria-hidden="true">GK</span><span><strong>Garima Kaira</strong><small>Technical Projects and Presentation Associate</small></span></summary><div class="team-bio"><p>Pursuing a B.Tech in Computer Science Engineering with a cybersecurity specialisation. Programs in Java, Python, C and SQL.</p><p>Uses VS Code, Git, GitHub, GitHub Desktop, MySQL, Word, Excel, PowerPoint, Canva, ChatGPT, Gemini and Claude.</p><p>Projects include a library management system in C, a restaurant menu app, a calculator and a quantum computing research project.</p><p>Participated in Code Fusion, a Java programming competition, and in technical presentations and academic group projects. Skills include research, problem-solving, communication, teamwork and presentation.</p><div class="team-links"><a href="mailto:garimakaira128@gmail.com">Email</a><a href="https://www.linkedin.com/in/garima-kaira-086971322/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div></div></details>
-<details class="team-branch"><summary><span class="team-initials" aria-hidden="true">SR</span><span><strong>Sruthik Shailesh R</strong><small>Full-Stack &amp; Frontend Development</small></span></summary><div class="team-bio"><p>Ranked 18th out of 3,600+ at BUiLDX 2026 as a solo participant. Has participated in 20+ hackathons and also organises them.</p><p>Pursuing a B.E. in CSE with AI &amp; ML at Rathinam Technical Campus. Internships at Thiranex and SWYNEX.</p><p>Co-created Gatekeeper, an open-source firewall for AI agents. Built Shortlist, an AI recruiter, and AXIOM, an AI research project. Other projects include AERIS, scribbl, Monolith and Aurelia.</p><p>Holds 25+ certificates, including credentials from AWS, Google, IBM and IIT Bombay. General Secretary of CRAFT, the technical wing of Students 4 Students.</p><div class="team-links"><a href="mailto:sruthikshaileshr@gmail.com">Email</a><a href="https://www.linkedin.com/in/sruthik-shailesh-889ab8338" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/sruthikshailesh" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://sruthikshaileshr.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio ↗</a></div></div></details>
+  <details class="team-branch">
+    <summary>
+      <span class="team-card-brand"><img class="team-card-marker" src="/assets/devharbour-logo.png" alt="" width="24" height="24"> DEV HARBOUR <span class="team-initials" aria-hidden="true">VP</span></span>
+      <strong class="team-card-name">Vaibhav Pandey</strong>
+      <span class="team-card-role">Team Member · Institutional Relations &amp; Technical Projects</span>
+    </summary>
+    <div class="team-bio"><p>Vaibhav connects Dev Harbour with campuses and works on technical projects, bringing a background in full-stack development and cybersecurity.</p><p>He studies mechanical engineering at Rewa Engineering College, placed in the national top 10 at IIT Roorkee’s KAYA Buildathon, and created AI Engineer OS.</p>
+      <div class="team-links"><a href="https://www.linkedin.com/in/vaibhavpandey2006/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/r3con-ng" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    </div>
+  </details>
+  <details class="team-branch">
+    <summary>
+      <span class="team-card-brand"><img class="team-card-marker" src="/assets/devharbour-logo.png" alt="" width="24" height="24"> DEV HARBOUR <span class="team-initials" aria-hidden="true">GK</span></span>
+      <strong class="team-card-name">Garima Kaira</strong>
+      <span class="team-card-role">Technical Projects and Presentation Associate</span>
+    </summary>
+    <div class="team-bio"><p>Garima helps turn technical work into clear presentations and project documentation. She studies computer science engineering with a cybersecurity specialisation.</p><p>Her work includes a library management system in C and a quantum computing research project. She has also competed in Code Fusion, a Java programming competition.</p>
+      <div class="team-links"><a href="https://www.linkedin.com/in/garima-kaira-086971322/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div>
+    </div>
+  </details>
+  <details class="team-branch">
+    <summary>
+      <span class="team-card-brand"><img class="team-card-marker" src="/assets/devharbour-logo.png" alt="" width="24" height="24"> DEV HARBOUR <span class="team-initials" aria-hidden="true">SR</span></span>
+      <strong class="team-card-name">Sruthik Shailesh R</strong>
+      <span class="team-card-role">Brand &amp; Community Operations Executive</span>
+    </summary>
+    <div class="team-bio"><p>Sruthik supports Dev Harbour’s brand communications, social media coordination and community engagement. He studies computer science with AI and machine learning at Rathinam Technical Campus.</p><p>A full-stack developer and hackathon organiser, he ranked 18th of more than 3,600 participants at BUiLDX 2026 and co-created Gatekeeper, an open-source firewall for AI agents.</p>
+      <div class="team-links"><a href="https://www.linkedin.com/in/sruthik-shailesh-889ab8338" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/sruthikshailesh" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    </div>
+  </details>
 </div>
 </section>
 <!-- 7 FINAL CTA -->
@@ -5395,46 +5431,22 @@ document.addEventListener('visibilitychange',sync);
 <section class="view" id="v-hack" aria-labelledby="hack-title">
   <h2 class="hack-heading" id="hack-title">Hackathons</h2>
   <div class="hack-grid">
-<article class="hack-card" id="dev-sprint">
- <div class="hack-cover"><img src="/assets/hackathon-cover-sprint.webp" alt="Dev Sprint" width="1600" height="800" loading="lazy"></div>
- <div class="hack-body">
-  <span class="hack-status hack-status--closed">Registration closed</span>
-  <h3>Dev Sprint</h3>
-  <p class="mut">A Dev Harbour hackathon for student developers to build and demonstrate working projects.</p>
-  <p><strong>Proposed tracks</strong> · AI agents and automation, developer infrastructure, payments and commerce, and student productivity.</p>
-  <p><strong>Project format</strong> · A working demo that shows the problem, the solution and how it can be tested.</p>
-  <p class="mut">Dates, prizes and final tracks will be announced by Dev Harbour.</p>
- </div>
-</article>
-    <article class="hack-card">
-      <div class="hack-cover"><img src="/assets/hackathon-cover-tatva.webp" alt="TATVA" width="1600" height="800" loading="lazy"></div>
+    <article class="hack-card" id="dev-sprint">
+      <div class="hack-cover"><img src="/assets/hackathon-cover-sprint-2027.webp" alt="" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
-        <span class="hack-status">Registration closed</span>
-        <h3>TATVA — National Hackathon 2026</h3>
-        <ul class="hack-meta" aria-label="Event details"><li>Online</li><li>Individual</li></ul>
-        <p class="mut">Develop a solution to an open problem statement.</p>
-        <p><strong>Deadline</strong> <time datetime="2026-12-06T23:59:00+05:30">6 Dec 2026, 11:59 pm IST</time></p>
-        <div class="hack-footer"><span>Registration closed</span></div>
+        <span class="hack-status hack-status--closed">Registration unavailable on Dev Harbour</span>
+        <h3>DevSprint India Hackathon</h3>
+        <p><time datetime="2027-02-07">7 February 2027</time> · Online · Individual</p>
+        <p class="mut">An online build challenge organised by Onion Air with community support from Dev Harbour. Individual participants build an original working prototype from a published problem statement.</p>
       </div>
     </article>
-    <article class="hack-card hack-card--india">
-      <div class="hack-cover"><img src="/assets/hackathon-cover-india.webp" alt="INNOVATE INDIA" width="1600" height="800" loading="lazy"></div>
+    <article class="hack-card" id="asia-hackathon">
+      <div class="hack-cover"><img src="/assets/hackathon-cover-asia-2027.webp" alt="" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
-        <span class="hack-status">Registration closed</span>
-        <h3>Innovate India — Hackathon 2026</h3>
-        <ul class="hack-meta" aria-label="Event details"><li>Online</li></ul>
-        <p class="mut">Shortlisted participants develop and submit a working prototype.</p>
-        <p><strong>Deadline</strong> <time datetime="2026-12-06T23:59:00+05:30">6 Dec 2026, 11:59 pm IST</time></p>
-        <div class="hack-footer"><span>Registration closed</span></div>
-      </div>
-    </article>
-    <article class="hack-card hack-card--orca">
-      <div class="hack-cover"><img src="/assets/hackathon-cover-orca.webp" alt="ORCATHON" width="1600" height="800" loading="lazy"></div>
-      <div class="hack-body">
-        <span class="hack-status hack-status--closed">Registration closed</span>
-        <h3>ORCA CODERS: ORCATHON 2026</h3>
-        <p class="mut">A student hackathon covering web development, AI and security.</p>
-        <div class="hack-footer"><span>Orcathon archive · Registration closed</span></div>
+        <span class="hack-status hack-status--closed">Registration unavailable on Dev Harbour</span>
+        <h3>Asia Hackathon 2027</h3>
+        <p><time datetime="2027-01-03">3 January 2027</time> · Online · Individual</p>
+        <p class="mut">Dev Harbour’s online hackathon challenges individual builders to develop an original solution to a published problem statement.</p>
       </div>
     </article>
   </div>
@@ -11217,18 +11229,9 @@ $('chTry').onclick=()=>{const c=CH[ci],b=$('chB'),open=b.hidden;if(open)b.innerH
 chRender();
 /* hackathons */
 /* ADD NEW HACKATHONS HERE: copy one block, change the text, set status to 'Live now', 'Upcoming' or 'Ended' */
-const HACKS=[{name:'Dev Sprint',shortName:'Dev Sprint',org:'Dev Harbour · Student hackathon',status:'Registration closed',headline:'Build and demo a working project',desc:'Proposed tracks include AI automation, developer infrastructure, payments and student productivity.',cover:'sprint'},{name:'TATVA – National Hackathon 2026',shortName:'TATVA<br>2026',org:'DevHarbour · 01 Nov – 06 Dec 2026 · Online · Open PS',status:'Registration closed',headline:'₹2,27,790 in prizes & AI credits',desc:'Online individual Open Problem Statement hackathon. Build your own ideas across AI, Web, Cybersecurity or Automation. Rank-wise verified certificates for all eligible submissions.',wpLink:LINKS.community,poster:''},{name:'Innovate India – Hackathon 2026',shortName:'Innovate<br>India',org:'DevHarbour · Online · 6 Dec 2026',status:'Registration closed',headline:'Round 2 submissions',desc:'Shortlisted participants develop and submit a working prototype.'},{name:'Orcathon 2K26',shortName:'Orcathon<br>2K26',org:'Orca Coders · October 2026',status:'Registration closed',headline:'₹3 lakh+ worth of AI credits & prizes',desc:'Build with AI, turn an idea into a working project, and pitch it to judges.',poster:'',cta:'Closed'}];
 const esc = window.esc;
-$('hkl').innerHTML=HACKS.map(h=>{
-const isLive=h.status==='Live now';
-const btns=[];
-if(h.link)btns.push(`<a class="zb" href="${esc(h.link)}" target="_blank" rel="noopener noreferrer">${h.cta||'Register ↗'}</a>`);
-else if(h.status!=='Registration closed') btns.push(`<a class="zb" href="#" data-t="Registration link not added yet">${h.cta||'Register ↗'}</a>`);
-if(h.wpLink)btns.push(`<a class="zb o" href="${esc(h.wpLink)}" target="_blank" rel="noopener noreferrer">WhatsApp Community ↗</a>`);
-const coverKey=h.cover||(h.name.startsWith('TATVA')?'tatva':h.name.startsWith('Innovate India')?'india':'orca');
-const label=h.shortName||h.name.split(' ').join('<br>');
-return `<article class="hk"><div class="hkp"><span>${label}</span><img class="event-cover" src="/assets/hackathon-cover-${coverKey}.webp" alt="" loading="lazy">${h.poster?`<img src="${esc(h.poster)}" alt="${esc(h.name)} poster" decoding="async" onerror="this.remove()">`:''}</div><div class="hkb"><span class="hks${isLive?' live':''}">${h.status}</span><h3>${h.name}</h3><p class="zn">${h.org}</p><p class="zhl">${h.headline}</p><p class="zd">${h.desc}</p><div class="hka">${btns.join('')}</div></div></article>`;
-}).join('');
+$('hkl').classList.add('events-pair');
+$('hkl').innerHTML = "<article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-sprint-2027.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>DevSprint India Hackathon</h3><p class=\"zn\">7 February 2027 · Online</p><a class=\"zb o\" href=\"/hack#dev-sprint\">Event details →</a></div></article><article class=\"hk\"><img class=\"event-poster\" src=\"/assets/hackathon-cover-asia-2027.webp\" alt=\"\" width=\"1600\" height=\"800\" loading=\"lazy\"><div class=\"hkb\"><span class=\"hks\">Registration unavailable on Dev Harbour</span><h3>Asia Hackathon 2027</h3><p class=\"zn\">3 January 2027 · Online</p><a class=\"zb o\" href=\"/hack#asia-hackathon\">Event details →</a></div></article>";
 const pi=document.createElement('img');/* PLACE YOUR POSTER AT: assets/orcathon-2k26-poster.jpg (next to this HTML file) */
 const MO=[['Smart India Hackathon 2026','Grand Finale expected December 2026','Offline · 36 hours · teams of 6','India’s national student hackathon from the Ministry of Education’s Innovation Cell and AICTE. Entry is through your college’s internal round.','https://www.sih.gov.in'],
 ['MLH Global Hack Week','Recurring themed weeks','Online · free · ages 13+','Week-long virtual events from Major League Hacking with workshops, daily challenges and swag.','https://events.mlh.com'],
@@ -13357,10 +13360,13 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 for (const card of document.querySelectorAll('.team-branch')) {
   card.addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'mouse') card.open = true;
+    if (event.pointerType === 'mouse' && !card.open) { card.open = true; card.dataset.hoverOpen = '1'; }
   });
   card.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse' && !card.contains(document.activeElement)) card.open = false;
+    if (event.pointerType === 'mouse' && card.dataset.hoverOpen) {
+      delete card.dataset.hoverOpen;
+      if (!card.contains(document.activeElement)) card.open = false;
+    }
   });
 }
 </script>
