@@ -4119,8 +4119,12 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 .hack-grid--archive{margin-top:18px}
 .hack-archive-title{margin-top:32px}
 @media(min-width:901px) and (hover:hover){
-  .fg.team-branches:has(.fc:hover) .fc:not(:hover),.fg.team-branches:not(:has(.fc:hover)):has(.fc:focus-within) .fc:not(:focus-within){flex:.02;opacity:0!important;padding-inline:0;overflow:hidden}
-  .fg.team-branches:not(:has(.fc:hover)) .fc:focus-within{flex:4.2}
+  .fg.team-branches:has(.fc:hover) .fc:not(:hover),.fg.team-branches:not(:has(.fc:hover)):has(.fc:focus-within) .fc:not(:focus-within){flex:.78;opacity:.48!important;filter:blur(1.5px);overflow:hidden}
+  .fg.team-branches .fc:hover,.fg.team-branches:not(:has(.fc:hover)) .fc:focus-within{flex:2.8}
+  .team-branches .fc-identity{flex-basis:clamp(150px,17vw,205px)}
+  .team-branches .fc-details{padding-left:16px}
+  .team-branches .fc-chips{gap:6px}
+  .team-branches .fc-chip{padding:4px 8px;font-size:.73rem}
   .team-branches:not(:has(.fc:hover)) .fc:focus-within .fc-details{opacity:1;transform:none;pointer-events:auto}
 }
 @media(max-width:900px),(hover:none){
