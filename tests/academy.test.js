@@ -64,9 +64,9 @@ for (const issuanceEnabled of [false, true])
         crPhone: '9876501234',
       };
       await api('team/admin', null, 403);
-      await api('team/apply', form, 400);
-      await api('team/apply', { ...form, permission: true });
-      await api('team/apply', { ...form, permission: true });
+      await api('team/apply', { ...form, crPhone: '' }, 400);
+      await api('team/apply', form);
+      await api('team/apply', form);
       assert.equal((await api('team/me')).applied, true);
       user = {
         id: 'admin',

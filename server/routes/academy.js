@@ -200,8 +200,8 @@ function createRouter({
       const enteredCrPhone = clean(req.body.crPhone ?? '', 0, 24);
       if (crName || enteredCrPhone)
         check(
-          crName.length >= 2 && enteredCrPhone && req.body.permission === true,
-          'Enter both CR details and confirm permission, or leave both blank.',
+          crName.length >= 2 && enteredCrPhone,
+          'Enter both CR details or leave both blank.',
         );
       const record = {
         name,
@@ -210,7 +210,6 @@ function createRouter({
         college,
         crName,
         crPhone: enteredCrPhone ? phone(enteredCrPhone) : '',
-        crPermission: Boolean(crName),
         submittedAt: new Date().toISOString(),
       };
       await query(

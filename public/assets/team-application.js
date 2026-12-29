@@ -93,7 +93,6 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const fields = new FormData(form);
   const body = Object.fromEntries(fields);
-  body.permission = fields.has('permission');
   const submit = form.querySelector('button[type=submit]');
   submit.disabled = true;
   status.textContent = 'Submitting your application…';
