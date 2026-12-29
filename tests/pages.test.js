@@ -103,7 +103,8 @@ test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
   assert.ok(!tatvaSection.includes('8591250390'), 'Support phone number must be removed from /my-certificate');
   assert.ok(!tatvaSection.includes('Contact support'), 'Contact support link must be removed from TATVA /my-certificate');
   assert.ok(!tatvaSection.includes('participation fee'), 'TATVA fee notice must be removed from /my-certificate');
-  assert.ok(tatvaSection.includes('Want a TATVA certificate? Apply as a new participant'), 'Participant request link must remain on /my-certificate');
+  assert.ok(tatvaSection.includes('TATVA registration is closed.'));
+  assert.ok(!tatvaSection.includes('docs.google.com/forms'));
 });
 
 test('certificate claims can be retried after a stalled or rate-limited response', { timeout: 1000 }, async () => {

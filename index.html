@@ -4088,6 +4088,23 @@ html[data-theme="dark"] .hack-footer a span{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#intro.hero-opening::after{display:none}}
 
 @media(min-width:761px){#intro .xh{right:max(108px,8vw)!important}}
+
+.team-branches{margin:30px auto 0;max-width:1080px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.team-branch{border:1px solid var(--line);border-radius:19px;background:var(--card,#fff);box-shadow:0 10px 27px #44317712}
+.team-branch summary{cursor:pointer;display:flex;gap:12px;align-items:center;padding:16px;list-style:none}
+.team-branch summary::-webkit-details-marker{display:none}
+.team-branch summary::after{content:'+';margin-left:auto}
+.team-branch[open] summary::after{content:'−'}
+.team-branch small{display:block;margin-top:3px;line-height:1.4}
+.team-initials{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:12px;background:#eee6ff;color:#4d328e;font-weight:800}
+.team-bio{padding:0 16px 16px;font-size:.88rem;line-height:1.55}
+.team-bio p{margin:9px 0}
+.team-links{display:flex;flex-wrap:wrap;gap:12px}
+.team-links a{text-decoration:underline}
+.hack-cover img,.hkp img.event-cover{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.hkp:has(img.event-cover)>span{visibility:hidden}
+@media(max-width:760px){.team-branches{grid-template-columns:1fr}}
+
 </style>
 <style id="dh-winner-cards">
 /* ===== Hero winner cards (added layer) ===== */
@@ -4529,7 +4546,7 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
     <summary>Compete</summary>
     <ul class="nav-dropdown-links">
       <li class="nav-dropdown-heading" aria-hidden="true">Find your next event</li>
-      <li><a href="/hack" data-page="hack"><span class="nav-option-title">Hackathons</span><span class="nav-option-description">Explore hackathons and registration details.</span></a></li>
+      <li><a href="/hack" data-page="hack"><span class="nav-option-title">Hackathons</span><span class="nav-option-description">Explore Dev Sprint and past hackathons.</span></a></li>
       <li><div class="nav-option-planned"><span class="nav-option-title">Coding Contests</span><span class="nav-option-description">Timed programming competitions.</span><span class="nav-option-status">Coming soon</span></div></li>
       <li><div class="nav-option-planned"><span class="nav-option-title">Live Challenges</span><span class="nav-option-description">Special developer competitions.</span><span class="nav-option-status">Coming soon</span></div></li>
       <li><a href="/#events"><span class="nav-option-title">Upcoming Events</span><span class="nav-option-description">Check announced events and opportunities.</span></a></li>
@@ -4778,10 +4795,7 @@ document.addEventListener('visibilitychange',sync);
           <span class="fro">Founder &amp; CEO @devharbour</span>
         </div>
         <div class="fk">
-          <a href="tel:+919511874292" aria-label="Call" title="Call">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.800 19.800 0 0 1-8.600-3.100 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.300 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/></svg>
-            <b>Call</b>
-          </a>
+
           <a href="https://www.linkedin.com/in/rujula-sharma-ba8a63427" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.980 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM3 9.500h4V21H3zM9.500 9.500h3.800v1.600h.1c.5-1 1.800-2 3.800-2 4 0 4.800 2.600 4.800 6V21h-4v-5.200c0-1.300 0-2.800-1.800-2.800s-2 1.300-2 2.700V21h-4z"/></svg>
             <b>LinkedIn</b>
@@ -4816,10 +4830,7 @@ document.addEventListener('visibilitychange',sync);
           <span class="fro">Founder &amp; Chief Technology Officer</span>
         </div>
         <div class="fk">
-          <a href="tel:+918591250390" aria-label="Call" title="Call">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.800 19.800 0 0 1-8.600-3.100 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.300 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/></svg>
-            <b>Call</b>
-          </a>
+
           <a href="https://www.linkedin.com/in/parth-0a8335412" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.980 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM3 9.500h4V21H3zM9.500 9.500h3.800v1.600h.1c.5-1 1.800-2 3.800-2 4 0 4.800 2.600 4.800 6V21h-4v-5.200c0-1.300 0-2.800-1.800-2.800s-2 1.300-2 2.700V21h-4z"/></svg>
             <b>LinkedIn</b>
@@ -4855,10 +4866,7 @@ document.addEventListener('visibilitychange',sync);
           <span class="fro">Co-Founder</span>
         </div>
         <div class="fk">
-          <a href="tel:+916377796464" aria-label="Call" title="Call">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.800 19.800 0 0 1-8.600-3.100 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.300 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/></svg>
-            <b>Call</b>
-          </a>
+
           <a href="https://www.linkedin.com/in/dhairya-sharma-150874419" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.980 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM3 9.500h4V21H3zM9.500 9.500h3.800v1.600h.1c.5-1 1.800-2 3.800-2 4 0 4.800 2.600 4.800 6V21h-4v-5.200c0-1.300 0-2.800-1.800-2.800s-2 1.300-2 2.700V21h-4z"/></svg>
             <b>LinkedIn</b>
@@ -4882,6 +4890,11 @@ document.addEventListener('visibilitychange',sync);
     </article>
 
   </div>
+<div class="team-branches" aria-label="Dev Harbour team members">
+<details class="team-branch"><summary><span class="team-initials" aria-hidden="true">VP</span><span><strong>Vaibhav Pandey</strong><small>Institutional Relations &amp; Technical Projects Lead</small></span></summary><div class="team-bio"><p>Pursuing B.Tech in Mechanical Engineering at REC. Works across software development, cybersecurity, full-stack development and AI integration.</p><p>Top 10 nationwide at the KAYA Buildathon, IIT Roorkee. Open-source contributor and WOC 6.0 and SWOC participant. Holds 19+ professional certifications.</p><p>Handles institutional relations, partnerships, sponsorship acquisition and corporate outreach. Focuses on application security and technical auditing.</p><p>Created AI Engineer OS. Projects include Astra OS, DevVault, Legal-Lite and TrustLens AI. Completed industrial training at BHEL Bhopal and VTL Rewa.</p><div class="team-links"><a href="mailto:vptech006@gmail.com">Email</a><a href="https://www.linkedin.com/in/vaibhavpandey2006/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/r3con-ng" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://vaibhav-pandey.cv" target="_blank" rel="noopener noreferrer">Portfolio ↗</a><a href="https://r3con-ng.vercel.app" target="_blank" rel="noopener noreferrer">Project portfolio ↗</a></div></div></details>
+<details class="team-branch"><summary><span class="team-initials" aria-hidden="true">GK</span><span><strong>Garima Kaira</strong><small>Technical Projects and Presentation Associate</small></span></summary><div class="team-bio"><p>Pursuing a B.Tech in Computer Science Engineering with a cybersecurity specialisation. Programs in Java, Python, C and SQL.</p><p>Uses VS Code, Git, GitHub, GitHub Desktop, MySQL, Word, Excel, PowerPoint, Canva, ChatGPT, Gemini and Claude.</p><p>Projects include a library management system in C, a restaurant menu app, a calculator and a quantum computing research project.</p><p>Participated in Code Fusion, a Java programming competition, and in technical presentations and academic group projects. Skills include research, problem-solving, communication, teamwork and presentation.</p><div class="team-links"><a href="mailto:garimakaira128@gmail.com">Email</a><a href="https://www.linkedin.com/in/garima-kaira-086971322/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div></div></details>
+<details class="team-branch"><summary><span class="team-initials" aria-hidden="true">SR</span><span><strong>Sruthik Shailesh R</strong><small>Full-Stack &amp; Frontend Development</small></span></summary><div class="team-bio"><p>Ranked 18th out of 3,600+ at BUiLDX 2026 as a solo participant. Has participated in 20+ hackathons and also organises them.</p><p>Pursuing a B.E. in CSE with AI &amp; ML at Rathinam Technical Campus. Internships at Thiranex and SWYNEX.</p><p>Co-created Gatekeeper, an open-source firewall for AI agents. Built Shortlist, an AI recruiter, and AXIOM, an AI research project. Other projects include AERIS, scribbl, Monolith and Aurelia.</p><p>Holds 25+ certificates, including credentials from AWS, Google, IBM and IIT Bombay. General Secretary of CRAFT, the technical wing of Students 4 Students.</p><div class="team-links"><a href="mailto:sruthikshaileshr@gmail.com">Email</a><a href="https://www.linkedin.com/in/sruthik-shailesh-889ab8338" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/sruthikshailesh" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://sruthikshaileshr.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio ↗</a></div></div></details>
+</div>
 </section>
 <!-- 7 FINAL CTA -->
 <section class="zs zcta" id="cta"><h2 class="zh">Your next big idea starts here.</h2><div class="zk zv"><button class="zb" type="button" data-go="home" style="background:#7c5cff;color:#fff;font-weight:700;">Launch Dashboard →</button><button class="zb" type="button" data-go="work">Start Building</button><button class="zb o" type="button" data-go="hack">Explore Opportunities</button></div><p class="zn zv" style="--i:1">Free for students, developers and vibe coders.</p></section>
@@ -4947,7 +4960,7 @@ document.addEventListener('visibilitychange',sync);
         <ul>
           <li><a data-go="certificate" style="font-weight:700;color:#7c5cff;">Claim Certificate ★</a></li>
           <li>TATVA 2026 Hackathon · Registration closed</li>
-          <li><a href="https://unstop.com/o/vON6wtS?lb=useupllP&utm_medium=Share&utm_source=online_coding_challenge&utm_campaign=Parthhyg96055" target="_blank" rel="noopener noreferrer">Orcathon 2K26 Archive ↗</a></li>
+          <li><span>Orcathon archive · Registration closed</span></li>
           <li><a data-go="projects">Project Showcase</a></li>
           <li><a data-go="hack">Upcoming Hackathons</a></li>
         </ul>
@@ -5382,8 +5395,19 @@ document.addEventListener('visibilitychange',sync);
 <section class="view" id="v-hack" aria-labelledby="hack-title">
   <h2 class="hack-heading" id="hack-title">Hackathons</h2>
   <div class="hack-grid">
+<article class="hack-card" id="dev-sprint">
+ <div class="hack-cover"><img src="/assets/hackathon-cover-sprint.webp" alt="Dev Sprint" width="1600" height="800" loading="lazy"></div>
+ <div class="hack-body">
+  <span class="hack-status hack-status--closed">Registration closed</span>
+  <h3>Dev Sprint</h3>
+  <p class="mut">A Dev Harbour hackathon for student developers to build and demonstrate working projects.</p>
+  <p><strong>Proposed tracks</strong> · AI agents and automation, developer infrastructure, payments and commerce, and student productivity.</p>
+  <p><strong>Project format</strong> · A working demo that shows the problem, the solution and how it can be tested.</p>
+  <p class="mut">Dates, prizes and final tracks will be announced by Dev Harbour.</p>
+ </div>
+</article>
     <article class="hack-card">
-      <div class="hack-cover hack-cover--tatva" data-name="TATVA"></div>
+      <div class="hack-cover"><img src="/assets/hackathon-cover-tatva.webp" alt="TATVA" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
         <span class="hack-status">Registration closed</span>
         <h3>TATVA — National Hackathon 2026</h3>
@@ -5394,7 +5418,7 @@ document.addEventListener('visibilitychange',sync);
       </div>
     </article>
     <article class="hack-card hack-card--india">
-      <div class="hack-cover hack-cover--india" data-name="INNOVATE INDIA"></div>
+      <div class="hack-cover"><img src="/assets/hackathon-cover-india.webp" alt="INNOVATE INDIA" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
         <span class="hack-status">Registration closed</span>
         <h3>Innovate India — Hackathon 2026</h3>
@@ -5405,12 +5429,12 @@ document.addEventListener('visibilitychange',sync);
       </div>
     </article>
     <article class="hack-card hack-card--orca">
-      <div class="hack-cover hack-cover--orca" data-name="ORCATHON"></div>
+      <div class="hack-cover"><img src="/assets/hackathon-cover-orca.webp" alt="ORCATHON" width="1600" height="800" loading="lazy"></div>
       <div class="hack-body">
         <span class="hack-status hack-status--closed">Registration closed</span>
         <h3>ORCA CODERS: ORCATHON 2026</h3>
         <p class="mut">A student hackathon covering web development, AI and security.</p>
-        <div class="hack-footer"><a href="https://unstop.com/o/vON6wtS" target="_blank" rel="noopener noreferrer">View ORCATHON archive <span aria-hidden="true">↗</span></a></div>
+        <div class="hack-footer"><span>Orcathon archive · Registration closed</span></div>
       </div>
     </article>
   </div>
@@ -5855,7 +5879,7 @@ document.addEventListener('visibilitychange',sync);
           <a href="/my-certificate?event=innovative-india">Innovative India certificates</a>
         </div>
         <div class="dh-ii-actions" id="tatva-participation-request">
-          <a href="https://docs.google.com/forms/d/e/1FAIpQLSc1HMqhFTVVfLAEXm8tJ59roYt1zPYBL6ImxMmIETJHmNIaCQ/viewform?usp=header" target="_blank" rel="noopener noreferrer">Want a TATVA certificate? Apply as a new participant ↗</a>
+          <span>TATVA registration is closed.</span>
         </div>
       </div>
       <figure class="dh-ii-preview" aria-labelledby="tatva-preview-title">
@@ -11150,7 +11174,7 @@ document.addEventListener('click',e=>{
 <script>
 /* ===== LANDING SECTIONS ===== */
 /* EDIT HERE: leave '' for any URL you don't have yet — the button then shows a "not set" message instead of a fake link. */
-const LINKS={orcathon:'https://unstop.com/o/vON6wtS?lb=useupllP&utm_medium=Share&utm_source=online_coding_challenge&utm_campaign=Parthhyg96055',instagram:'https://www.instagram.com/devharbour.official',community:'https://chat.whatsapp.com/Dt87L7lU5SOBSfKDKuNS8s',about:'',contact:'',linkedin:'https://www.linkedin.com/company/devharbour/',terms:'',poster:''};
+const LINKS={instagram:'https://www.instagram.com/devharbour.official',community:'https://chat.whatsapp.com/Dt87L7lU5SOBSfKDKuNS8s',about:'',contact:'',linkedin:'https://www.linkedin.com/company/devharbour/',terms:'',poster:''};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('[data-lk]').forEach(a=>{const u=LINKS[a.dataset.lk];if(u){a.href=u;a.target='_blank';a.rel='noopener noreferrer'}
 a.addEventListener('click',e=>{e.stopPropagation();if(!u){e.preventDefault();toast(a.textContent.replace(' ↗','')+' link isn’t set yet — add it in LINKS')}});
@@ -11193,7 +11217,7 @@ $('chTry').onclick=()=>{const c=CH[ci],b=$('chB'),open=b.hidden;if(open)b.innerH
 chRender();
 /* hackathons */
 /* ADD NEW HACKATHONS HERE: copy one block, change the text, set status to 'Live now', 'Upcoming' or 'Ended' */
-const HACKS=[{name:'TATVA – National Hackathon 2026',shortName:'TATVA<br>2026',org:'DevHarbour · 01 Nov – 06 Dec 2026 · Online · Open PS',status:'Registration closed',headline:'₹2,27,790 in prizes & AI credits',desc:'Online individual Open Problem Statement hackathon. Build your own ideas across AI, Web, Cybersecurity or Automation. Rank-wise verified certificates for all eligible submissions.',wpLink:LINKS.community,poster:''},{name:'Innovate India – Hackathon 2026',shortName:'Innovate<br>India',org:'DevHarbour · Online · 6 Dec 2026',status:'Registration closed',headline:'Round 2 submissions',desc:'Shortlisted participants develop and submit a working prototype.'},{name:'Orcathon 2K26',shortName:'Orcathon<br>2K26',org:'Orca Coders · October 2026',status:'Closed',headline:'₹3 lakh+ worth of AI credits & prizes',desc:'Build with AI, turn an idea into a working project, and pitch it to judges.',link:LINKS.orcathon,poster:'',cta:'Closed'}];
+const HACKS=[{name:'Dev Sprint',shortName:'Dev Sprint',org:'Dev Harbour · Student hackathon',status:'Registration closed',headline:'Build and demo a working project',desc:'Proposed tracks include AI automation, developer infrastructure, payments and student productivity.',cover:'sprint'},{name:'TATVA – National Hackathon 2026',shortName:'TATVA<br>2026',org:'DevHarbour · 01 Nov – 06 Dec 2026 · Online · Open PS',status:'Registration closed',headline:'₹2,27,790 in prizes & AI credits',desc:'Online individual Open Problem Statement hackathon. Build your own ideas across AI, Web, Cybersecurity or Automation. Rank-wise verified certificates for all eligible submissions.',wpLink:LINKS.community,poster:''},{name:'Innovate India – Hackathon 2026',shortName:'Innovate<br>India',org:'DevHarbour · Online · 6 Dec 2026',status:'Registration closed',headline:'Round 2 submissions',desc:'Shortlisted participants develop and submit a working prototype.'},{name:'Orcathon 2K26',shortName:'Orcathon<br>2K26',org:'Orca Coders · October 2026',status:'Registration closed',headline:'₹3 lakh+ worth of AI credits & prizes',desc:'Build with AI, turn an idea into a working project, and pitch it to judges.',poster:'',cta:'Closed'}];
 const esc = window.esc;
 $('hkl').innerHTML=HACKS.map(h=>{
 const isLive=h.status==='Live now';
@@ -11201,8 +11225,9 @@ const btns=[];
 if(h.link)btns.push(`<a class="zb" href="${esc(h.link)}" target="_blank" rel="noopener noreferrer">${h.cta||'Register ↗'}</a>`);
 else if(h.status!=='Registration closed') btns.push(`<a class="zb" href="#" data-t="Registration link not added yet">${h.cta||'Register ↗'}</a>`);
 if(h.wpLink)btns.push(`<a class="zb o" href="${esc(h.wpLink)}" target="_blank" rel="noopener noreferrer">WhatsApp Community ↗</a>`);
+const coverKey=h.cover||(h.name.startsWith('TATVA')?'tatva':h.name.startsWith('Innovate India')?'india':'orca');
 const label=h.shortName||h.name.split(' ').join('<br>');
-return `<article class="hk"><div class="hkp"><span>${label}</span>${h.poster?`<img src="${esc(h.poster)}" alt="${esc(h.name)} poster" decoding="async" onerror="this.remove()">`:''}</div><div class="hkb"><span class="hks${isLive?' live':''}">${h.status}</span><h3>${h.name}</h3><p class="zn">${h.org}</p><p class="zhl">${h.headline}</p><p class="zd">${h.desc}</p><div class="hka">${btns.join('')}</div></div></article>`;
+return `<article class="hk"><div class="hkp"><span>${label}</span><img class="event-cover" src="/assets/hackathon-cover-${coverKey}.webp" alt="" loading="lazy">${h.poster?`<img src="${esc(h.poster)}" alt="${esc(h.name)} poster" decoding="async" onerror="this.remove()">`:''}</div><div class="hkb"><span class="hks${isLive?' live':''}">${h.status}</span><h3>${h.name}</h3><p class="zn">${h.org}</p><p class="zhl">${h.headline}</p><p class="zd">${h.desc}</p><div class="hka">${btns.join('')}</div></div></article>`;
 }).join('');
 const pi=document.createElement('img');/* PLACE YOUR POSTER AT: assets/orcathon-2k26-poster.jpg (next to this HTML file) */
 const MO=[['Smart India Hackathon 2026','Grand Finale expected December 2026','Offline · 36 hours · teams of 6','India’s national student hackathon from the Ministry of Education’s Innovation Cell and AICTE. Entry is through your college’s internal round.','https://www.sih.gov.in'],
@@ -12367,7 +12392,7 @@ async function loadTatvaCertificateWindow(resetEntry = false) {
       autoLoad: false,
       initialMessage: 'Enter your registration email to access your TATVA certificate.',
       messages: {
-        'Your verified email is not on the TATVA participant list.': 'We couldn’t find an eligible TATVA registration for this email. Apply below to join the event.',
+        'Your verified email is not on the TATVA participant list.': 'We couldn’t find an eligible TATVA registration for this email. TATVA registration is closed.',
       },
       onDisplay(value, owner) {
         form.hidden = owner;
@@ -13212,7 +13237,7 @@ window.addEventListener('popstate', function() {
 <script>
 (() => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const cover of document.querySelectorAll('.hack-cover')) {
+  for (const cover of document.querySelectorAll('.hack-cover[data-name]')) {
     const canvas = document.createElement('canvas');
     const mask = document.createElement('canvas');
     const context = canvas.getContext('2d');
@@ -13328,6 +13353,16 @@ window.addEventListener('popstate', function() {
 document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('v-my-certificate').classList.contains('on')) loadMyCertificateView();
 });
+</script>
+<script>
+for (const card of document.querySelectorAll('.team-branch')) {
+  card.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') card.open = true;
+  });
+  card.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse' && !card.contains(document.activeElement)) card.open = false;
+  });
+}
 </script>
 </body>
 </html>
