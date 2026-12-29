@@ -8,39 +8,41 @@
     <link rel="stylesheet" href="/assets/academy.css" />
     <script defer src="/assets/team-application.js"></script>
     <style>
-      .join-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-        gap: 24px;
-        align-items: start;
-      }
-      .join-visual {
-        background: linear-gradient(145deg, #fff, #eee6fc);
-        border: 1px solid #e0d4f6;
-        border-radius: 24px;
-        padding: 24px;
-        overflow: hidden;
-      }
-      .join-visual img {
-        display: block;
-        width: 100%;
-        border-radius: 16px;
-        margin-top: 18px;
-      }
-      .join-visual h1 {
-        font-size: clamp(2rem, 4vw, 3.65rem);
+      main {
+        width: min(760px, calc(100% - 28px));
+        padding: clamp(14px, 3vw, 32px) 0 28px;
       }
       .join-form {
         margin: 0;
+        padding: clamp(17px, 4vw, 32px);
+        background: linear-gradient(160deg, #faf7ff, #fff 44%);
+      }
+      .join-heading {
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .join-heading h1 {
+        margin: 4px 0 6px;
+        font-size: clamp(1.7rem, 5vw, 2.5rem);
+        line-height: 1.12;
+      }
+      .join-heading p,
+      #status {
+        margin: 0;
+      }
+      #status {
+        margin-bottom: 8px;
       }
       .join-fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
+        gap: 6px 12px;
       }
       .join-fields label {
         display: grid;
-        gap: 4px;
+        gap: 3px;
+        margin: 5px 0;
       }
       .join-fields input {
         max-width: 100%;
@@ -48,6 +50,12 @@
       #permission {
         width: auto;
         min-width: auto;
+      }
+      #application > p {
+        margin: 6px 0;
+      }
+      #application button {
+        margin-top: 5px;
       }
       #results dl {
         display: grid;
@@ -58,20 +66,20 @@
         margin: 0;
         overflow-wrap: anywhere;
       }
-      @media (max-width: 700px) {
-        .join-layout,
+      @media (max-width: 560px) {
         .join-fields {
           grid-template-columns: 1fr;
+          gap: 3px;
         }
-        .join-visual {
-          padding: 18px;
+        .join-fields label {
+          margin: 3px 0;
+          gap: 2px;
         }
-        .join-visual img {
-          max-height: 170px;
-          object-fit: cover;
+        .join-fields input {
+          padding-block: 7px;
         }
-        .join-form {
-          padding: 18px;
+        #application button[type="submit"] {
+          width: 100%;
         }
       }
     </style>
@@ -79,9 +87,7 @@
   <body>
     <header>
       <div class="bar">
-        <a class="brand" href="/"
-          ><img src="/assets/devharbour-logo.png" alt="" />DEV HARBOUR</a
-        >
+        <a class="brand" href="/">DEV HARBOUR</a>
         <nav>
           <a href="/academy/">Academy</a
           ><a id="admin-link" href="/join-team/?view=applications" hidden
@@ -91,23 +97,13 @@
       </div>
     </header>
     <main>
-      <div class="join-layout" id="apply">
-        <section class="join-visual">
-          <p class="tag">Dev Harbour internships</p>
-          <h1>Join Dev Harbour Team</h1>
-          <p>
-            Help students discover our community, learning resources and
-            hackathons. Tell us about yourself and your campus.
-          </p>
-          <img
-            src="/assets/hackathon-cover-sprint-light.webp"
-            alt="Dev Harbour Dev Sprint artwork"
-            width="1600"
-            height="800"
-          />
-        </section>
+      <div id="apply">
         <section class="panel join-form">
-          <h2>Internship application</h2>
+          <div class="join-heading">
+            <p class="tag">Internship application</p>
+            <h1>Join Dev Harbour Team</h1>
+            <p>Tell us about yourself and your campus.</p>
+          </div>
           <p id="status" role="status">Checking your sign-in…</p>
           <a id="signin" class="btn primary" href="/home" hidden
             >Sign in to Dev Harbour</a
