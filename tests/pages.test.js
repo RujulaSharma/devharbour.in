@@ -57,7 +57,8 @@ test('TATVA claim page requires an explicit matching email and resumes a submitt
   assert.equal(checks, 2, 'Explicitly submitted email can resume after sign-in');
   await context.loadTatvaCertificateWindow();
   assert.equal(checks, 2);
-  assert.match(html, /#tatva-participation-request a\{color:#b42318;font-weight:700/);
+  assert.equal(options.messages['Your verified email is not on the TATVA participant list.'], 'We couldn’t find an eligible TATVA registration for this email. Event registration is closed.');
+  assert.ok(!html.includes('Apply as a new participant'));
 });
 
 test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
@@ -95,7 +96,7 @@ test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
   assert.ok(!publicHtml.includes('verifyCertPasscode'), 'No passcode verify function allowed');
   assert.ok(!publicHtml.includes('dh_cert_unlocked'), 'No passcode storage allowed');
 
-  // 7. TATVA /my-certificate card omits removed support phone & participation fee copy while keeping request link
+  // 7. TATVA certificate claims remain available without reopening closed registration.
   const tatvaStart = publicHtml.indexOf('id="tatva-certificate-window"');
   const tatvaEnd = publicHtml.indexOf('</figure>', tatvaStart);
   assert.ok(tatvaStart !== -1 && tatvaEnd > tatvaStart, 'TATVA certificate window must exist');
@@ -103,7 +104,10 @@ test('Terms, Privacy, Contact, About pages and Pro Footer Integrity', () => {
   assert.ok(!tatvaSection.includes('8591250390'), 'Support phone number must be removed from /my-certificate');
   assert.ok(!tatvaSection.includes('Contact support'), 'Contact support link must be removed from TATVA /my-certificate');
   assert.ok(!tatvaSection.includes('participation fee'), 'TATVA fee notice must be removed from /my-certificate');
-  assert.ok(tatvaSection.includes('Want a TATVA certificate? Apply as a new participant'), 'Participant request link must remain on /my-certificate');
+  assert.ok(!tatvaSection.includes('Apply as a new participant'), 'Closed registration must not advertise a new participant request');
+  assert.ok(tatvaSection.includes('106 eligible participants'), 'Eligibility badge is not a registration counter');
+  assert.ok(tatvaSection.includes('Get my certificate'), 'Existing participant claim remains available');
+  assert.ok(!publicHtml.includes('2,600 registrations'), 'Registration count is not displayed');
 });
 
 test('certificate claims can be retried after a stalled or rate-limited response', { timeout: 1000 }, async () => {

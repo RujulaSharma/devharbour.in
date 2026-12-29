@@ -4349,9 +4349,6 @@ html[data-theme="dark"] .dh-submit-btn{color:#0b0b0b}
 
 #tatva-claim .dh-ii-field,#tatva-name-form .dh-ii-field{font-weight:700;font-size:.92rem}
 #tatva-email,#tatva-claim .dh-cert-submit-btn{min-height:48px}
-#tatva-participation-request a{color:#b42318;font-weight:700;text-underline-offset:3px}
-#tatva-participation-request a:hover,#tatva-participation-request a:focus-visible{text-decoration:underline}
-html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
 
 #v-my-certificate .dh-ii-header{margin-bottom:clamp(20px,3vw,36px)}
 #v-my-certificate .dh-ii-card{padding:clamp(18px,3vw,30px);background:color-mix(in srgb,var(--surface,var(--card,#fff)) 93%,#b496e4);border-color:color-mix(in srgb,var(--line) 66%,#b496e4)}
@@ -5806,7 +5803,6 @@ document.addEventListener('visibilitychange',sync);
       <figure class="dh-ii-preview" aria-labelledby="mycert-preview-title">
         <div class="dh-ii-preview-head">
           <strong id="mycert-preview-title">Certificate preview</strong>
-          <span class="dh-ii-registrations"><span class="dh-ii-registration-dot" aria-hidden="true"></span>2,600 registrations</span>
         </div>
         <div class="dh-ii-art">
           <img id="mycert-blank" src="/assets/innovative_india_certificate.webp?v=hd-calligraphy-20261130" width="1080" height="720" loading="lazy" decoding="async" alt="Blank Innovative India participation certificate in light lavender">
@@ -5853,9 +5849,6 @@ document.addEventListener('visibilitychange',sync);
         </div>
         <div class="dh-ii-actions">
           <a href="/my-certificate?event=innovative-india">Innovative India certificates</a>
-        </div>
-        <div class="dh-ii-actions" id="tatva-participation-request">
-          <a href="https://docs.google.com/forms/d/e/1FAIpQLSc1HMqhFTVVfLAEXm8tJ59roYt1zPYBL6ImxMmIETJHmNIaCQ/viewform?usp=header" target="_blank" rel="noopener noreferrer">Want a TATVA certificate? Apply as a new participant ↗</a>
         </div>
       </div>
       <figure class="dh-ii-preview" aria-labelledby="tatva-preview-title">
@@ -12367,7 +12360,7 @@ async function loadTatvaCertificateWindow(resetEntry = false) {
       autoLoad: false,
       initialMessage: 'Enter your registration email to access your TATVA certificate.',
       messages: {
-        'Your verified email is not on the TATVA participant list.': 'We couldn’t find an eligible TATVA registration for this email. Apply below to join the event.',
+        'Your verified email is not on the TATVA participant list.': 'We couldn’t find an eligible TATVA registration for this email. Event registration is closed.',
       },
       onDisplay(value, owner) {
         form.hidden = owner;
