@@ -191,6 +191,7 @@ function catalog() {
             return '';
           return `<article class="tile"><div class="row"><span class="symbol">${icons[c.id]}</span><span class="pill">${r ? r.status : '30 lessons'}</span></div><h3>${courseName(c)}</h3><p>${c.brief}</p>
  <small>${r ? r.days.length + ' of 30 lessons complete' : 'Final project · ' + c.project}</small>
+ ${certs ? '' : '<a class="link" href="/plus/#course/' + c.id + '/1">Plus workbook →</a>'}
  ${r ? '<progress max="30" value="' + r.days.length + '"></progress>' : ''}
  ${certificateLink(r || {}) || button((r ? 'open:' : 'join:') + c.id, r ? 'Open course →' : 'Enrol →', !!r)}</article>`;
         })
@@ -624,7 +625,15 @@ async function init() {
         notify(e.message);
       }
     }
-    catalog();
+    const params = new URLSearchParams(location.search);
+    const requested = records.find(r => r.course === params.get('course'));
+    const day = Number(params.get('lesson'));
+    if (requested && Number.isInteger(day) && day >= 1 && day <= 30) {
+      active = requested;
+      await reader(day);
+    } else {
+      catalog();
+    }
   }
 }
 addEventListener('hashchange', () => {

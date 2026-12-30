@@ -1,0 +1,8 @@
+BEGIN IMMEDIATE;
+DROP TABLE IF EXISTS plus_finance;
+DROP TABLE IF EXISTS plus_entries;
+DROP TABLE IF EXISTS plus_events;
+DROP TABLE IF EXISTS plus_orders;
+DROP TABLE IF EXISTS plus_invites;
+DROP TABLE IF EXISTS plus_codes;
+COMMIT;
