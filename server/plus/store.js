@@ -9,8 +9,8 @@ function check(ok, message, status = 400) {
 
 function expiry(now) {
   const end = new Date(now);
-  const month = end.getUTCMonth();
-  end.setUTCFullYear(end.getUTCFullYear() + 1);
+  const month = (end.getUTCMonth() + 3) % 12;
+  end.setUTCMonth(end.getUTCMonth() + 3);
   if (end.getUTCMonth() !== month) end.setUTCDate(0);
   return end.getTime();
 }

@@ -609,4 +609,4 @@ function createRouter({
   );
   return router;
 }
-module.exports = { createRouter, academyId, verifyAcademyCredential };
+module.exports = { createRouter, academyId, verifyAcademyCredential, isAdmin };

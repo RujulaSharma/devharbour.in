@@ -46,7 +46,7 @@ async function api(endpoint, options = {}) {
   return { status: res.status, ok: res.ok, data };
 }
 
-async function signupAndLogin(account) {
+async function signupAndLogin(account, startTrial = false) {
   const signup = await api('/auth/signup', { method: 'POST', body: account });
   assert.strictEqual(signup.status, 201);
   const user = await db.getUserByEmail(account.email);
@@ -56,6 +56,10 @@ async function signupAndLogin(account) {
   });
   assert.strictEqual(login.status, 200);
   assert.ok(login.data.token);
+  if (startTrial) {
+    const trial = await api('/plus/trial', { method: 'POST', headers: {Authorization: 'Bearer ' + login.data.token} });
+    assert.equal(trial.status, 200);
+  }
   return login.data;
 }
 
@@ -133,7 +137,7 @@ test('4. Reading Mode & Anti-Duplicate XP Verification', async () => {
     fullName: 'Avid Reader',
     password: 'Password123!'
   };
-  const { token } = await signupAndLogin(student);
+  const { token } = await signupAndLogin(student, true);
 
   const lessonId = 'lesson-cs50-1';
 
@@ -180,7 +184,7 @@ test('6. Verified users cannot execute code on the web server', async () => {
     fullName: 'Code Challenger',
     password: 'Password123!'
   };
-  const { token } = await signupAndLogin(student);
+  const { token } = await signupAndLogin(student, true);
 
   const submission = await api('/challenges/challenge-two-sum/submit', {
     method: 'POST',
@@ -216,7 +220,7 @@ test('8. Featured Projects: Publishing, Voting, Bookmarks & Deletion Security', 
     fullName: 'Project Builder',
     password: 'Password123!'
   };
-  const { token: authorToken } = await signupAndLogin(author);
+  const { token: authorToken } = await signupAndLogin(author, true);
 
   // Create Project
   const prjData = {

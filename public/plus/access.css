@@ -179,3 +179,150 @@ a.dh-plus-tool:focus-visible {
   margin-top: 14px;
   color: #533d92;
 }
+
+.dh-plus-active .dh-gate,
+.dh-reading .dh-gate,
+.dh-access-banner[hidden],
+html:not(.dh-plus-active)
+  :is(#v-learn, #v-practice, #v-timer, #v-work, #v-projects):not(.dh-reading)
+  > :not(.dh-gate) {
+  display: none !important;
+}
+.dh-gate {
+  box-sizing: border-box;
+  width: min(100%, 600px);
+  margin: clamp(16px, 7vh, 80px) auto;
+  padding: clamp(22px, 4vw, 44px);
+  background: linear-gradient(150deg, #fff 58%, #f2edff);
+  border: 1px solid #ded5fa;
+  box-shadow: 0 16px 40px #37246d0d;
+  border-radius: 28px;
+  color: #221c38;
+  text-align: left;
+  grid-column: 1/-1;
+}
+.dh-gate .dh-gate-mark {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #645099;
+}
+.dh-gate h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  margin: 14px 0 6px;
+  letter-spacing: -0.035em;
+}
+.dh-gate p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #5c5573;
+  margin: 0 0 20px;
+}
+.dh-gate strong {
+  font-size: 14px;
+}
+.dh-gate small {
+  display: block;
+  margin: 0;
+  color: #625777;
+  font-size: 13px;
+}
+.dh-gate p:empty {
+  display: none;
+}
+.dh-gate-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0 12px;
+}
+.dh-gate-actions button,
+.dh-gate-actions a.dh-plus-tool,
+#dh-plus-access [data-trial] {
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-size: 14px;
+  min-height: 46px;
+  cursor: pointer;
+  margin: 0;
+}
+.dh-gate-actions button,
+#dh-plus-access [data-trial] {
+  background: #241d40;
+  color: white;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+#dh-plus-access [data-trial] {
+  margin-top: 16px;
+  width: 100%;
+}
+.dh-browse {
+  background: none;
+  color: #58419a;
+  font: inherit;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  padding: 16px 0 0;
+}
+.dh-access-banner {
+  display: block;
+  width: fit-content;
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  color: #573f92;
+  background: #f2edff;
+  border: 1px solid #ded3fc;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+html:not(.dh-plus-active)
+  :is(.nv, .mob-dock-btn):is(
+    [data-v='timer'],
+    [data-v='work'],
+    [data-v='practice'],
+    [data-v='projects'],
+    [data-v='learn']
+  )
+  span::after,
+html:not(.dh-plus-active)
+  :is(
+    [data-menu-action='publish'],
+    [data-page='timer'],
+    [data-page='work'],
+    [data-page='practice'],
+    [data-page='projects'],
+    [data-page='learn']
+  )
+  .nav-option-title::after,
+.dh-gate-mark::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -1px;
+  width: 13px;
+  height: 13px;
+  margin-left: 6px;
+  background: currentColor;
+  mask: url(/plus/lock.svg) center/contain no-repeat;
+}
+.dh-gate-mark::before {
+  margin: 0 7px 0 0;
+}
+@media (max-width: 540px) {
+  .dh-gate-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .mob-dock-btn[data-v] span::after {
+    width: 10px !important;
+    height: 10px !important;
+    margin-left: 2px !important;
+  }
+}

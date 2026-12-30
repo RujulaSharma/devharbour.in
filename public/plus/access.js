@@ -1,6 +1,6 @@
+import { apply, enabled, start } from './tabs.js';
 import { api, session } from './client.js';
 
-const root = document.documentElement;
 const dialog = document.createElement('dialog');
 dialog.id = 'dh-plus-access';
 dialog.setAttribute('aria-labelledby', 'dh-plus-title');
@@ -10,8 +10,8 @@ dialog.innerHTML = `
 <h2 id="dh-plus-title">Unlock Dev Harbour <span>Plus</span></h2>
 <div class="dh-plus-offer">
   <p class="dh-plus-cost"><strong>$100</strong> USD total</p>
-  <p>12 months · One payment · No auto-renewal</p>
-  <button type="button" class="dh-plus-buy">Get Dev Harbour Plus</button>
+  <p>3 months · One payment · No auto-renewal</p>
+  <button type="button" data-trial hidden>Start free 24 hours</button><button type="button" class="dh-plus-buy" hidden>Get Dev Harbour Plus</button>
   <form>
     <label for="dh-plus-code">Redeem access code</label>
     <div><input type="password" id="dh-plus-code" placeholder="Enter access code" autocomplete="off" spellcheck="false" minlength="7" maxlength="64" required>
@@ -38,26 +38,29 @@ const heading = title.innerHTML;
 let revision = 0;
 let busy = false;
 
-function display(membership) {
-  const enabled = !!membership && membership.expires > Date.now();
-  root.classList.toggle('dh-plus-active', enabled);
-  const price = document.querySelector('[data-plus-price]');
-  if (price)
-    price.textContent = enabled
-      ? 'Plus active until ' +
-        new Date(membership.expires).toLocaleDateString('en-GB')
-      : '$100 total · 12 months · No auto-renewal';
-  const redeem = document.querySelector('a[href="/plus/#redeem"]');
-  if (redeem) redeem.hidden = enabled;
-}
 async function refresh() {
   const current = ++revision;
-  const account = await api('account').catch(() => null);
-  if (current === revision) display(account?.membership);
-  return account;
+  try {
+    const account = await api('account');
+    if (current === revision) apply(account);
+    return account;
+  } catch {
+    if (current === revision) apply(null, true);
+    return null;
+  }
 }
-window.addEventListener('dh-account-change', refresh);
-window.addEventListener('pageshow', refresh);
+window.addEventListener('dh-refresh-access', refresh);
+let signedInAs;
+window.addEventListener('dh-account-change', () => {
+  const id = typeof currentUser === 'undefined' ? null : currentUser?.id;
+  if (id !== signedInAs) apply(null);
+  signedInAs = id;
+  refresh();
+});
+refresh();
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) refresh();
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh();
 });
@@ -95,7 +98,8 @@ document.addEventListener(
       return;
     event.preventDefault();
     const account = await refresh();
-    if (account?.membership) location.assign(link.href);
+    if (account?.membership || (enabled() && link.hash !== '#redeem'))
+      location.assign(link.href);
     else if (!dialog.open) showDialog(link);
   },
   true,
@@ -105,6 +109,8 @@ find('.dh-plus-close').onclick = () => dialog.close();
 dialog.onclose = () => {
   input.value = '';
 };
+find('[data-trial]').onclick = (event) => start(event.currentTarget, status);
+find('.dh-plus-buy').hidden = location.hostname !== '127.0.0.1';
 find('.dh-plus-buy').onclick = () => {
   offer.hidden = true;
   checkout.hidden = false;

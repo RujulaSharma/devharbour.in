@@ -269,7 +269,10 @@ test('Plus lifecycle in a synthetic SQLite database', async (t) => {
     },
   );
   await t.test('expiry, use limits across users and rollback', async () => {
-    assert.equal(expiry(Date.UTC(2024, 1, 29)), Date.UTC(2025, 1, 28));
+    assert.equal(expiry(Date.UTC(2024, 1, 29)), Date.UTC(2024, 4, 29));
+    assert.equal(expiry(Date.UTC(2023, 10, 30, 13)), Date.UTC(2024, 1, 29, 13));
+    assert.equal(expiry(Date.UTC(2026, 10, 30)), Date.UTC(2027, 1, 28));
+    assert.equal(expiry(Date.UTC(2026, 0, 31)), Date.UTC(2026, 3, 30));
     store.run("UPDATE plus_orders SET expires=1 WHERE user_id='student'");
     await call('student', 'member/dashboard', null, 403);
     const limited = code();

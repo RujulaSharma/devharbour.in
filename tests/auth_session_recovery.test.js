@@ -24,7 +24,8 @@ function setup({ user = null, token = '', send = async () => new Response('{}', 
   let nextTimer = 0;
   const context = {
     currentUser: user, leaderboardViewerId: null, location: { protocol: 'https:', pathname: '/profile' },
-    AbortSignal, console,
+    AbortSignal, console, Event,
+    dispatchEvent(event) { for (const listener of listeners[event.type] || []) listener(event); },
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
     document: {
       readyState: loading ? 'loading' : 'complete', hidden: false,

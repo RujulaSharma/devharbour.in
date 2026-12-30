@@ -30,7 +30,14 @@ let account,
   notification,
   renderVersion = 0;
 const preview = location.hostname === '127.0.0.1';
-const active = () => !!account?.membership;
+let expiryTimer;
+const active = () => !!account?.until;
+const until = () =>
+  new Date(account.until).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+const plan = () => (account?.membership ? 'Plus' : 'Free trial');
 const action = (name, label, primary = false) =>
   `<button type="button" class="btn ${primary ? 'primary' : ''}" data-act="${name}">${label}</button>`;
 const metric = (name, value) =>
@@ -75,40 +82,40 @@ const features = [
     'code-xml',
     'Coding practice',
     'Plan daily DSA practice and keep a solution draft for each challenge.',
-    'Challenges and browser examples',
-    'Personal practice queue and drafts',
+    'Challenge previews',
+    'Practice studio, queue and drafts',
   ],
   [
     'code',
     'terminal',
     'CodeSpace',
     'Keep a private working draft beside the online editor.',
-    'Online coding tools',
-    'Saved code scratchpad',
+    'Code previews',
+    'Editor and saved code scratchpad',
   ],
   [
     'workspace',
     'panels-top-left',
     'Live Workspace',
     'Review your tasks, assignments, notes and resources in one place.',
-    'Tasks, notes, assignments and bookmarks',
-    'Workload report and priority plan',
+    '24-hour trial',
+    'Tasks, notes, assignments and reports',
   ],
   [
     'focus',
     'timer',
     'Study Together',
     'Set a goal for your next focus session and revisit it after you study.',
-    'Study groups and timer',
-    'Private focus plan',
+    '24-hour trial',
+    'Timer, groups and focus plan',
   ],
   [
     'projects',
     'folder-kanban',
     'Project portfolio',
     'Prepare a project for publishing and track your portfolio progress.',
-    'Gallery, publishing and public profiles',
-    'Release checklist and progress report',
+    'Gallery and public profiles',
+    'Publishing, release checklist and reports',
   ],
 ];
 function tiles() {
@@ -121,37 +128,42 @@ function tiles() {
     .join('')}</div>`;
 }
 function purchase() {
-  if (active())
+  if (account?.membership)
     return `<div class="actions"><a class="btn primary" href="#dashboard">Open dashboard ${icon('arrow-right')}</a><a class="btn" href="#account">View membership</a></div>`;
-  return `<div class="actions">${action('buy', 'Get Plus ' + icon('arrow-right'), true)}${action('redeem', icon('ticket') + ' Redeem access code')}</div>`;
+  const primary = active()
+    ? '<a class="btn primary" href="#dashboard">Open dashboard</a>'
+    : !account || account.canStart
+      ? action('trial', 'Start free 24 hours', true)
+      : '';
+  return `<div class="actions">${primary}${preview ? action('buy', 'Get Plus', true) : ''}${action('redeem', icon('ticket') + ' Redeem access code')}</div>`;
 }
-const terms = '12 months from activation · No auto-renewal';
+const terms = '3 months from activation · No auto-renewal';
 function pricing() {
   return `<section class="hero"><div>
-  <div class="eyebrow">${icon('sparkles')} ${active() ? 'Membership active' : 'One membership'}</div>
+  <div class="eyebrow">${icon('sparkles')} ${active() ? plan() + ' active' : 'One membership'}</div>
   <h1>Dev Harbour <span>Plus</span></h1>
   <p>Plan your learning, practise code and take a project from the first lesson to your portfolio.</p>
-  ${active() ? `<strong>Active until ${date(account.membership.expires)}</strong>` : `<div class="price">$100 <small>total · one-time payment</small></div>`}
-  ${purchase()}<small>${terms}</small></div>
+  ${active() ? `<strong>Active until ${until()}</strong>` : `<div class="price">$100 <small>total · one-time payment</small></div>`}
+  ${purchase()}<small>One 24-hour trial per account · Plus costs $100 for 3 months · No auto-renewal</small></div>
   <div class="art" aria-hidden="true"><i>✦</i><div class="pass"><img src="/assets/devharbour-logo.png" alt=""><b>DEV HARBOUR</b><strong>Plus</strong></div><i>✦</i></div></section>
   <div class="row section"><h2>Inside Plus</h2><a href="#compare" class="link">Compare access ↓</a></div>${tiles()}
   <h2 class="section" id="compare">Free and Plus</h2>
   <div class="panel table"><table class="compare"><thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Plus adds</th></tr></thead><tbody>
   ${features.map(([, , title, , free, plus]) => `<tr><th scope="row">${title}</th><td>${free}</td><td>${plus}</td></tr>`).join('')}</tbody></table></div>
   <p>External resources, free events and earned certificates stay accessible. Membership has no effect on rankings, judging or certificate requirements.</p>
-  <p>After expiry or a full refund, Plus tools lock and your work stays saved. This local preview uses simulated payments only.</p>`;
+  <p>After expiry or a full refund, Plus tools lock and your work stays saved. ${preview ? 'This preview uses simulated payments only.' : 'Activate Plus with an account-specific access code.'}</p>`;
 }
 function accountPage() {
   const orders = account?.orders || [];
   return `<section class="panel focus"><div class="eyebrow">${esc(account?.name || 'Account')}</div>
-  <h2>${active() ? 'Dev Harbour Plus' : 'Free membership'}</h2>
-  <p>${active() ? `Active until ${date(account.membership.expires)} · No auto-renewal` : `$100 total · ${terms}`}</p>${purchase()}</section>
+  <h2>${active() ? plan() : 'Free membership'}</h2>
+  <p>${active() ? `Active until ${until()} · No auto-renewal` : `$100 total · ${terms}`}</p>${purchase()}</section>
   <h2 class="section">Orders and receipts</h2><section class="panel">${
     orders
       .map(
         (
           o,
-        ) => `<div class="row entry"><div><b>${money(o.amount)} · ${o.status}</b><small>${date(o.created)} · Test order ${o.id.slice(0, 8)}</small></div>
+        ) => `<div class="row entry"><div><b>${money(o.amount)} · ${o.status}</b><small>${date(o.created)} · Order ${o.id.slice(0, 8)}</small></div>
   ${['failed', 'pending'].includes(o.status) ? (!active() ? action('buy', 'Retry checkout') : '') : `<a class="link" href="#receipt/${o.id}">View receipt →</a>`}</div>`,
       )
       .join('') || '<p>No orders yet.</p>'
@@ -160,7 +172,7 @@ function accountPage() {
 function receipt(id) {
   const o = account?.orders.find((order) => order.id === id && order.activated);
   if (!o) throw Error('Receipt unavailable.');
-  return `<section class="panel"><div class="eyebrow">Test receipt · ${o.status}</div><h2>Dev Harbour Plus</h2><p>${o.id}</p><p>${date(o.activated)} – ${date(o.expires)} · 12 months</p><h3>${money(o.amount)} total</h3><p>${o.status === 'refunded' ? 'Refunded in full. ' : ''}Simulation only. No money collected.</p><div class="actions">${action('print', 'Print or save PDF')}<a href="#account">Back to account</a></div></section>`;
+  return `<section class="panel"><div class="eyebrow">Receipt · ${o.status}</div><h2>Dev Harbour Plus</h2><p>${o.id}</p><p>${date(o.activated)} – ${date(o.expires)} · 3 months</p><h3>${money(o.amount)} total</h3><p>${o.status === 'refunded' ? 'Refunded in full. ' : ''}${preview ? 'Simulation only. ' : ''}No money collected.</p><div class="actions">${action('print', 'Print or save PDF')}<a href="#account">Back to account</a></div></section>`;
 }
 function coursesPage() {
   return `<div class="eyebrow">Student Academy</div><h2>Course workbooks</h2><p>Keep your work beside each lesson. Submit assessments in the <a class="link" href="/academy/">free Academy →</a></p>
@@ -173,7 +185,7 @@ function locked(course, tool) {
   <p>${course ? esc(course.brief) : feature?.[3] || 'Review course progress, saved work and project activity together.'}</p>
   <strong>$100 total · ${terms}</strong>${purchase()}</section>
   <div class="panel"><h3>${course ? '30 lessons · ' + esc(course.project) : 'Free access'}</h3><p>${course ? 'Use the workbook to save a draft for each lesson. Complete graded work in Student Academy.' : feature?.[4] || 'Your regular dashboard is free.'}</p>
-  <a href="${link}" class="link">${course ? 'Open free Academy' : 'Continue for free'} →</a></div>`;
+  <a href="${link}" class="link">${course ? 'Open free Academy' : 'View details'} →</a></div>`;
 }
 function titleFor(key) {
   const [type, id, day] = key.split(':');
@@ -185,7 +197,7 @@ async function dashboard() {
   if (!active()) return locked();
   const d = await api('member/dashboard');
   const total = d.records.reduce((sum, x) => sum + x.completed, 0);
-  return `<div class="eyebrow">Plus · Active until ${date(account.membership.expires)}</div><h2>Learning dashboard</h2>
+  return `<div class="eyebrow">${plan()} · Active until ${until()}</div><h2>Learning dashboard</h2>
   <div class="grid section">${metric('Academy lessons completed', total)}${metric('Saved drafts', d.entries.length)}${metric('Projects', d.projects.length)}</div>
   <section class="panel"><div class="row"><h3>Continue working</h3><a class="link" href="#courses">All workbooks →</a></div>
   ${d.entries.map((e) => `<a class="entry row" href="#${esc(e.item.replaceAll(':', '/'))}">${esc(titleFor(e.item))}<small>${date(e.updated)} →</small></a>`).join('') || '<p>Save a draft in any Plus tool to pick it up here.</p>'}
@@ -226,7 +238,7 @@ async function workbook(parts) {
           )
           .join('') || '<small>No published projects yet.</small>';
   }
-  return `<div class="row"><a class="link" href="${course ? '#courses' : '#dashboard'}">← ${course ? 'Workbooks' : 'Dashboard'}</a><span class="chip">Plus active</span></div>
+  return `<div class="row"><a class="link" href="${course ? '#courses' : '#dashboard'}">← ${course ? 'Workbooks' : 'Dashboard'}</a><span class="chip">${plan()} active</span></div>
     <div class="split section"><article class="panel lesson"><div class="eyebrow">${course ? esc(course.name) + ' · Lesson ' + item.day + ' of 30' : 'Plus tools'}</div>
     <h2>${esc(item.title)}</h2>${content}<div class="actions"><a class="btn" href="${item.url || '/academy/?course=' + course.id + '&amp;lesson=' + item.day}">Open ${course ? 'Student Academy' : esc(catalog.sections[type].title)} →</a></div></article>
     <form class="panel" id="draft" data-item="${esc(key)}" data-revision="${item.entry?.updated || ''}"><h3>Private draft</h3>
@@ -243,7 +255,7 @@ function checkout() {
 function promptCode() {
   modal(
     'Redeem access code',
-    `<p><strong>$100 total</strong> · 12 months<br>Redeem an approved code for $0.</p><form id="redeem"><label>Access code<input name="code" type="password" required minlength="7" maxlength="64" autocomplete="off" spellcheck="false"></label><button class="btn primary">Activate Plus</button></form>`,
+    `<p><strong>$100 total</strong> · 3 months<br>Redeem an approved code for $0.</p><form id="redeem"><label>Access code<input name="code" type="password" required minlength="7" maxlength="64" autocomplete="off" spellcheck="false"></label><button class="btn primary">Activate Plus</button></form>`,
   );
 }
 async function render() {
@@ -255,9 +267,19 @@ async function render() {
       catalog || api('catalog'),
       api('account'),
     ]);
+    if (version !== renderVersion) return;
+    clearTimeout(expiryTimer);
+    if (active())
+      expiryTimer = setTimeout(
+        () => {
+          main.replaceChildren();
+          render();
+        },
+        Math.min(2147483647, account.until - account.now),
+      );
     el('admin').hidden = !account?.admin;
     el('account').innerHTML =
-      icon('user-round') + (active() ? 'Plus active' : 'Account');
+      icon('user-round') + (active() ? plan() + ' active' : 'Account');
     el('sandbox').innerHTML = preview
       ? 'Local preview · <button data-act="learner">Learner</button> / <button data-act="checkout">Checkout tester</button>'
       : '';
@@ -268,6 +290,12 @@ async function render() {
     let html;
     switch (page) {
       case 'admin':
+        if (!account?.admin) throw Error('Administrator access required.');
+        if (!account.preview) {
+          html =
+            '<section class="panel focus"><h2>Issue Plus access</h2><p>Each invitation works once for the specified account, expires in seven days and replaces any unused invitation. Redemption grants three months.</p><form id="issue"><label>Account email<input name="email" type="email" required></label><button class="btn primary">Create private code</button></form></section>';
+          break;
+        }
         html = adminPage(await api('admin'), {
           money,
           metric,
@@ -301,7 +329,8 @@ async function render() {
     main.focus({ preventScroll: true });
     if (page === 'redeem') {
       history.replaceState(null, '', '#account');
-      if (!active()) main.querySelector('[data-act="redeem"]').click();
+      if (!account?.membership)
+        main.querySelector('[data-act="redeem"]').click();
     }
     if (page === 'compare') el('compare').scrollIntoView();
     else scrollTo(0, 0);
@@ -315,7 +344,7 @@ async function activate(message) {
   await render();
   modal(
     'Plus is active',
-    `<p>${message} Your membership runs until ${date(account.membership.expires)}.</p><a class="btn primary" href="#dashboard" data-act="close">Go to dashboard →</a><a class="btn" href="#account" data-act="close">View receipt</a>`,
+    `<p>${message} Your membership runs until ${until()}.</p><a class="btn primary" href="#dashboard" data-act="close">Go to dashboard →</a><a class="btn" href="#account" data-act="close">View receipt</a>`,
   );
 }
 function handleError(error) {
@@ -356,6 +385,12 @@ document.addEventListener('click', async (event) => {
       await session('learner');
       await render();
       if (active()) return;
+    }
+    if (act === 'trial') {
+      await api('trial', {});
+      await render();
+      if (active()) location.hash = 'dashboard';
+      return;
     }
     if (act === 'redeem') return promptCode();
     if (act === 'buy') return checkout();
@@ -400,6 +435,16 @@ document.addEventListener('submit', async (event) => {
   const submit = form.querySelector('button');
   submit.disabled = true;
   try {
+    if (form.id === 'issue') {
+      const invite = await api('admin/codes', { email: values.email });
+      form.reset();
+      return modal(
+        'Private access code',
+        '<p>Copy now. This code can only be displayed once.</p><input aria-label="Access code" readonly value="' +
+          esc(invite.code) +
+          '">',
+      );
+    }
     if (form.id === 'redeem') {
       form.reset();
       await api('redeem', { code: values.code });

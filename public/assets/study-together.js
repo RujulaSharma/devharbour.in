@@ -86,7 +86,10 @@
     }
     established=true;seen=recent;
   }
+  window.addEventListener('dh-access-ended',()=>{revision++;session=null;});
+  window.addEventListener('dh-access-granted',refresh);
   async function refresh(){
+    if(!window.dhHasAccess?.())return;
     const id=syncAccount();
     if(reading||busy||(!id && !panel.getClientRects().length))return;
     reading=true;const version=revision;

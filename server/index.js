@@ -45,6 +45,15 @@ app.use(express.urlencoded({ extended: true }));
 app.use(authMiddleware);
 
 // API Routes
+const { requireAuth } = require('./auth');
+const plus = require('./plus/access').createAccess(require('./db'));
+app.use('/api/plus', require('./plus/router').createRouter(plus, require('./routes/academy').isAdmin));
+const checkPlus = (req, res, next) => (req.previewAccess || plus).gate(req, res, next);
+app.use('/api/workspace', requireAuth, checkPlus);
+app.use(['/api/study/timer','/api/study/state','/api/study/push','/api/study/push-key'], requireAuth, checkPlus);
+app.post('/api/study/group', requireAuth, (req,res,next) =>
+  ['leave','mute','visibility'].includes(req.body?.action) ? next() : checkPlus(req,res,next));
+app.post(['/api/projects','/api/challenges/:id/submit','/api/courses/lesson/:id/progress','/api/courses/lesson/:id/complete'], requireAuth, checkPlus);
 app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/academy', require('./routes/academy').createRouter());

@@ -5870,7 +5870,7 @@ document.addEventListener('visibilitychange',sync);
 
 <section class="view" id="v-settings"><div class="g">
  <div class="c s6"><div class="h"><h3>Dev Harbour Plus</h3></div>
-  <p class="mut"><span data-plus-price>$100 total · 12 months · No auto-renewal</span></p>
+  <p class="mut"><span data-plus-price>$100 total · 3 months · No auto-renewal</span></p>
   <a class="bt" href="/plus/#account">Membership</a> <a href="/plus/#redeem" class="dh-plus-tool">Redeem access code</a>
  </div>
  <div class="c s6"><div class="h"><h3>Appearance</h3><span class="tag">Theme</span></div>
@@ -6634,6 +6634,7 @@ function show(id, fromUserAction, updateHistory = fromUserAction){
     }
   }
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+id));
+  window.dispatchEvent(new Event('dh-view-change'));
   if (fromUserAction || id === document.documentElement.dataset.entryView) delete document.documentElement.dataset.entryView;
   document.querySelectorAll('.nv[data-v],.mob-dock-btn[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==id && (id !== 'settings' || location.pathname === '/theme')));
   const moreDock = document.getElementById('mob-dock-more');
@@ -8076,6 +8077,7 @@ function selectCourseModule(modNum) {
 window.selectCourseModule = selectCourseModule;
 
 function toggleModuleCompletion(modNum) {
+  if(!window.dhRequireAccess?.('learn')){closeCourseModal();return;}
   const c = P.find(item => item.id === currentModalCourseId) || P[0];
   const completedMap = getCourseCompletedModules();
   let list = completedMap[c.id] || [];
@@ -9759,7 +9761,7 @@ if (typeof LocalDB !== 'undefined') {
   LocalDB.workspace = {
     _get(key, fallback = []) {
       try {
-        const val = localStorage.getItem('dh_ws_' + key);
+        const val = localStorage.getItem((window.dhPlusAccount?.() ? 'dh_ws_user_'+window.dhPlusAccount()+'_' : 'dh_ws_') + key);
         return val ? JSON.parse(val) : fallback;
       } catch(e) {
         return fallback;
@@ -9767,7 +9769,7 @@ if (typeof LocalDB !== 'undefined') {
     },
     _save(key, val) {
       try {
-        localStorage.setItem('dh_ws_' + key, JSON.stringify(val));
+        localStorage.setItem((window.dhPlusAccount?.() ? 'dh_ws_user_'+window.dhPlusAccount()+'_' : 'dh_ws_') + key, JSON.stringify(val));
       } catch(e) {}
     },
 
@@ -10232,11 +10234,14 @@ const WorkspaceManager = {
   },
 
   async syncWithBackend() {
-    if (!window.currentUser || !localStorage.getItem('dh_token')) return;
+    const owner=window.dhPlusAccount?.();
+    if (!owner) return;
+    this.renderAll();
     try {
       const res = await fetch('/api/workspace', { headers: getAuthHeaders() });
       if (res.ok) {
         const data = await res.json();
+        if(owner!==window.dhPlusAccount?.())return;
         if (data.tasks) LocalDB.workspace._save('tasks', data.tasks);
         if (data.notes) LocalDB.workspace._save('notes', data.notes);
         if (data.assignments) LocalDB.workspace._save('assignments', data.assignments);
@@ -10406,7 +10411,7 @@ const WorkspaceManager = {
     this.renderTasks();
     this.renderOverview();
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch('/api/workspace/tasks/' + id, {
           method: 'PUT',
@@ -10423,7 +10428,7 @@ const WorkspaceManager = {
     this.renderOverview();
     toast('Task deleted');
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch('/api/workspace/tasks/' + id, {
           method: 'DELETE',
@@ -10508,7 +10513,7 @@ const WorkspaceManager = {
     LocalDB.workspace.saveNote(note);
     this.renderNotes();
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch('/api/workspace/notes/' + id, {
           method: 'PUT',
@@ -10525,7 +10530,7 @@ const WorkspaceManager = {
     this.renderOverview();
     toast('Note deleted');
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch('/api/workspace/notes/' + id, {
           method: 'DELETE',
@@ -10622,7 +10627,7 @@ const WorkspaceManager = {
     this.renderOverview();
     toast('Assignment deleted');
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch('/api/workspace/assignments/' + id, {
           method: 'DELETE',
@@ -10703,7 +10708,7 @@ const WorkspaceManager = {
     this.renderOverview();
     toast('Bookmark removed');
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch('/api/workspace/bookmarks/' + id, {
           method: 'DELETE',
@@ -10759,7 +10764,7 @@ window.handleSaveCurrentSnippet = async function() {
   WorkspaceManager.renderSnippetsDropdown();
   toast('Draft saved to Workspace');
 
-  if (window.currentUser && localStorage.getItem('dh_token')) {
+  if (window.dhHasAccess?.()) {
     try {
       await fetch('/api/workspace/snippets', {
         method: 'POST',
@@ -10775,6 +10780,7 @@ let currentModalType = 'task';
 let currentEditingId = null;
 
 window.openWsModal = function(type = 'task', editId = null) {
+  if(!window.dhRequireAccess?.('work'))return;
   currentModalType = type;
   currentEditingId = editId;
   const modal = document.getElementById('dh-ws-modal');
@@ -10991,6 +10997,7 @@ function renderModalForm() {
 
 window.handleWsFormSubmit = async function(e, type, editId) {
   e.preventDefault();
+  if(!window.dhRequireAccess?.('work')){closeWsModal();return;}
 
   if (type === 'task') {
     const title = document.getElementById('ws-form-task-title').value.trim();
@@ -11005,7 +11012,7 @@ window.handleWsFormSubmit = async function(e, type, editId) {
     closeWsModal();
     toast(editId ? 'Task updated' : 'Task added');
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch(editId ? '/api/workspace/tasks/' + editId : '/api/workspace/tasks', {
           method: editId ? 'PUT' : 'POST',
@@ -11029,7 +11036,7 @@ window.handleWsFormSubmit = async function(e, type, editId) {
     closeWsModal();
     toast(editId ? 'Note saved' : 'Note created');
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch(editId ? '/api/workspace/notes/' + editId : '/api/workspace/notes', {
           method: editId ? 'PUT' : 'POST',
@@ -11071,7 +11078,7 @@ window.handleWsFormSubmit = async function(e, type, editId) {
     closeWsModal();
     toast('Bookmark saved');
 
-    if (window.currentUser && localStorage.getItem('dh_token')) {
+    if (window.dhHasAccess?.()) {
       try {
         await fetch('/api/workspace/bookmarks', {
           method: 'POST',
@@ -12007,6 +12014,7 @@ new MutationObserver(()=>{P.querySelectorAll('span').forEach(up);R.querySelector
   });
   document.addEventListener('study-finished',event=>{playZenChime();completedSessions++;totalFocusedMinutes+=Math.floor(event.detail/60);updateStatsUI();});
   function toggleCountdownTimer() {
+    if(!window.dhRequireAccess?.('timer'))return;
     if(currentUser && window.studyTogether && currentPresetType==='focus'){
       const live=window.studyTogether.session;
       window.studyTogether.timer(live?(live.state==='running'?'pause':'resume'):'start',studyDurationSeconds);
@@ -12060,6 +12068,23 @@ new MutationObserver(()=>{P.querySelectorAll('span').forEach(up);R.querySelector
     }
   }
 
+  window.addEventListener('dh-access-ended',()=>{
+    window.closePracticeStudio?.();
+    if(document.getElementById('dh-ws-modal')?.style.display==='flex')window.closeWsModal();
+    if(document.getElementById('dh-add-project-modal')?.style.display==='flex')window.closeAddProjectModal();
+    managed=false;
+    focusRewardToken=null;
+    clearInterval(studyTimerInterval);
+    isStudyRunning=false;
+    if(timerToggleText)timerToggleText.textContent='Resume';
+    if(isSwRunning)toggleStopwatchAfterLock();
+  });
+  function toggleStopwatchAfterLock(){
+    clearInterval(swTimerInterval);
+    isSwRunning=false;
+    if(swToggleText)swToggleText.textContent='Resume';
+  }
+  window.addEventListener('dh-access-granted',()=>WorkspaceManager.syncWithBackend());
   function resetCountdownTimer() {
     if(window.studyTogether?.session)window.studyTogether.timer("cancel");
     managed=false;
@@ -12079,6 +12104,7 @@ new MutationObserver(()=>{P.querySelectorAll('span').forEach(up);R.querySelector
 
   // Stopwatch Controls
   function toggleStopwatch() {
+    if(!window.dhRequireAccess?.('timer'))return;
     if (isSwRunning) {
       clearInterval(swTimerInterval);
       isSwRunning = false;
@@ -12922,6 +12948,7 @@ const challengeDescriptions = [
 ];
 
 function openPracticeStudio(idx) {
+  if(!window.dhRequireAccess?.('practice'))return;
   activeChallengeIdx = idx;
   const c = C[idx];
   if (!c) return;
@@ -12991,6 +13018,7 @@ window.copyPracticeCode = copyPracticeCode;
 
 let psFrame = null, psTimeout = null;
 function runPracticeCode() {
+  if(!window.dhRequireAccess?.('practice'))return;
   const out = document.getElementById('ps-out');
   const res = document.getElementById('ps-res');
   out.textContent = 'Running in sandbox…';
@@ -13156,6 +13184,7 @@ window.onGoogleCredentialResponse = async function(response) {
 
 /* ===== ADD YOUR PROJECT MODAL & LIKE SYSTEM ===== */
 window.openAddProjectModal = function() {
+  if(!window.dhRequireAccess?.('projects'))return;
   const m = document.getElementById('dh-add-project-modal');
   if (m) {
     m.classList.add('open');
@@ -13174,6 +13203,7 @@ window.closeAddProjectModal = function() {
 
 window.handleAddProjectSubmit = async function(e) {
   e.preventDefault();
+  if(!window.dhRequireAccess?.('projects')){closeAddProjectModal();return;}
   const title = document.getElementById('ap-title').value.trim();
   const tagline = document.getElementById('ap-tagline').value.trim();
   const category = document.getElementById('ap-cat').value;
@@ -13191,9 +13221,9 @@ window.handleAddProjectSubmit = async function(e) {
   btn.disabled = true;
   btn.textContent = 'Publishing...';
 
-  const token = localStorage.getItem('dh-auth-token');
+  const token = localStorage.getItem('dh_token') || localStorage.getItem('dh-auth-token');
   try {
-    await fetch('/api/projects', {
+    const response = await fetch('/api/projects', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -13208,8 +13238,16 @@ window.handleAddProjectSubmit = async function(e) {
         demoUrl: demoUrl || repoUrl
       })
     });
+    if(!response.ok){
+      if(response.status===403)window.dispatchEvent(new Event('dh-refresh-access'));
+      const data=await response.json().catch(()=>({}));
+      throw Error(data.error||'Unable to publish this project.');
+    }
   } catch(err) {
-    console.warn('Backend project upload sync:', err);
+    if(msg)msg.textContent=err.message;
+    btn.disabled=false;
+    btn.textContent='Publish project';
+    return;
   }
 
   const newPrj = [
@@ -13342,7 +13380,7 @@ window.addEventListener('popstate', function() {
 <!-- profile-bundle-script:start -->
 <script src="/assets/profile-ecosystem.js?v=f222dcc3a11a" defer></script>
 <!-- profile-bundle-script:end -->
-<script src="/assets/study-together.js?v=3"></script>
+<script src="/assets/study-together.js?v=4"></script>
 <script src="/assets/live-events.js?v=20261210" defer></script>
 <script>
 (() => {

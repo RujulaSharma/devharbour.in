@@ -111,6 +111,8 @@ async function start() {
       (user) => user.id === 'owner' && user.emailVerified === true,
     ),
   );
+  const previewAccess = require('../server/plus/access').createAccess(db, store);
+  app.use((req,res,next)=>{req.previewAccess=previewAccess;next();});
   app.use(require('../server/index'));
   app.listen(port, '127.0.0.1', () =>
     console.log('Local Plus preview at ' + origin + '/home'),
