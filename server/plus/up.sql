@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS plus_invites (
 CREATE TABLE IF NOT EXISTS plus_orders (
   id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   code_id TEXT REFERENCES plus_codes(id),
-  amount INTEGER NOT NULL CHECK((amount=99900 AND code_id IS NULL) OR (amount=0 AND code_id IS NOT NULL)),
+  amount INTEGER NOT NULL CHECK((amount=10000 AND code_id IS NULL) OR (amount=0 AND code_id IS NOT NULL)),
   status TEXT NOT NULL CHECK(status IN ('pending','paid','failed','refunded','complimentary')),
   created INTEGER NOT NULL, activated INTEGER, expires INTEGER,
   UNIQUE(user_id,code_id)

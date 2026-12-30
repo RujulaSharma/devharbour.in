@@ -1,3 +1,4 @@
+import { api, session } from './client.js';
 import { adminPage } from './finance.js';
 const el = (id) => document.getElementById(id);
 const main = el('main');
@@ -11,9 +12,9 @@ const esc = (value) =>
       ],
   );
 const money = (n) =>
-  (n / 100).toLocaleString('en-IN', {
+  (n / 100).toLocaleString('en-US', {
     style: 'currency',
-    currency: 'INR',
+    currency: 'USD',
     minimumFractionDigits: 0,
   });
 const date = (n) =>
@@ -38,29 +39,6 @@ function notify(text) {
   clearTimeout(notification);
   el('notice').textContent = text;
   notification = setTimeout(() => (el('notice').textContent = ''), 5000);
-}
-async function api(path, body, method = body ? 'POST' : 'GET') {
-  const headers = { 'Content-Type': 'application/json' };
-  const token =
-    localStorage.getItem('dh_token') || localStorage.getItem('dh-auth-token');
-  if (token) headers.Authorization = 'Bearer ' + token;
-  const options = {
-    headers,
-    method,
-    cache: 'no-store',
-    body: JSON.stringify(body),
-  };
-  const url = '/api/plus/' + path;
-  let res = await fetch(url, options);
-  if (res.status === 401 && token) {
-    delete headers.Authorization;
-    res = await fetch(url, options);
-  }
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && path === 'account') return null;
-  if (!res.ok)
-    throw Error(data.error || 'Plus is temporarily unavailable. Please retry.');
-  return data;
 }
 function modal(title, body) {
   el('modal').innerHTML = `<h2 id="modalTitle">${title}</h2>${body}`;
@@ -153,7 +131,7 @@ function pricing() {
   <div class="eyebrow">${icon('sparkles')} ${active() ? 'Membership active' : 'One membership'}</div>
   <h1>Dev Harbour <span>Plus</span></h1>
   <p>Plan your learning, practise code and take a project from the first lesson to your portfolio.</p>
-  ${active() ? `<strong>Active until ${date(account.membership.expires)}</strong>` : `<div class="price">₹999 <small>total · one-time payment</small></div>`}
+  ${active() ? `<strong>Active until ${date(account.membership.expires)}</strong>` : `<div class="price">$100 <small>total · one-time payment</small></div>`}
   ${purchase()}<small>${terms}</small></div>
   <div class="art" aria-hidden="true"><i>✦</i><div class="pass"><img src="/assets/devharbour-logo.png" alt=""><b>DEV HARBOUR</b><strong>Plus</strong></div><i>✦</i></div></section>
   <div class="row section"><h2>Inside Plus</h2><a href="#compare" class="link">Compare access ↓</a></div>${tiles()}
@@ -167,7 +145,7 @@ function accountPage() {
   const orders = account?.orders || [];
   return `<section class="panel focus"><div class="eyebrow">${esc(account?.name || 'Account')}</div>
   <h2>${active() ? 'Dev Harbour Plus' : 'Free membership'}</h2>
-  <p>${active() ? `Active until ${date(account.membership.expires)} · No auto-renewal` : `₹999 total · ${terms}`}</p>${purchase()}</section>
+  <p>${active() ? `Active until ${date(account.membership.expires)} · No auto-renewal` : `$100 total · ${terms}`}</p>${purchase()}</section>
   <h2 class="section">Orders and receipts</h2><section class="panel">${
     orders
       .map(
@@ -193,7 +171,7 @@ function locked(course, tool) {
   const link = course ? '/academy/' : catalog.sections[tool]?.url || '/home';
   return `<section class="panel focus"><div class="eyebrow">${icon('lock-keyhole')} Plus preview</div><h2>${course ? esc(course.name) + ' workbook' : feature?.[2] || 'Progress dashboard'}</h2>
   <p>${course ? esc(course.brief) : feature?.[3] || 'Review course progress, saved work and project activity together.'}</p>
-  <strong>₹999 total · ${terms}</strong>${purchase()}</section>
+  <strong>$100 total · ${terms}</strong>${purchase()}</section>
   <div class="panel"><h3>${course ? '30 lessons · ' + esc(course.project) : 'Free access'}</h3><p>${course ? 'Use the workbook to save a draft for each lesson. Complete graded work in Student Academy.' : feature?.[4] || 'Your regular dashboard is free.'}</p>
   <a href="${link}" class="link">${course ? 'Open free Academy' : 'Continue for free'} →</a></div>`;
 }
@@ -259,24 +237,14 @@ async function workbook(parts) {
 function checkout() {
   modal(
     'Test checkout',
-    `<p>Dev Harbour Plus · ₹999 total</p><p>${terms}. Full refunds end access immediately.</p><small>Choose a simulated outcome. No charge will be made.</small>${action('paid', 'Simulate payment · ₹999', true)}${action('failed', 'Simulate failure')}`,
+    `<p>Dev Harbour Plus · $100 total</p><p>${terms}. Full refunds end access immediately.</p><small>Choose a simulated outcome. No charge will be made.</small>${action('paid', 'Simulate payment · $100', true)}${action('failed', 'Simulate failure')}`,
   );
 }
 function promptCode() {
   modal(
     'Redeem access code',
-    `<p>Approved accounts get the full 12 months at ₹0.</p><form id="redeem"><label>Access code<input name="code" type="password" required minlength="7" maxlength="64" autocomplete="off" spellcheck="false"></label><button class="btn primary">Activate Plus</button></form>`,
+    `<p><strong>$100 total</strong> · 12 months<br>Redeem an approved code for $0.</p><form id="redeem"><label>Access code<input name="code" type="password" required minlength="7" maxlength="64" autocomplete="off" spellcheck="false"></label><button class="btn primary">Activate Plus</button></form>`,
   );
-}
-async function session(id, key) {
-  const res = await fetch('/api/preview/session', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, key }),
-  });
-  if (!res.ok) throw Error('Local session unavailable.');
-  localStorage.removeItem('dh_token');
-  localStorage.removeItem('dh-auth-token');
 }
 async function render() {
   const version = ++renderVersion;
@@ -435,7 +403,7 @@ document.addEventListener('submit', async (event) => {
     if (form.id === 'redeem') {
       form.reset();
       await api('redeem', { code: values.code });
-      return await activate('Access code accepted. Total ₹0.');
+      return await activate('Access code accepted. Total $0.');
     }
     if (form.id === 'draft') {
       const result = await api(

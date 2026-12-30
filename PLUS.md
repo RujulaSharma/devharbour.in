@@ -1,6 +1,6 @@
 # Dev Harbour Plus · local review
 
-Proposed terms for approval — ₹999 total for 12 calendar months from activation (UTC, clamped to the end of the month), paid once. No automatic renewal, stacking or card storage. A full refund ends the corresponding grant immediately. Complimentary access has the same duration. Personal work survives expiry. This preview uses simulated INR, no real settlement or prize funding.
+Proposed terms for approval — $100 total for 12 calendar months from activation (UTC, clamped to the end of the month), paid once. No automatic renewal, stacking or card storage. A full refund ends the corresponding grant immediately. Complimentary access has the same duration. Personal work survives expiry. This preview uses simulated USD, no real settlement or prize funding.
 
 | Area | Existing free access | Plus, enforced under /api/plus/member |
 | --- | --- | --- |
@@ -16,9 +16,9 @@ The landing page explicitly promises free learning. All existing entry points st
 
 ## Local review
 
-Run `npm ci` with Node 24 and then `npm run preview:plus`. Open [membership](http://127.0.0.1:4189/plus/). The preview wraps the existing Express app, binds to loopback and uses its account verification, sessions, workspace and Academy reader against a separate SQLite file. The regular production entry point has no Plus backend. Keep this branch local.
+Run `npm ci` with Node 24 and then `npm run preview:plus`. Open the [original dashboard](http://127.0.0.1:4189/home) and click a locked Plus option to buy or redeem in place. The preview wraps the existing Express app, binds to loopback and uses its account verification, sessions, workspace and Academy reader against `.local/plus-usd.sqlite`. Previous INR test data stays in `.local/plus.sqlite`. The regular production entry point has no Plus backend. Keep this branch local.
 
-* The footer switches between two synthetic students. Guest checkout and redemption start a learner session. Use **Learner** for the private invitation and **Checkout tester** for the ₹999 simulation. The two sample sessions share the browser's cookie jar. Use separate profiles to review concurrently.
+* The footer switches between two synthetic students. Guest checkout and redemption start a learner session. Use **Learner** for the private invitation and **Checkout tester** for the $100 simulation. The two sample sessions share the browser's cookie jar. Use separate profiles to review concurrently.
 * The initial invitation is one use for learner over seven days. On a fresh machine, pipe a code from a private secret source to `node scripts/plus-preview.js --invite` on stdin before starting. Verifiers use HMAC with a random local key. No code recovery. Keep the ignored `.local` directory private.
 * The local owner opens `.local/owner.html` and follows the launch link. It contains a private ticket regenerated at startup. Use the synthetic account IDs above to create new invites. Disable a code to stop future redemptions. A disabled invite does not revoke previous grants.
 * Test checkout signs events locally. The webhook adapter authenticates the raw bytes and checks freshness, currency, amount, order and event ID. Only full refunds are supported. An approved percentage is applied to positive simulated net after refunds, operating costs and charges. Secured funds are zero.

@@ -210,7 +210,7 @@ test('Plus lifecycle in a synthetic SQLite database', async (t) => {
     'signed events, amount validation, failure recovery, idempotency and refund',
     async () => {
       const order = await call('second', 'orders', { amount: 1 });
-      assert.equal(order.amount, 99900);
+      assert.equal(order.amount, 10000);
       assert.equal((await call('second', 'orders', {})).id, order.id);
       const simulate = 'orders/' + order.id + '/simulate';
       await call('student', simulate, { outcome: 'paid' }, 404);
@@ -223,8 +223,8 @@ test('Plus lifecycle in a synthetic SQLite database', async (t) => {
         orderId: retry.id,
         outcome: 'paid',
         timestamp: Date.now(),
-        amount: 99900,
-        currency: 'INR',
+        amount: 10000,
+        currency: 'USD',
       };
       const send = (payload, status = 200) =>
         call(null, 'webhook', payload, status, 'POST', {
@@ -235,6 +235,7 @@ test('Plus lifecycle in a synthetic SQLite database', async (t) => {
         });
       await call(null, 'webhook', event, 401);
       await send({ ...event, amount: 1 }, 400);
+      await send({ ...event, currency: 'INR' }, 400);
       await send({ ...event, timestamp: 1 }, 400);
       await send(event);
       assert((await send(event)).duplicate);
@@ -254,15 +255,15 @@ test('Plus lifecycle in a synthetic SQLite database', async (t) => {
         fees: 1000,
         approved: true,
       });
-      assert.equal(finance.net, 98000);
-      assert.equal(finance.reserve, 24500);
+      assert.equal(finance.net, 8100);
+      assert.equal(finance.reserve, 2025);
       assert.equal(finance.secured, 0);
       const refund = 'admin/orders/' + retry.id + '/refund';
       await call('owner', refund, {});
       await call('owner', refund, {});
       await send(event);
       await call('second', 'member/dashboard', null, 403);
-      assert.equal((await call('owner', 'admin')).refunds, 99900);
+      assert.equal((await call('owner', 'admin')).refunds, 10000);
       assert.equal((await call('owner', 'admin')).reserve, 0);
       assert.equal((await call('second', 'account')).membership, null);
     },

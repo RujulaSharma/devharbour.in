@@ -17,7 +17,7 @@ fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 const port = Number(process.env.PLUS_PORT || 4189);
 const origin = 'http://127.0.0.1:' + port;
 Object.assign(process.env, {
-  DB_PATH: path.join(dir, 'plus.sqlite'),
+  DB_PATH: path.join(dir, 'plus-usd.sqlite'),
   DB_PROVIDER: 'sqlite',
   APP_BASE_URL: origin,
   NODE_ENV: 'development',
@@ -113,7 +113,7 @@ async function start() {
   );
   app.use(require('../server/index'));
   app.listen(port, '127.0.0.1', () =>
-    console.log('Local Plus preview at ' + origin + '/plus/'),
+    console.log('Local Plus preview at ' + origin + '/home'),
   );
 }
 start().catch(() => {

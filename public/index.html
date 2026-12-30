@@ -101,6 +101,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#faf8ff">
+<link href="/plus/access.css" rel="stylesheet">
+<script type="module" src="/plus/access.js"></script>
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/devharbour-icon-96.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/devharbour-icon-32.png">
 <link rel="shortcut icon" href="/favicon.ico">
@@ -4574,7 +4576,7 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
       <li><a href="/learn#pg" data-page="learn"><span class="nav-option-title">Developer Roadmaps</span><span class="nav-option-description">Explore roadmaps in the engineering tracks.</span></a></li>
       <li><a href="/learn" data-page="learn"><span class="nav-option-title">Learning Paths</span><span class="nav-option-description">Follow structured beginner-to-advanced tracks.</span></a></li>
       <li><a href="/guides/"><span class="nav-option-title">Tutorials &amp; Resources</span><span class="nav-option-description">Worked examples, release checklists, and study guides.</span></a></li>
-      <li><a href="/plus/"><span class="nav-option-title">Dev Harbour Plus</span><span class="nav-option-description">Explore workbooks, practice plans and membership.</span></a></li>
+      <li><a href="/plus/#dashboard"><span data-plus-label class="nav-option-title">Dev Harbour Plus</span><span class="nav-option-description">Explore workbooks, practice plans and membership.</span></a></li>
     </ul>
   </details>
   <details class="nav-dropdown" name="site-navbar-menu">
@@ -5162,7 +5164,7 @@ document.addEventListener('visibilitychange',sync);
 
 <!-- DASHBOARD -->
 <section class="view on" id="v-home"><div class="g">
- <div class="c k s5"><div class="h"><h3>Overall Information</h3><span class="tag">Platform</span></div>
+ <div class="c k s5"><div class="h dh-plus-row"><h3>Overall Information</h3><a class="dh-plus-tool" href="/plus/#dashboard">Plus report</a></div>
   <div class="big"><div><b id="n1"></b><span>coding challenges</span></div><div><b id="n2"></b><span>hackathon featured</span></div></div><div class="bar"></div>
   <div class="tl"><div><b id="t1"></b><span>Paths</span></div><div><b id="t2"></b><span>Projects</span></div><div><b id="t3"></b><span>Challenges</span></div></div></div>
   <div class="c s4"><div class="h"><h3>Weekly progress</h3><span class="tag" id="wp-tag">Active</span></div>
@@ -5177,6 +5179,7 @@ document.addEventListener('visibilitychange',sync);
 
 <section class="view" id="v-learn">
 <a class="bt" href="/academy/">Student Academy · 30-day language courses →</a>
+  <a class="dh-plus-tool" href="/plus/#paths">Path planner</a>
   <div class="dh-learn-hero">
     <div class="dh-learn-badge">
       <svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -5210,7 +5213,7 @@ document.addEventListener('visibilitychange',sync);
   <div id="dh-practice-list-wrap">
     <div class="practice-overview">
       <div class="c">
-        <div class="h" id="practice-challenges"><h3>Popular Coding Challenges</h3></div>
+        <div class="h dh-plus-row" id="practice-challenges"><h3>Popular Coding Challenges</h3><a class="dh-plus-tool" href="/plus/#practice">Practice queue</a></div>
         <div class="fl" id="cf"></div>
         <input class="srch" style="background:var(--soft)" id="cq" placeholder="Search challenges…" aria-label="Search challenges">
         <div id="cl"></div>
@@ -5296,6 +5299,7 @@ document.addEventListener('visibilitychange',sync);
           <svg class="i" viewBox="0 0 24 24"><path d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/></svg>
           <span>Focus Station</span>
         </div>
+        <a class="dh-plus-tool" href="/plus/#focus">Focus plan</a>
         <h2>Flip Clock & Study Countdown</h2>
         <p class="mut">Minimalist aesthetic flip clock engineered for deep work and Pomodoro sprints.</p>
       </div>
@@ -5500,6 +5504,7 @@ document.addEventListener('visibilitychange',sync);
 <section class="view" id="v-projects">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;">
     <div class="fl" id="pf"></div>
+    <a class="dh-plus-tool" href="/plus/#projects">Portfolio planner</a>
     <button type="button" class="bt d" onclick="openAddProjectModal()" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;font-size:13px;font-weight:700;border-radius:99px;cursor:pointer;">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
       <span>Add Project</span>
@@ -5554,6 +5559,7 @@ document.addEventListener('visibilitychange',sync);
   <div class="ws-head-wrap">
     <div class="ws-head-text">
       <h2>My Workspace</h2>
+      <a class="dh-plus-tool" href="/plus/#workspace">Workload report</a>
       <p>Plan. Organize. Create.</p>
     </div>
     <div class="ws-top-actions">
@@ -5753,7 +5759,7 @@ document.addEventListener('visibilitychange',sync);
   <div class="ws-panel" id="ws-panel-scratchpad">
     <div class="ws-card">
       <div class="ws-card-head">
-        <div><h3>Code Scratchpad</h3><small>Write, test and save algorithmic drafts</small></div>
+        <div><h3>Code Scratchpad</h3><a class="dh-plus-tool" href="/plus/#code">Private draft</a><small>Write, test and save algorithmic drafts</small></div>
         <div style="display:flex;align-items:center;gap:8px">
           <select id="ws-snippets-dropdown" class="ws-pill-btn" style="border-radius:10px" aria-label="Load Saved Snippet" onchange="handleLoadSavedSnippet(this.value)">
             <option value="">Load Saved Draft...</option>
@@ -5864,8 +5870,8 @@ document.addEventListener('visibilitychange',sync);
 
 <section class="view" id="v-settings"><div class="g">
  <div class="c s6"><div class="h"><h3>Dev Harbour Plus</h3></div>
-  <p class="mut">Manage membership, redeem access and view your receipts.</p>
-  <a class="bt" href="/plus/#account">Membership</a> <a class="bt" href="/plus/#redeem">Redeem access code</a>
+  <p class="mut"><span data-plus-price>$100 total · 12 months · No auto-renewal</span></p>
+  <a class="bt" href="/plus/#account">Membership</a> <a href="/plus/#redeem" class="dh-plus-tool">Redeem access code</a>
  </div>
  <div class="c s6"><div class="h"><h3>Appearance</h3><span class="tag">Theme</span></div>
   <p class="mut">Choose how Dev Harbour looks. Your choice is saved on this device.</p>
@@ -6397,7 +6403,7 @@ const [dashboardButton, ...navButtons] = V.map(([view, label, icon]) =>
   `<button class="nv" data-v="${view}">${I(icon)}<span class="sidebar-label">${label}</span></button>`
 );
 navButtons.splice(1,0,'<a class="nv" href="/academy/" aria-label="Student Academy">'+I('M2 9l10-5 10 5-10 5zM6 11v6l6 3 6-3v-6')+'<span class="sidebar-label">Student Academy</span></a>',
-  '<a class="nv" href="/plus/#dashboard" aria-label="Dev Harbour Plus">'+I('M12 4v16M4 12h16')+'<span class="sidebar-label">Dev Harbour Plus</span></a>');
+  '<a class="nv" data-plus-entry href="/plus/#dashboard" aria-label="Dev Harbour Plus"><span class="sidebar-label" data-plus-label>Dev Harbour Plus</span></a>');
 $('nav').innerHTML = navButtons.join('');
 $('sidebar-toggle').insertAdjacentHTML('beforebegin', dashboardButton);
 
@@ -8773,6 +8779,7 @@ function updateNotificationBadge() {
 }
 
 function updateAuthUI() {
+  window.dispatchEvent(new Event("dh-account-change"));
   updateNotificationBadge();
   // Optional profile rendering must never interrupt authentication controls.
   try { Promise.resolve(window.renderProfilePage?.()).catch(() => {}); } catch {}

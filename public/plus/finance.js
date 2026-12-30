@@ -20,8 +20,8 @@ export function adminPage(data, { money, metric, date, action, esc }) {
  <div class="actions"><button class="btn primary">Create code</button></div></form>
  <div class="panel"><h3>Access codes</h3>${data.codes.map((c) => `<div class="entry row"><div>${esc(c.accounts)} · ${c.used}/${c.max_uses} used<small>${c.id.slice(0, 8)} · Expires ${date(c.expires)}</small></div>${c.disabled ? 'Disabled' : c.expires <= Date.now() ? 'Expired' : action('disable:' + c.id, 'Disable')}</div>`).join('') || '<p>No codes yet.</p>'}</div></div>
  <form class="panel" id="finance"><h3>Prize reserve</h3><p>Apply an approved percentage to positive net proceeds. All figures here are simulations.</p>
- <label>Operating costs (₹)<input type="number" step="0.01" min="0" required name="costs" value="${data.costs / 100}"></label>
- <label>Processing charges (₹)<input type="number" step="0.01" min="0" name="fees" required value="${data.fees / 100}"></label>
+ <label>Operating costs (USD)<input type="number" step="0.01" min="0" required name="costs" value="${data.costs / 100}"></label>
+ <label>Processing charges (USD)<input type="number" step="0.01" min="0" name="fees" required value="${data.fees / 100}"></label>
  <label>Allocation (%)<input type="number" min="0" max="100" required name="percentage" value="${data.percentage}"></label>
  <label><input type="checkbox" name="approved" required> I approve this test allocation.</label>
  <div class="actions"><button class="btn primary">Save allocation</button></div></form></div>

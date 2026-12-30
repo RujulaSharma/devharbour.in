@@ -2,7 +2,7 @@ const { randomUUID, createHmac, timingSafeEqual } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 
-const total = 99900; // All amounts in paise.
+const total = 10000; // All amounts in US cents.
 function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
 }
@@ -166,7 +166,7 @@ function createStore(db, pepper, webhookKey) {
         Number.isSafeInteger(timestamp) &&
         Math.abs(Date.now() - timestamp) < 300000 &&
         amount === total &&
-        currency === 'INR' &&
+        currency === 'USD' &&
         ['paid', 'failed', 'refunded'].includes(outcome),
       'Invalid event.',
     );
@@ -234,7 +234,7 @@ function createStore(db, pepper, webhookKey) {
         orderId,
         outcome,
         amount: total,
-        currency: 'INR',
+        currency: 'USD',
         timestamp: Date.now(),
       }),
     );
