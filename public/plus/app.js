@@ -1,4 +1,4 @@
-import { api, session } from './client.js';
+import { api, session, paymentRequest } from './client.js';
 import { adminPage } from './finance.js';
 const el = (id) => document.getElementById(id);
 const main = el('main');
@@ -31,13 +31,13 @@ let account,
   renderVersion = 0;
 const preview = location.hostname === '127.0.0.1';
 let expiryTimer;
-const active = () => !!account?.until;
+const active = () => !!account?.membership;
 const until = () =>
   new Date(account.until).toLocaleString(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
-const plan = () => (account?.membership ? 'Plus' : 'Free trial');
+const plan = () => 'Plus';
 const action = (name, label, primary = false) =>
   `<button type="button" class="btn ${primary ? 'primary' : ''}" data-act="${name}">${label}</button>`;
 const metric = (name, value) =>
@@ -98,7 +98,7 @@ const features = [
     'panels-top-left',
     'Live Workspace',
     'Review your tasks, assignments, notes and resources in one place.',
-    '24-hour trial',
+    'Plus required',
     'Tasks, notes, assignments and reports',
   ],
   [
@@ -106,7 +106,7 @@ const features = [
     'timer',
     'Study Together',
     'Set a goal for your next focus session and revisit it after you study.',
-    '24-hour trial',
+    'Plus required',
     'Timer, groups and focus plan',
   ],
   [
@@ -130,12 +130,7 @@ function tiles() {
 function purchase() {
   if (account?.membership)
     return `<div class="actions"><a class="btn primary" href="#dashboard">Open dashboard ${icon('arrow-right')}</a><a class="btn" href="#account">View membership</a></div>`;
-  const primary = active()
-    ? '<a class="btn primary" href="#dashboard">Open dashboard</a>'
-    : !account || account.canStart
-      ? action('trial', 'Start free 24 hours', true)
-      : '';
-  return `<div class="actions">${primary}${preview ? action('buy', 'Get Plus', true) : ''}${action('redeem', icon('ticket') + ' Redeem access code')}</div>`;
+  return `<div class="actions">${action('buy', 'Pay $100', true)}${action('redeem', icon('ticket') + ' Redeem access code')}</div>`;
 }
 const terms = '3 months from activation · No auto-renewal';
 function pricing() {
@@ -144,7 +139,7 @@ function pricing() {
   <h1>Dev Harbour <span>Plus</span></h1>
   <p>Plan your learning, practise code and take a project from the first lesson to your portfolio.</p>
   ${active() ? `<strong>Active until ${until()}</strong>` : `<div class="price">$100 <small>total · one-time payment</small></div>`}
-  ${purchase()}<small>One 24-hour trial per account · Plus costs $100 for 3 months · No auto-renewal</small></div>
+  ${purchase()}<small>Plus costs $100 for 3 months · No auto-renewal</small></div>
   <div class="art" aria-hidden="true"><i>✦</i><div class="pass"><img src="/assets/devharbour-logo.png" alt=""><b>DEV HARBOUR</b><strong>Plus</strong></div><i>✦</i></div></section>
   <div class="row section"><h2>Inside Plus</h2><a href="#compare" class="link">Compare access ↓</a></div>${tiles()}
   <h2 class="section" id="compare">Free and Plus</h2>
@@ -376,6 +371,7 @@ document.addEventListener('click', async (event) => {
           : 'Already in your Workspace.',
       );
     }
+    if (act === 'buy' && !preview) return modal('Pay $100 USD',paymentRequest);
     if (!account) {
       if (!preview)
         return modal(
@@ -385,12 +381,6 @@ document.addEventListener('click', async (event) => {
       await session('learner');
       await render();
       if (active()) return;
-    }
-    if (act === 'trial') {
-      await api('trial', {});
-      await render();
-      if (active()) location.hash = 'dashboard';
-      return;
     }
     if (act === 'redeem') return promptCode();
     if (act === 'buy') return checkout();

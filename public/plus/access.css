@@ -240,7 +240,7 @@ html:not(.dh-plus-active)
 }
 .dh-gate-actions button,
 .dh-gate-actions a.dh-plus-tool,
-#dh-plus-access [data-trial] {
+#dh-plus-access .dh-plus-buy {
   border-radius: 14px;
   padding: 12px 18px;
   font-size: 14px;
@@ -249,7 +249,7 @@ html:not(.dh-plus-active)
   margin: 0;
 }
 .dh-gate-actions button,
-#dh-plus-access [data-trial] {
+#dh-plus-access .dh-plus-buy {
   background: #241d40;
   color: white;
   border: none;
@@ -257,7 +257,7 @@ html:not(.dh-plus-active)
   font-size: 14px;
   font-weight: 700;
 }
-#dh-plus-access [data-trial] {
+#dh-plus-access .dh-plus-buy {
   margin-top: 16px;
   width: 100%;
 }

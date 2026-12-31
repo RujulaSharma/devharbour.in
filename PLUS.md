@@ -1,8 +1,8 @@
 # Dev Harbour Plus
 
-Each verified account can start one continuous 24-hour trial. The window covers all premium tools, even after signing out or switching devices. No automatic trial starts on page load. Plus costs $100 USD total for three calendar months from activation, clamped to the last valid day in UTC. There is no automatic renewal. Once activated, Plus supersedes any trial.
+Plus costs $100 USD total for three calendar months from activation, clamped to the last valid day in UTC. There is no automatic renewal.
 
-| Area | Always available | Trial or Plus |
+| Area | Always available | Plus |
 | --- | --- | --- |
 | Academy | Reading, exercises, project submissions, earned certificates | Guided workbooks and private notes |
 | Learn | Resource catalog, free external links and guides | Path planning and module progress |
@@ -14,7 +14,7 @@ Each verified account can start one continuous 24-hour trial. The window covers 
 
 ## Release
 
-Production uses the existing private profile_entries store for plus-access and plus-draft. No migration, background activation or retroactive trial required. Membership state uses account-scoped optimistic updates. An authenticated owner can use /plus/#admin to create an account-specific, single-use invitation with a seven-day redemption window. Creating a replacement invalidates the earlier unused invitation. Only a verifier is stored. No card processing, simulated payment API or test sign-in on the production server. Do not use preview codes in production.
+Production uses the existing private profile_entries store for plus-access and plus-draft. No migration, background activation or free access period required. Membership state uses account-scoped optimistic updates. An authenticated owner can use /plus/#admin to create an account-specific, single-use invitation with a seven-day redemption window. Creating a replacement invalidates the earlier unused invitation. Only a verifier is stored. No card processing, simulated payment API or test sign-in on the production server. Do not use preview codes in production.
 
 Run node --test tests/plus_access.test.js tests/plus.test.js tests/workspace.test.js for lifecycle and API coverage. Roll back by redeploying the prior frontend and backend together. Preserve private entries and workspace records.
 

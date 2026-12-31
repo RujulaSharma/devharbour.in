@@ -46,7 +46,7 @@ async function api(endpoint, options = {}) {
   return { status: res.status, ok: res.ok, data };
 }
 
-async function signupAndLogin(account, startTrial = false) {
+async function signupAndLogin(account, activatePlus = false) {
   const signup = await api('/auth/signup', { method: 'POST', body: account });
   assert.strictEqual(signup.status, 201);
   const user = await db.getUserByEmail(account.email);
@@ -56,9 +56,8 @@ async function signupAndLogin(account, startTrial = false) {
   });
   assert.strictEqual(login.status, 200);
   assert.ok(login.data.token);
-  if (startTrial) {
-    const trial = await api('/plus/trial', { method: 'POST', headers: {Authorization: 'Bearer ' + login.data.token} });
-    assert.equal(trial.status, 200);
+  if (activatePlus) {
+    await require('./plus-fixture.cjs')(db, account.email);
   }
   return login.data;
 }

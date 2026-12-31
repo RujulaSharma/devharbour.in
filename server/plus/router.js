@@ -171,18 +171,17 @@ function createRouter(store, isAdmin) {
     res.json({ courses: catalog, sections }),
   );
   router.use(requireAuth, csrf);
-  const account = (begin) =>
+  const account =
     route(async (req, res) =>
       res.json({
         accountId: req.user.id,
         name: req.user.full_name,
         admin: isAdmin(req.user),
         preview,
-        ...(await access.status(req.user.id, begin)),
+        ...(await access.status(req.user.id)),
       }),
     );
-  router.get('/account', account(false));
-  router.post('/trial', rateLimit({ max: 20 }), account(true));
+  router.get('/account', account);
   // Limit by authenticated account as well as the network address.
   const attempts = new Map();
   router.post(

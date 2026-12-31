@@ -64,7 +64,7 @@ test('Workspace API Endpoints Suite', async (t) => {
   assert.ok(token, 'Login should provide an authenticated session');
   const authHeaders = { 'Authorization': `Bearer ${token}` };
   assert.equal((await request('GET','/api/workspace',null,authHeaders)).status,403);
-  assert.equal((await request('POST','/api/plus/trial',{},authHeaders)).status,200);
+  await require('./plus-fixture.cjs')(db, testEmail);
 
   // 2. Test GET /api/workspace initial state
   await t.test('GET /api/workspace returns initial empty structure', async () => {

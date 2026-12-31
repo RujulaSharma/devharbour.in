@@ -1,5 +1,5 @@
-import { apply, enabled, start } from './tabs.js';
-import { api, session } from './client.js';
+import { apply, enabled } from './tabs.js';
+import { api, session, paymentRequest } from './client.js';
 
 const dialog = document.createElement('dialog');
 dialog.id = 'dh-plus-access';
@@ -11,7 +11,7 @@ dialog.innerHTML = `
 <div class="dh-plus-offer">
   <p class="dh-plus-cost"><strong>$100</strong> USD total</p>
   <p>3 months · One payment · No auto-renewal</p>
-  <button type="button" data-trial hidden>Start free 24 hours</button><button type="button" class="dh-plus-buy" hidden>Get Dev Harbour Plus</button>
+  <button type="button" class="dh-plus-buy">Pay $100</button>
   <form>
     <label for="dh-plus-code">Redeem access code</label>
     <div><input type="password" id="dh-plus-code" placeholder="Enter access code" autocomplete="off" spellcheck="false" minlength="7" maxlength="64" required>
@@ -109,13 +109,17 @@ find('.dh-plus-close').onclick = () => dialog.close();
 dialog.onclose = () => {
   input.value = '';
 };
-find('[data-trial]').onclick = (event) => start(event.currentTarget, status);
-find('.dh-plus-buy').hidden = location.hostname !== '127.0.0.1';
 find('.dh-plus-buy').onclick = () => {
+  if(!dialog.open){showOffer();next.href='/plus/#account';next.textContent='View membership';dialog.showModal();}
+  if(location.hostname!=='127.0.0.1'){
+    title.textContent='Pay $100 USD';
+    checkout.innerHTML=paymentRequest+'<button type="button" class="dh-plus-back">Back to redemption</button>';
+    find('.dh-plus-back').onclick=()=>{showOffer();input.focus()};
+  }
   offer.hidden = true;
   checkout.hidden = false;
   status.textContent = '';
-  find('.dh-plus-pay').focus();
+  checkout.querySelector('a,button').focus();
 };
 find('.dh-plus-back').onclick = () => {
   showOffer();

@@ -32,3 +32,5 @@ export async function session(id, key) {
   localStorage.removeItem('dh_token');
   localStorage.removeItem('dh-auth-token');
 }
+
+export const paymentRequest = '<p>Online checkout is unavailable. Email Dev Harbour to request a payment link for three months of Plus. No charge has been made.</p><a class="btn primary" href="mailto:admin@devharbour.in?subject=Dev%20Harbour%20Plus%20payment%20link&amp;body=Please%20send%20me%20a%20payment%20link%20for%20three%20months%20of%20Dev%20Harbour%20Plus%20at%20USD%20100.">Request payment link</a>';

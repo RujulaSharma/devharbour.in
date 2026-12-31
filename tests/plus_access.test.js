@@ -6,7 +6,7 @@ const app = require('../server/index');
 const db = require('../server/db');
 const { createAccess } = require('../server/plus/access');
 const { expiry } = require('../server/plus/store');
-const day = 86400000;
+
 test('real Express routes with synthetic sessions and no checkout', async (t) => {
   const sessions = {};
   for (const id of ['owner', 'first', 'second']) {
@@ -49,7 +49,7 @@ test('real Express routes with synthetic sessions and no checkout', async (t) =>
   await request('plus/orders/x/simulate', { outcome: 'paid' }, 404);
   await request('plus/admin/codes', {}, 403);
   await request('plus/catalog', undefined, 200, null);
-  assert.equal((await account()).canStart, true);
+  assert.equal((await account()).until, null);
   async function locked() {
     for (const path of [
       'workspace',
@@ -71,14 +71,23 @@ test('real Express routes with synthetic sessions and no checkout', async (t) =>
       await request(path, {}, 403);
   }
   await locked();
-  const [a, b] = await Promise.all([
-    request('plus/trial', {}),
-    request('plus/trial', {}),
-  ]);
-  assert.equal(a.until, b.until);
-  assert.equal(a.until - a.trial.started, day);
-  assert.equal(a.membership, null);
-  assert.equal((await account()).until, a.until);
+  await request('plus/trial',{},404);
+  await locked();
+  const { code } = await request(
+    'plus/admin/codes',
+    { email: 'first@example.test' },
+    200,
+    'owner',
+  );
+  db.db.prepare("UPDATE profile_entries SET data=json_set(data,'$.started',?) WHERE kind='plus-access' AND user_id='first'").run(Date.now());
+  assert.equal((await account()).until,null);
+  await locked();
+  assert(!JSON.stringify(await account()).includes(code));
+  await request('plus/redeem', { code }, 400, 'second');
+  const activated = await request('plus/redeem', { code });
+  assert.equal(activated.expires, expiry(activated.activated));
+  await request('plus/redeem', { code }, 400);
+  assert.equal((await account()).until, activated.expires);
   await request('workspace');
   await request('plus/member/dashboard');
   await request('plus/member/queue/focus', {});
@@ -104,31 +113,12 @@ test('real Express routes with synthetic sessions and no checkout', async (t) =>
     'PUT',
   );
   await request('workspace', undefined, 403, 'second');
-  db.db
-    .prepare(
-      "UPDATE profile_entries SET data=json_set(data,'$.started',?) WHERE kind='plus-access' AND user_id='first'",
-    )
-    .run(Date.now() - day);
-  assert.equal((await request('plus/trial', {})).until, null);
-  await locked();
-  const { code } = await request(
-    'plus/admin/codes',
-    { email: 'first@example.test' },
-    200,
-    'owner',
-  );
-  assert(!JSON.stringify(await account()).includes(code));
-  await request('plus/redeem', { code }, 400, 'second');
-  const activated = await request('plus/redeem', { code });
-  assert.equal(activated.expires, expiry(activated.activated));
-  await request('plus/redeem', { code }, 400);
-  assert.equal((await account()).until, activated.expires);
   assert.equal((await request('plus/member/items/focus')).entry.content, 'new');
   db.db.exec(
     "UPDATE profile_entries SET data=json_set(data,'$.orders[0].expires',1) WHERE kind='plus-access' AND user_id='first'",
   );
   await locked();
-  assert.equal((await request('plus/trial', {})).until, null);
+  await request('plus/trial',{},404);
 });
 test('Postgres JSON storage and account isolation', async (t) => {
   const { PGlite } = require('@electric-sql/pglite');
@@ -143,8 +133,8 @@ test('Postgres JSON storage and account isolation', async (t) => {
     getUserByEmail: async () => ({ id: 'u' }),
   });
   const [a, b] = await Promise.all([
-    access.status('u', true),
-    access.status('u', true),
+    access.status('u'),
+    access.status('u'),
   ]);
   assert.equal(a.until, b.until);
   assert.equal((await access.status('v')).until, null);

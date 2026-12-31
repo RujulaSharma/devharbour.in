@@ -1,4 +1,3 @@
-import { api, session } from './client.js';
 const root = document.documentElement;
 const areas = {
   learn: [
@@ -35,7 +34,6 @@ const fmt = (n) =>
     dateStyle: 'medium',
     timeStyle: 'short',
   });
-const preview = location.hostname === '127.0.0.1';
 export const enabled = () => deadline > performance.now();
 window.dhHasAccess = enabled;
 window.dhPlusAccount = () => (enabled() ? state?.accountId : null);
@@ -47,14 +45,16 @@ for (const [id, [name, description, free]] of Object.entries(areas)) {
   panel.className = 'dh-gate';
   panel.innerHTML = `<div class="dh-gate-mark">Dev Harbour Plus</div><h2>${name}</h2>
     <p>${description}</p><strong></strong>
-    <div class="dh-gate-actions"><button type="button" data-trial disabled>Checking access…</button>
+    <div class="dh-gate-actions"><button type="button" data-purchase disabled>Checking access…</button>
     <a href="/plus/#redeem" class="dh-plus-tool">Redeem access code</a></div>
     <small>$100 total · 3 months · No auto-renewal</small>
     ${free ? '<button type="button" class="dh-browse">' + free + ' →</button>' : ''}
     <p role="status"></p>`;
   view.prepend(panel);
-  panel.querySelector('[data-trial]').onclick = (event) =>
-    start(event.currentTarget, panel.querySelector('[role=status]'));
+  panel.querySelector('[data-purchase]').onclick=()=>{
+    if(failed) window.dispatchEvent(new Event('dh-refresh-access'));
+    else document.querySelector('#dh-plus-access .dh-plus-buy').click();
+  };
   const browse = panel.querySelector('.dh-browse');
   if (browse) browse.onclick = () => view.classList.add('dh-reading');
   panels.push(panel);
@@ -68,23 +68,10 @@ function render() {
   const open = enabled();
   root.classList.toggle('dh-plus-active', open);
   const paid = !!state?.membership;
-  const eligible = !state || state.canStart;
-  const label = failed
-    ? 'Retry access check'
-    : !state && !preview
-      ? 'Sign in to start'
-      : eligible
-        ? 'Start free 24 hours'
-        : 'Get Dev Harbour Plus';
-  const note = failed
-    ? 'Access is temporarily unavailable.'
-    : eligible
-      ? 'One 24-hour trial across all tools. Starts when you choose.'
-      : state.trial
-        ? 'Your free day has ended.'
-        : 'Your Plus access has ended.';
+  const label=failed?'Retry access check':'Pay $100';
+  const note=failed?'Access is temporarily unavailable.':'Unlock Dev Harbour Plus for three months.';
   panels.forEach((panel) => {
-    const button = panel.querySelector('[data-trial]');
+    const button = panel.querySelector('[data-purchase]');
     button.disabled = false;
     button.textContent = label;
     panel.querySelector('strong').textContent = note;
@@ -93,7 +80,7 @@ function render() {
   banner.hidden = !open;
   if (open)
     banner.textContent =
-      (paid ? 'Plus' : 'Free trial') + ' · Ends ' + fmt(state.until) + '  →';
+      'Plus' + ' · Ends ' + fmt(state.until) + '  →';
   const price = document.querySelector('[data-plus-price]');
   if (price)
     price.textContent = open
@@ -103,11 +90,7 @@ function render() {
     'a.dh-plus-tool[href="/plus/#redeem"]',
   ))
     a.hidden = paid && open;
-  const trial = document.querySelector('#dh-plus-access [data-trial]');
-  if (trial) {
-    trial.hidden = open || !eligible;
-    trial.textContent = label;
-  }
+
 }
 export function apply(account, error = false) {
   const wasOpen = root.classList.contains('dh-plus-active');
@@ -115,7 +98,7 @@ export function apply(account, error = false) {
   state = account;
   failed = error;
   clearTimeout(timeout);
-  const ms = state?.until ? Math.max(0, state.until - state.now) : 0;
+  const ms = state?.membership?.expires ? Math.max(0, state.until - state.now) : 0;
   deadline = ms ? performance.now() + ms : 0;
   render();
   if (ms)
@@ -132,41 +115,6 @@ export function apply(account, error = false) {
     window.dispatchEvent(
       new Event(enabled() ? 'dh-access-granted' : 'dh-access-ended'),
     );
-}
-export async function start(button, status) {
-  if (failed) {
-    window.dispatchEvent(new Event('dh-refresh-access'));
-    return;
-  }
-  if (!state && !preview) {
-    document.getElementById('dh-plus-access')?.close();
-    if (window.openAuthModal) window.openAuthModal('login');
-    else location.assign('/home');
-    return;
-  }
-  if (state && !state.canStart) {
-    location.assign('/plus/#pricing');
-    return;
-  }
-  button.disabled = true;
-  status.textContent = '';
-  try {
-    if (!state) await session('learner');
-    const result = await api('trial', {});
-    apply(result);
-    if (!enabled()) throw Error('This account has already used its free day.');
-    const dialog = document.getElementById('dh-plus-access');
-    if (dialog?.open) {
-      dialog.close();
-      const href = dialog.querySelector('.dh-plus-continue').href;
-      if (href) location.assign(href);
-    }
-    window.dispatchEvent(new Event('dh-refresh-access'));
-  } catch (e) {
-    status.textContent = e.message;
-  } finally {
-    button.disabled = false;
-  }
 }
 window.dhRequireAccess = (id) => {
   if (enabled()) return true;

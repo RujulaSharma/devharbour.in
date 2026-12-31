@@ -21,9 +21,7 @@ test('requests earn study XP only after a valid session and at most once per act
     body: JSON.stringify(body)
   });
   assert.equal((await request('/focus/start', { minutes: 25 })).status, 403);
-  assert.equal((await fetch(base.replace('/workspace', '/plus/trial'), {
-    method: 'POST', headers: { Authorization: 'Bearer ' + token }
-  })).status, 200);
+  await require('./plus-fixture.cjs')(db, user.email);
   assert.equal((await request('/focus/start', { minutes: 1 })).status, 400);
   const started = await (await request('/focus/start', { minutes: 25 })).json();
   assert.equal((await request('/focus/complete', { token: started.token })).status, 400);

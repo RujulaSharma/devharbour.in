@@ -30,7 +30,7 @@ function createAccess(db, preview = null) {
     );
     return row ? JSON.parse(row.payload) : null;
   }
-  // Optimistic concurrency across replicas. Never overwrite a trial start,
+  // Optimistic concurrency across replicas. Never overwrite an invitation,
   // redemption or draft based on an outdated read.
   async function save(user, item, kind, record, previous) {
     const id = key(user, item);
@@ -65,34 +65,19 @@ function createAccess(db, preview = null) {
     }
     check(false, 'Account changed. Please retry.', 409);
   }
-  async function status(user, begin = false) {
+  async function status(user) {
     const orders = preview ? preview.history(user) : null;
-    const state = begin
-      ? await change(user, (s) => {
-          if (s.started || (orders || s.orders).some((o) => o.activated))
-            return false;
-          s.started = Date.now();
-          return true;
-        })
-      : (await get(user)) || { orders: [] };
+    const state = (await get(user)) || { orders: [] };
     const history = orders || state.orders;
     const now = Date.now();
     const membership = history.find(
       (o) => ['paid', 'complimentary'].includes(o.status) && o.expires > now,
     );
-    const used = history.some((o) => o.activated);
-    const trial =
-      state.started && !used
-        ? { started: state.started, expires: state.started + day }
-        : null;
     return {
       now,
       orders: history,
       membership: membership || null,
-      trial,
-      canStart: !used && !trial,
-      until:
-        membership?.expires || (trial?.expires > now ? trial.expires : null),
+      until: membership?.expires || null,
     };
   }
   async function invite({ email }) {
@@ -151,7 +136,7 @@ function createAccess(db, preview = null) {
         return res
           .status(403)
           .json({
-            error: 'Start your 24-hour trial or activate Dev Harbour Plus.',
+            error: 'Activate Dev Harbour Plus to use this tool.',
             requiresPlus: true,
           });
       next();
