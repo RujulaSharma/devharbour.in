@@ -4,6 +4,70 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..', 'public');
 const base = 'https://www.devharbour.in';
 const pages = [
+  ['guides/mini-project-ideas', '3 mini project ideas for computer science students', 'Build a JavaScript timetable checker, a Python expense splitter or a campus lost-and-found search. Each project includes sample data and a test.', `
+<p>Choose the project by the skill you want to show in a portfolio. A timetable checker demonstrates logic, an expense splitter demonstrates careful arithmetic, and a lost-and-found search demonstrates interface design. Each first version can run locally with invented data.</p>
+<h2>1. JavaScript timetable clash checker</h2>
+<p>A student wants to take two electives. Can they attend both? Start with one day and store each class as minutes after midnight. A 9 am lecture that ends at 10 am becomes <code>[540, 600]</code>.</p>
+<pre><code>function clash([startA, endA], [startB, endB]) {
+  return startA &lt; endB &amp;&amp; startB &lt; endA
+}
+console.log(clash([540, 600], [600, 660])) // false
+console.log(clash([540, 600], [590, 650])) // true</code></pre>
+<p>The strict comparisons let one class begin exactly when another ends. Reject an end time earlier than or equal to the start. For a second version, ask which buildings the classes are in and allow ten minutes to walk between different buildings. What happens to the first test?</p>
+<h2>2. Python expense splitter for a college trip</h2>
+<p>Three friends spend ₹100. Dividing and rounding every share to ₹33.33 loses a paisa. Work in integer paise and distribute the remainder one paisa at a time.</p>
+<pre><code>def split(total, people):
+    if people &lt; 1 or total &lt; 0:
+        raise ValueError("Check the amount and group size")
+    share, extra = divmod(total, people)
+    return [share + int(i &lt; extra) for i in range(people)]
+
+assert split(10000, 3) == [3334, 3333, 3333]
+assert sum(split(2, 5)) == 2</code></pre>
+<p>Show who gets the extra paisa. For repeated trips, rotate the order of names so the same person does not always pay more.</p>
+<h2>3. Campus lost-and-found search with HTML and CSS</h2>
+<p>Create cards for a blue bottle at the library, a black bottle at the gym and a blue notebook at the gym. Add a labelled search box and a location filter. Use JavaScript to apply both filters together. Searching for “BLUE” at the gym should show only the notebook.</p>
+<p>Try “bottle” at the canteen. Show a clear empty state with a reset button. Test that you can reach it using the keyboard. Keep personal phone numbers out of the public demo.</p>
+<h2>What to put in your GitHub README</h2>
+<p>Include the problem, one command or file that starts the demo, the sample input, the expected result and a known limitation. For example, the timetable checker currently handles a single day. Follow the <a href="/guides/deploy-a-web-project/">deployment checklist</a> and browse the <a href="/projects">student project gallery</a> for presentation ideas.</p>`],
+  ['guides/dsa-roadmap', '7-day DSA roadmap for beginners', 'Practice arrays, strings, hash maps and stacks with seven coding exercises, expected outputs and a worked JavaScript example.', `
+<p>If you can write a loop and a function, try one exercise a day. Spend five minutes predicting the output, fifteen writing a solution and five explaining an edge case. Use your preferred language. The examples below use JavaScript.</p>
+<h2>Days 1 and 2 — Arrays and strings</h2>
+<p><strong>Day 1.</strong> Return the largest number in <code>[-8, -3, -11]</code>. The answer is <code>-3</code>. Starting your maximum at zero produces a number that never appeared. Start at the first element and decide what your function returns for an empty array.</p>
+<p><strong>Day 2.</strong> Check whether a lowercase word reads the same in both directions. Try <code>level</code>, <code>abba</code> and <code>abca</code>. Expect true, true and false. Move one pointer in from each end. Stop when they meet or cross.</p>
+<h2>Days 3 and 4 — Hash maps</h2>
+<p><strong>Day 3.</strong> Find the first character that occurs once in <code>swiss</code>. Count each character, then scan the original word again to preserve its order.</p>
+<pre><code>function firstUnique(word) {
+  const counts = new Map()
+  for (const ch of word) {
+    counts.set(ch, (counts.get(ch) ?? 0) + 1)
+  }
+  for (const ch of word) {
+    if (counts.get(ch) === 1) return ch
+  }
+  return null
+}
+console.log(firstUnique("swiss")) // w
+console.log(firstUnique("aabb")) // null</code></pre>
+<p><strong>Day 4.</strong> Find two different indices whose values sum to six in <code>[3, 3]</code>. Explain why checking for a partner before storing the current index matters. Compare your answer with the <a href="/guides/two-sum/">Two Sum walkthrough</a>.</p>
+<h2>Days 5 and 6 — Stacks and binary search</h2>
+<p><strong>Day 5.</strong> Check balanced brackets. Push opening brackets onto a stack. Each closing bracket must match the most recent unmatched opening bracket. Test <code>([])</code>, <code>([)]</code> and <code>((</code>. Only the first passes. Explain why counting brackets alone fails.</p>
+<p><strong>Day 6.</strong> Search the sorted array <code>[2, 5, 9, 14, 20]</code> for 14 and then 7. Expect index 3 and then -1. Write down the remaining range after each comparison. Make sure every step removes at least one candidate.</p>
+<h2>Day 7 — A timed practice round</h2>
+<p>Repeat the two exercises you found hardest without looking at your code. Change one input and predict the result before running it. Record the smallest failing test, the reason it failed and your fix. Pick another problem from <a href="/practice">Dev Harbour coding practice</a> or review a language in <a href="/learn">coding courses</a>.</p>`],
+  ['guides/find-hackathon-teammates', 'How to find hackathon teammates in college', 'Use a copyable team recruitment message, a 20-minute trial task and a role checklist to prepare for your first student hackathon.', `
+<p>“Anyone looking for a team?” leaves a lot for a stranger to figure out. Tell them what you can build, when you can meet and which part of the project is still open. Check the event rules for team size, eligibility and when coding may begin.</p>
+<h2>Copy this hackathon team message</h2>
+<blockquote><p>Hi! I’m looking for one teammate for [event] on [dates]. I can build the interface in HTML and JavaScript. I’d like to work on a timetable clash checker for students picking electives. Can you help with the scheduling logic and tests? I’m available [times and time zone]. If you’re interested, reply with a project you enjoyed or a skill you want to practise. Beginners welcome.</p></blockquote>
+<p>Replace the brackets before posting. Start with your college coding club or the event’s official team channel. You can also explore the <a href="/comm">Dev Harbour and Orca Coders student community</a>. Share availability publicly and exchange private contact details only when needed.</p>
+<h2>Try a 20-minute planning session</h2>
+<ol><li><strong>Minutes 0–5.</strong> Each person names one constraint, such as limited evening availability or unfamiliarity with a framework.</li>
+<li><strong>Minutes 5–12.</strong> Sketch a sample input and the screen a judge should see. For the timetable idea, decide whether two classes meeting at 10 am count as a clash when one ends at 10.</li>
+<li><strong>Minutes 12–17.</strong> Agree on who owns the input form, the comparison function and the demo. Pick a time to combine the work.</li>
+<li><strong>Minutes 17–20.</strong> Each person explains the next step in their own words. Resolve disagreements before committing to the team.</li></ol>
+<h2>What if nobody on the team knows backend development?</h2>
+<p>Choose a problem that works with local sample data. The <a href="/guides/mini-project-ideas/">timetable and lost-and-found projects</a> both fit. Explain which data is simulated in the demo. If the rules require a backend, reduce the feature list and make that requirement your first milestone.</p>
+<p>Browse <a href="/hack">student hackathons</a>, check the <a href="/guides/hackathon-submission/">submission checklist</a> and rehearse a <a href="/guides/hackathon-demo-script/">three-minute demo</a> together.</p>`],
   ['study-together', 'Online Study Timer and Study Groups', 'Use the Dev Harbour study timer and private study groups with three months of Plus access.', `
 <p><a class="tool-link" href="/timer">Open study timer →</a></p>
 <h2>Choose a study timer</h2><ul><li><strong>25 minutes:</strong> review flashcards, read a section, or solve one practice problem.</li><li><strong>50 minutes:</strong> draft an assignment or work through a problem set.</li><li><strong>60 minutes:</strong> make progress on a project, then write down where to start next time.</li></ul>
@@ -92,11 +156,11 @@ function shareLinks(slug, title) {
   return `<nav class="resource-share" aria-label="Share this resource"><a href="https://wa.me/?text=${whatsapp}" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${linkedin}" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a></nav>`;
 }
 
-function render(slug,title,description,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Dev Harbour</title><meta name="description" content="${description}"><link rel="canonical" href="${base}/${slug}/"><meta property="og:type" content="website"><meta property="og:title" content="${title} | Dev Harbour"><meta property="og:description" content="${description}"><meta property="og:url" content="${base}/${slug}/"><meta name="google-adsense-account" content="ca-pub-8063985890472880"><link rel="icon" type="image/png" sizes="96x96" href="/assets/devharbour-icon-96.png"><link rel="stylesheet" href="/assets/public-guides.css"><script src="/assets/privacy-choices.js" defer></script></head><body><header><a href="/" style="font-weight:800;text-decoration:none;color:inherit"><img src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</a><nav aria-label="Main navigation"><a href="/guides/">Guides</a><a href="/study-together/">Study Together</a><a href="/practice">Practice</a><a href="/projects">Projects</a><a href="/hack">Hackathons</a><a href="/home">Dashboard</a></nav></header><main><p class="meta"><a href="/">Home</a> / <a href="/guides/">Resources</a></p><h1>${title}</h1><p>${description}</p><article>${body}</article>${shareLinks(slug,title)}<p class="meta">Dev Harbour · Updated November 24, 2026 · <a href="/contact/">Report a correction</a></p></main><footer><a href="/learn">Coding courses</a><a href="/practice">Practice problems</a><a href="/hack">Hackathons</a><a href="/comm">Student community</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/guides/">All guides</a><button type="button" data-cookie-settings>Cookie settings</button><p class="meta">© Dev Harbour. Learning resources and developer tools.</p></footer></body></html>`}
+function render(slug,title,description,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Dev Harbour</title><meta name="description" content="${description}"><link rel="canonical" href="${base}/${slug}/"><meta property="og:type" content="website"><meta property="og:title" content="${title} | Dev Harbour"><meta property="og:description" content="${description}"><meta property="og:url" content="${base}/${slug}/"><meta name="google-adsense-account" content="ca-pub-8063985890472880"><link rel="icon" type="image/png" sizes="96x96" href="/assets/devharbour-icon-96.png"><link rel="stylesheet" href="/assets/public-guides.css"><script src="/assets/privacy-choices.js" defer></script></head><body><header><a href="/" style="font-weight:800;text-decoration:none;color:inherit"><img src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</a><nav aria-label="Main navigation"><a href="/guides/">Guides</a><a href="/study-together/">Study Together</a><a href="/practice">Practice</a><a href="/projects">Projects</a><a href="/hack">Hackathons</a><a href="/home">Dashboard</a></nav></header><main><p class="meta"><a href="/">Home</a> / <a href="/guides/">Resources</a></p><h1>${title}</h1><p>${description}</p><article>${body}</article>${shareLinks(slug,title)}<p class="meta">Dev Harbour · <a href="/contact/">Report a correction</a></p></main><footer><a href="/learn">Coding courses</a><a href="/practice">Practice problems</a><a href="/hack">Hackathons</a><a href="/comm">Student community</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/guides/">All guides</a><button type="button" data-cookie-settings>Cookie settings</button><p class="meta">© Dev Harbour. Learning resources and developer tools.</p></footer></body></html>`}
 fs.writeFileSync(path.join(root,'assets/public-guides.css'),css);
 for(const [slug,title,desc,body] of [...pages,...legal]){fs.mkdirSync(path.join(root,slug),{recursive:true});fs.writeFileSync(path.join(root,slug,'index.html'),render(slug,title,desc,body));}
 fs.mkdirSync(path.join(root,'guides'),{recursive:true});
-fs.writeFileSync(path.join(root,'guides/index.html'),render('guides','Developer field guides','Work through a concrete problem, check the result, and take the next step in your project.',`<p>These guides are free to read without an account. Each focuses on a task you can complete and verify. Choose algorithm practice, shipping a project, preparing a submission, or planning focused work.</p><div class="cards">${pages.map(([slug,title,desc])=>`<section class="card"><h2><a href="/${slug}/">${title}</a></h2><p>${desc}</p></section>`).join('')}</div><h2>How to use the guides</h2><p>Try the worked example, change one assumption, and record what changes. Follow the exercises in the practice runner or your own editor. If an explanation is unclear or outdated, send a correction with the page URL. These guides use AI-assisted drafting and editorial checks, and they do not replace testing your own implementation.</p>`));
+fs.writeFileSync(path.join(root,'guides/index.html'),render('guides','Free coding, project and hackathon guides for students','Explore beginner coding exercises, mini projects, hackathon team templates and practical deployment checklists from Dev Harbour.',`<p>These guides are free to read without an account. Each focuses on a task you can complete and verify. Choose algorithm practice, shipping a project, preparing a submission, or planning focused work.</p><div class="cards">${pages.map(([slug,title,desc])=>`<section class="card"><h2><a href="/${slug}/">${title}</a></h2><p>${desc}</p></section>`).join('')}</div><h2>How to use the guides</h2><p>Try the worked example, change one assumption, and record what changes. Follow the exercises in the practice runner or your own editor. If an explanation is unclear or outdated, send a correction with the page URL. These guides use AI-assisted drafting and editorial checks, and they do not replace testing your own implementation.</p>`));
 const urls=['/','/parth-gidde','/team/garima-kaira/','/team/sruthik-shailesh-r/','/guides/','/learn','/practice','/hack','/comm','/projects','/tatva/poster-challenge/',...pages.map(p=>'/'+p[0]+'/'),...legal.map(p=>'/'+p[0]+'/')];
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>`<url><loc>${base}${u}</loc></url>`).join('\n')+'\n</urlset>\n');
 console.log('Built public guides, policies, and sitemap.');
