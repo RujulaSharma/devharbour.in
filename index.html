@@ -13217,11 +13217,18 @@ window.handleAddProjectSubmit = async function(e) {
   const msg = document.getElementById('ap-msg');
   const btn = document.getElementById('ap-submit');
 
+  const isWebUrl = value => {
+    try {
+      return ['http:', 'https:'].includes(new URL(value).protocol);
+    } catch {
+      return false;
+    }
+  };
   const invalidFields = [
     ['ap-title', title.length < 3, 'Enter a title with at least 3 characters.'],
     ['ap-tagline', tagline.length < 10, 'Enter a description with at least 10 characters.'],
-    ['ap-repo', !safeHttpLink(repoUrl), 'Enter a repository URL starting with https:// or http://.'],
-    ['ap-demo', !safeHttpLink(demoUrl), 'Enter a demo URL starting with https:// or http://.']
+    ['ap-repo', !isWebUrl(repoUrl), 'Enter a repository URL starting with https:// or http://.'],
+    ['ap-demo', !isWebUrl(demoUrl), 'Enter a demo URL starting with https:// or http://.']
   ];
   const invalid = invalidFields.find(([, failed]) => failed);
   if (invalid) {
