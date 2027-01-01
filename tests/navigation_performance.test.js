@@ -141,38 +141,12 @@ test('Winner orbit stops rendering offscreen, after dismissal, and with reduced 
   }
 });
 
-test('Hackathon covers limit particle work and stop drawing when hidden', () => {
-  const at = html.indexOf("for (const cover of document.querySelectorAll('.hack-cover'))");
-  const start = html.lastIndexOf('<script>', at) + '<script>'.length;
-  const source = html.slice(start, html.indexOf('</script>', at));
-  const frames = new Map(), observers = {};
-  let nextFrame = 0, canvases = 0, paints = 0;
-  const context = { clearRect() {}, setTransform() {}, fillRect() { paints++; } };
-  const lettering = { fillText() {}, getImageData: () => ({ data: new Uint8Array(600 * 240 * 4).fill(255) }) };
-  const cover = { clientWidth: 600, clientHeight: 240, dataset: { name: 'TATVA' }, append() {}, addEventListener() {} };
-  const document = { hidden: false, querySelectorAll: () => [cover], addEventListener() {}, createElement() {
-    const drawing = canvases++ === 0;
-    return { setAttribute() {}, getContext: () => drawing ? context : lettering };
-  } };
-  vm.runInNewContext(source, {
-    document, devicePixelRatio: 3, getComputedStyle: () => ({ getPropertyValue: () => '#333' }),
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
-    ResizeObserver: class { constructor(fn) { observers.resize = fn; } observe() {} },
-    IntersectionObserver: class { constructor(fn) { observers.intersection = fn; } observe() {} },
-    requestAnimationFrame(fn) { frames.set(++nextFrame, fn); return nextFrame; },
-  });
-  observers.resize();
-  assert.ok(paints <= 2000);
-  observers.intersection([{ isIntersecting: true }]);
-  let [id, fn] = frames.entries().next().value;
-  frames.delete(id); const initialPaints = paints; fn(16);
-  assert.equal(paints, initialPaints);
-  [id, fn] = frames.entries().next().value;
-  frames.delete(id); fn(40);
-  assert.ok(paints - initialPaints <= 2000);
-  document.hidden = true;
-  [id, fn] = frames.entries().next().value;
-  frames.delete(id); const before = paints; fn(80);
-  assert.equal(paints, before);
-  assert.equal(frames.size, 0);
+test('Hackathon cover images load lazily and reserve their dimensions', () => {
+  const covers = [...html.matchAll(/class="hack-cover"><img\b([^>]+)>/g)];
+  assert.ok(covers.length > 0);
+  for (const [, attributes] of covers) {
+    assert.match(attributes, /loading="lazy"/);
+    assert.match(attributes, /width="[1-9]\d*"/);
+    assert.match(attributes, /height="[1-9]\d*"/);
+  }
 });
