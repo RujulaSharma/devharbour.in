@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://devharbour.in/sitemap.xml
+Sitemap: https://www.devharbour.in/sitemap.xml
