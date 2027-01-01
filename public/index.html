@@ -107,7 +107,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/devharbour-icon-32.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/devharbour-icon-180.png">
-<title>Dev Harbour — Learn. Build. Compete. Grow.</title>
+<title>Dev Harbour | Student Coding Community, Projects and Hackathons</title>
 <script>
 // Make the public event page readable before the main application finishes loading.
 if (/^\/hack\/?$/.test(location.pathname)) document.documentElement.dataset.entryView = 'hack';
@@ -4543,7 +4543,7 @@ html[data-theme="dark"] #tatva-participation-request a{color:#ff9b91}
   </div>
 </div>
 
-<nav class="xn" id="site-navbar" aria-label="Main navigation"><div class="brand-with-sponsors"><a class="xlg" href="/home" data-page="home" aria-label="Dev Harbour dashboard"><img class="xli" alt="" src="/assets/devharbour-logo.png">DEV HARBOUR</a>
+<nav class="xn" id="site-navbar" aria-label="Main navigation"><div class="brand-with-sponsors"><a class="xlg" href="/home" data-page="home" aria-label="Dev Harbour dashboard"><img class="xli" alt="" src="/assets/devharbour-logo.webp">DEV HARBOUR</a>
 <section class="brand-sponsors" aria-labelledby="hero-sponsors-title">
   <h2 id="hero-sponsors-title">Sponsored by</h2>
   <div class="hero-sponsor-links">
@@ -4943,7 +4943,7 @@ document.addEventListener('visibilitychange',sync);
     <article class="fc">
       <div class="fc-identity">
         <div class="fc-id-top">
-          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</span></div>
+          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.webp" alt="">DEV HARBOUR</span></div>
           <h3>Vaibhav Pandey</h3>
           <span class="fro">Team Member · Institutional Relations &amp; Technical Projects</span>
         </div>
@@ -4969,7 +4969,7 @@ document.addEventListener('visibilitychange',sync);
     <article class="fc">
       <div class="fc-identity">
         <div class="fc-id-top">
-          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</span></div>
+          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.webp" alt="">DEV HARBOUR</span></div>
           <h3><a href="/team/garima-kaira/" style="color:inherit;text-decoration:underline;text-underline-offset:.15em">Garima Kaira</a></h3>
           <span class="fro">Technical Projects and Presentation Associate</span>
         </div>
@@ -4998,7 +4998,7 @@ document.addEventListener('visibilitychange',sync);
     <article class="fc">
       <div class="fc-identity">
         <div class="fc-id-top">
-          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.png" alt="">DEV HARBOUR</span></div>
+          <div class="fh"><span class="xlg"><img class="xli" src="/assets/devharbour-logo.webp" alt="">DEV HARBOUR</span></div>
           <h3><a href="/team/sruthik-shailesh-r/" style="color:inherit;text-decoration:underline;text-underline-offset:.15em">Sruthik Shailesh R</a></h3>
           <span class="fro">Brand &amp; Community Operations Executive</span>
         </div>
@@ -9726,7 +9726,11 @@ categoryFilter.addEventListener('change', () => {
   pills($('pf'), projectFilters, pc, selectProjectFilter);
   rp();
 });
-$('project-search').addEventListener('input', rp);
+let projectSearchTimer;
+$('project-search').addEventListener('input', () => {
+  clearTimeout(projectSearchTimer);
+  projectSearchTimer = setTimeout(rp, 120);
+});
 window.refreshProjectLikesForAccount = function() {
   const account = currentUser?.id || null;
   if (projectLikesAccount === account) return;
@@ -11664,15 +11668,15 @@ new MutationObserver(()=>{P.querySelectorAll('span').forEach(up);R.querySelector
     </div>
     <form id="form-add-project" onsubmit="handleAddProjectSubmit(event)">
       <div class="dh-field">
-        <label>Project Title</label>
-        <input type="text" id="ap-title" required placeholder="e.g. Pulse Analytics" autocomplete="off">
+        <label for="ap-title">Project Title</label>
+        <input type="text" id="ap-title" required minlength="3" placeholder="e.g. Pulse Analytics" autocomplete="off">
       </div>
       <div class="dh-field">
-        <label>Short Tagline / Description</label>
-        <input type="text" id="ap-tagline" required placeholder="What does your project do?" autocomplete="off">
+        <label for="ap-tagline">Short Tagline / Description</label>
+        <input type="text" id="ap-tagline" required minlength="10" placeholder="What does your project do?" autocomplete="off">
       </div>
       <div class="dh-field">
-        <label>Category</label>
+        <label for="ap-cat">Category</label>
         <select id="ap-cat" style="width:100%;padding:9px 12px;border-radius:10px;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-size:13px;font-weight:600;">
           <option value="Web">Web Application</option>
           <option value="Mobile">Mobile Application</option>
@@ -11682,19 +11686,19 @@ new MutationObserver(()=>{P.querySelectorAll('span').forEach(up);R.querySelector
         </select>
       </div>
       <div class="dh-field">
-        <label>GitHub Repository URL</label>
+        <label for="ap-repo">GitHub Repository URL</label>
         <input type="url" id="ap-repo" required placeholder="https://github.com/username/project">
       </div>
       <div class="dh-field">
-        <label>Live Demo / Website URL</label>
+        <label for="ap-demo">Live Demo / Website URL</label>
         <input type="url" id="ap-demo" required placeholder="https://myproject.vercel.app">
       </div>
       <div class="dh-field">
-        <label>Detailed Overview (Optional)</label>
+        <label for="ap-desc">Detailed Overview (Optional)</label>
         <textarea id="ap-desc" rows="3" placeholder="Tell us about the features, architecture, and tech stack..."></textarea>
       </div>
       <button type="submit" class="dh-submit-btn" id="ap-submit" style="margin-top:10px;">Publish Project ✦</button>
-      <div class="dh-status-msg" id="ap-msg"></div>
+      <div class="dh-status-msg" id="ap-msg" role="status"></div>
     </form>
   </div>
 </div>
@@ -13213,8 +13217,20 @@ window.handleAddProjectSubmit = async function(e) {
   const msg = document.getElementById('ap-msg');
   const btn = document.getElementById('ap-submit');
 
-  if (!title || !tagline || !repoUrl) {
-    if (msg) msg.textContent = 'Please fill out all required fields.';
+  const invalidFields = [
+    ['ap-title', title.length < 3, 'Enter a title with at least 3 characters.'],
+    ['ap-tagline', tagline.length < 10, 'Enter a description with at least 10 characters.'],
+    ['ap-repo', !safeHttpLink(repoUrl), 'Enter a repository URL starting with https:// or http://.'],
+    ['ap-demo', !safeHttpLink(demoUrl), 'Enter a demo URL starting with https:// or http://.']
+  ];
+  const invalid = invalidFields.find(([, failed]) => failed);
+  if (invalid) {
+    const [id, , message] = invalid;
+    const field = document.getElementById(id);
+    field.setAttribute('aria-invalid', 'true');
+    field.addEventListener('input', () => field.removeAttribute('aria-invalid'), { once: true });
+    if (msg) msg.textContent = message;
+    field.focus();
     return;
   }
 
